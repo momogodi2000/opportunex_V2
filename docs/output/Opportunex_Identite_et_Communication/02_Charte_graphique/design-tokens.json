@@ -1,0 +1,26 @@
+{
+  "source": "D1 p.27",
+  "status": "Couleurs et familles documentées ; autres valeurs proposées",
+  "colors": {
+    "navy": "#052651",
+    "blue": "#07478E",
+    "orange": "#F89E14",
+    "cyan": "#12B5EA",
+    "surface": "#F2F6FB",
+    "white": "#FFFFFF",
+    "muted": "#52657C"
+  },
+  "fonts": {
+    "heading": "Montserrat",
+    "body": "Inter"
+  },
+  "spacing": [
+    8,
+    16,
+    24,
+    32,
+    48,
+    64
+  ],
+  "minTarget": 48
+}

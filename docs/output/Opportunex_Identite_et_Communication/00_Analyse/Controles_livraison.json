@@ -1,0 +1,234 @@
+{
+  "sources": [
+    {
+      "source": "Opportunex_1_Cahier_des_charges.pdf",
+      "pages": 40,
+      "copie_identique": true,
+      "logo_identique": true
+    },
+    {
+      "source": "Opportunex_2_Dossier_d_analyse.pdf",
+      "pages": 16,
+      "copie_identique": true,
+      "logo_identique": true
+    },
+    {
+      "source": "Opportunex_3_Dossier_de_conception.pdf",
+      "pages": 23,
+      "copie_identique": true,
+      "logo_identique": true
+    },
+    {
+      "source": "Opportunex_4_Dossier_de_realisation.pdf",
+      "pages": 14,
+      "copie_identique": true,
+      "logo_identique": true
+    },
+    {
+      "source": "Opportunex_5_Rapport_de_deploiement.pdf",
+      "pages": 12,
+      "copie_identique": true,
+      "logo_identique": true
+    },
+    {
+      "source": "Opportunex_6_Rapport_du_projet.pdf",
+      "pages": 12,
+      "copie_identique": true,
+      "logo_identique": true
+    }
+  ],
+  "pdfs": [
+    {
+      "fichier": "Opportunex_Dossier_identite_et_communication.pdf",
+      "pages": 42
+    },
+    {
+      "fichier": "00_Analyse/Analyse_des_six_dossiers.pdf",
+      "pages": 5
+    },
+    {
+      "fichier": "01_Logo/Planche_logo_reference.pdf",
+      "pages": 1
+    },
+    {
+      "fichier": "01_Logo/Signature_horizontale_claire.pdf",
+      "pages": 1
+    },
+    {
+      "fichier": "01_Logo/Signature_horizontale_sombre.pdf",
+      "pages": 1
+    },
+    {
+      "fichier": "02_Charte_graphique/Charte_graphique_Opportunex.pdf",
+      "pages": 7
+    },
+    {
+      "fichier": "02_Charte_graphique/Planches_visuelles.pdf",
+      "pages": 3
+    },
+    {
+      "fichier": "03_Maquettes/Catalogue_du_prototype.pdf",
+      "pages": 10
+    },
+    {
+      "fichier": "04_Supports/01_Publication_decouverte.pdf",
+      "pages": 1
+    },
+    {
+      "fichier": "04_Supports/02_Publication_premier_CV.pdf",
+      "pages": 1
+    },
+    {
+      "fichier": "04_Supports/03_Story_bouclier.pdf",
+      "pages": 1
+    },
+    {
+      "fichier": "04_Supports/04_Banniere_projet.pdf",
+      "pages": 1
+    },
+    {
+      "fichier": "04_Supports/05_Affiche_A4.pdf",
+      "pages": 1
+    },
+    {
+      "fichier": "04_Supports/06_Flyer_A5.pdf",
+      "pages": 1
+    },
+    {
+      "fichier": "04_Supports/07_Carrousel_1.pdf",
+      "pages": 1
+    },
+    {
+      "fichier": "04_Supports/08_Carrousel_2.pdf",
+      "pages": 1
+    },
+    {
+      "fichier": "04_Supports/09_Carrousel_3.pdf",
+      "pages": 1
+    },
+    {
+      "fichier": "04_Supports/Catalogue_des_supports.pdf",
+      "pages": 3
+    },
+    {
+      "fichier": "05_Kits/Kits_de_communication.pdf",
+      "pages": 8
+    },
+    {
+      "fichier": "06_Sources/Opportunex_1_Cahier_des_charges.pdf",
+      "pages": 40
+    },
+    {
+      "fichier": "06_Sources/Opportunex_2_Dossier_d_analyse.pdf",
+      "pages": 16
+    },
+    {
+      "fichier": "06_Sources/Opportunex_3_Dossier_de_conception.pdf",
+      "pages": 23
+    },
+    {
+      "fichier": "06_Sources/Opportunex_4_Dossier_de_realisation.pdf",
+      "pages": 14
+    },
+    {
+      "fichier": "06_Sources/Opportunex_5_Rapport_de_deploiement.pdf",
+      "pages": 12
+    },
+    {
+      "fichier": "06_Sources/Opportunex_6_Rapport_du_projet.pdf",
+      "pages": 12
+    },
+    {
+      "fichier": "03_Maquettes/References/01_Accueil.pdf",
+      "pages": 1
+    },
+    {
+      "fichier": "03_Maquettes/References/02_Fiche.pdf",
+      "pages": 1
+    },
+    {
+      "fichier": "03_Maquettes/References/03_Dons.pdf",
+      "pages": 1
+    },
+    {
+      "fichier": "03_Maquettes/References/04_Bouclier_Android.pdf",
+      "pages": 1
+    },
+    {
+      "fichier": "03_Maquettes/References/05_Securite_Android.pdf",
+      "pages": 1
+    },
+    {
+      "fichier": "03_Maquettes/References/06_Carriere.pdf",
+      "pages": 1
+    },
+    {
+      "fichier": "03_Maquettes/References/07_CV.pdf",
+      "pages": 1
+    },
+    {
+      "fichier": "03_Maquettes/References/08_Automatisation.pdf",
+      "pages": 1
+    },
+    {
+      "fichier": "03_Maquettes/References/Maquettes_originales_D3_pages_19_22.pdf",
+      "pages": 4
+    }
+  ],
+  "prototype": {
+    "errors": [],
+    "widths": [
+      [
+        "accueil",
+        390
+      ],
+      [
+        "recherche",
+        390
+      ],
+      [
+        "fiche",
+        390
+      ],
+      [
+        "carriere",
+        390
+      ],
+      [
+        "cv",
+        390
+      ],
+      [
+        "dossiers",
+        390
+      ],
+      [
+        "bouclier",
+        390
+      ],
+      [
+        "securite",
+        390
+      ],
+      [
+        "automatiser",
+        390
+      ],
+      [
+        "soutenir",
+        390
+      ]
+    ],
+    "checks": [
+      "10 vues bureau",
+      "10 vues mobile",
+      "Suivi fictif",
+      "Simulation bloquée",
+      "Arrêt"
+    ],
+    "browser": "Chromium via Google Chrome headless"
+  },
+  "liens_locaux": "Tous les liens HTML statiques vérifiés",
+  "verification_visuelle": "PDF rendus avec Poppler ; captures du prototype réalisées avec Chromium.",
+  "portee": "Contrôles des livrables de communication uniquement. Pas de nouvelle recette du logiciel Rust."
+}

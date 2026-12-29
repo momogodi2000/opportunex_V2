@@ -1,0 +1,83 @@
+[
+  {
+    "fichier": "01_Publication_decouverte",
+    "largeur": 1080,
+    "hauteur": 1080,
+    "titre": "Trouver. Vérifier. Construire.",
+    "texte": "Des opportunités publiques. Des choix mieux informés. Un début de carrière fondé sur vos compétences.",
+    "cta": "Découvrez le projet",
+    "statut": "Création proposée, version 3 en développement"
+  },
+  {
+    "fichier": "02_Publication_premier_CV",
+    "largeur": 1080,
+    "hauteur": 1350,
+    "titre": "Pas encore d’expérience ? Des preuves, déjà.",
+    "texte": "Études, bénévolat, projets personnels : votre premier CV commence par des faits vrais.",
+    "cta": "Découvrez la démarche",
+    "statut": "Création proposée, version 3 en développement"
+  },
+  {
+    "fichier": "03_Story_bouclier",
+    "largeur": 1080,
+    "hauteur": 1920,
+    "titre": "On vous demande de payer pour postuler ?",
+    "texte": "N’envoyez ni argent ni code secret. Recherchez l’annonce auprès de l’organisme officiel. Le bouclier Opportunex est conçu pour expliquer les signaux de risque.",
+    "cta": "Découvrez le projet",
+    "statut": "Création proposée, version 3 en développement"
+  },
+  {
+    "fichier": "04_Banniere_projet",
+    "largeur": 1584,
+    "hauteur": 396,
+    "titre": "Votre prochaine étape commence par une source.",
+    "texte": "Trouver, vérifier et construire sa chance.",
+    "cta": "monthenetwork.com",
+    "statut": "Création proposée, version 3 en développement"
+  },
+  {
+    "fichier": "05_Affiche_A4",
+    "largeur": 595,
+    "hauteur": 842,
+    "titre": "Trouver une piste. Vérifier sa source. Préparer la suite.",
+    "texte": "Emploi, stage, bourse, formation : Opportunex veut vous aider à examiner les opportunités et à construire votre candidature.",
+    "cta": "Découvrez le projet",
+    "statut": "Création proposée, version 3 en développement"
+  },
+  {
+    "fichier": "06_Flyer_A5",
+    "largeur": 420,
+    "hauteur": 595,
+    "titre": "Votre premier CV. Vos vrais atouts.",
+    "texte": "Un parcours prévu pour identifier vos compétences, choisir un projet et présenter des preuves concrètes.",
+    "cta": "Découvrez le projet",
+    "statut": "Création proposée, version 3 en développement"
+  },
+  {
+    "fichier": "07_Carrousel_1",
+    "largeur": 1080,
+    "hauteur": 1080,
+    "titre": "Commencez par la source.",
+    "texte": "Retrouvez l’annonce sur le site de l’organisme. Une copie ou un message transféré ne suffit pas.",
+    "cta": "Gardez ce réflexe",
+    "statut": "Création proposée, version 3 en développement"
+  },
+  {
+    "fichier": "08_Carrousel_2",
+    "largeur": 1080,
+    "hauteur": 1080,
+    "titre": "Lisez ce qui est précisé.",
+    "texte": "Date limite, conditions et pièces demandées. Une information absente doit rester « Non précisé ».",
+    "cta": "Comparez les informations",
+    "statut": "Création proposée, version 3 en développement"
+  },
+  {
+    "fichier": "09_Carrousel_3",
+    "largeur": 1080,
+    "hauteur": 1080,
+    "titre": "Un doute ? Faites une pause.",
+    "texte": "Aucun signal détecté ne signifie pas qu’une annonce est sûre. Vérifiez avant d’envoyer vos documents.",
+    "cta": "Découvrez Opportunex",
+    "statut": "Création proposée, version 3 en développement"
+  }
+]

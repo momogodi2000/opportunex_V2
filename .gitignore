@@ -1,0 +1,13 @@
+target/
+infra/.env
+*.db*
+
+node_modules/
+.next/
+apps/bureau-mobile/out/
+apps/bureau-mobile/public/logo.png
+apps/bureau-mobile/next-env.d.ts
+apps/bureau-mobile/src-tauri/gen/
+.toolchains/
+release/
+tmp/

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-opportunity-detail"
+description = "Enables the opportunity_detail command without any pre-configured scope."
+commands.allow = ["opportunity_detail"]
+
+[[permission]]
+identifier = "deny-opportunity-detail"
+description = "Denies the opportunity_detail command without any pre-configured scope."
+commands.deny = ["opportunity_detail"]

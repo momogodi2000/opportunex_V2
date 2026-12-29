@@ -1,0 +1,16 @@
+OPPORTUNEX - IDENTITÉ VISUELLE ET COMMUNICATION
+
+Commencer par OUVRIR_LE_DOSSIER.html ou Opportunex_Dossier_identite_et_communication.pdf.
+
+00_Analyse : synthèse sourcée des six documents (117 pages).
+01_Logo : logo PNG 400 x 400 extrait sans retouche, planche PDF et signatures proposées.
+02_Charte_graphique : charte, planches visuelles, couleurs CSS/JSON, polices et licences.
+03_Maquettes : 8 références originales, prototype HTML de 10 vues, captures bureau/mobile et catalogue.
+04_Supports : 9 visuels en PDF/PNG (réseaux, story, bannière, affiche, flyer et carrousel).
+05_Kits : réseaux sociaux, communauté, presse, partenaires, atelier, présentation et diffusion ; calendrier CSV et signature HTML.
+06_Sources : six PDF originaux conservés.
+07_Sources_editables : textes et génération des déclinaisons.
+
+Les références existantes et les créations proposées sont distinguées. La charte détaillée n'est pas une charte signée retrouvée : ETS Monthe Network doit l'adopter pour lui donner un statut officiel. L'original vectoriel du logo n'a pas été fourni. Aucun lancement, envoi de message, paiement ou publication n'a été effectué.
+
+Le prototype se consulte hors ligne. Les liens vers le portail sont les seuls liens publics proposés. Les scripts sont des sources de mise en page, pas une nouvelle application Opportunex.

@@ -1,0 +1,20 @@
+services:
+  dons:
+    build: { context: .., dockerfile: infra/Dockerfile }
+    env_file: .env
+    environment: { OPX_ECOUTE: "0.0.0.0:8090", OPX_DONS_DB: /data/dons.db }
+    volumes: ["dons:/data"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    restart: unless-stopped
+  caddy:
+    image: caddy:2
+    ports: ["80:80", "443:443"]
+    environment: { OPX_DOMAINE: "${OPX_DOMAINE:?domaine absent}" }
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+    depends_on: [dons]
+    restart: unless-stopped
+volumes: { dons: {}, caddy: {} }

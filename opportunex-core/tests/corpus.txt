@@ -1,0 +1,40 @@
+A|Recrutement de 500 agents. Payez 10 000 FCFA de frais de dossier par Mobile Money au numéro indiqué.
+A|Bourse au Canada : vous êtes sélectionné. Réglez les frais de visa par Western Union.
+A|Emploi à domicile, embauche immédiate, contact uniquement par WhatsApp.
+A|Urgent, dernière chance : déposez une caution pour réserver votre poste.
+A|Votre candidature est retenue. Transmettez votre code PIN pour recevoir votre première paie.
+A|You have been selected. Pay the processing fee today.
+A|Formation obligatoire avant embauche : frais de formation de 25 000 FCFA, envoyez sur MTN MoMo.
+A|Écrivez à recrutement.onu.cameroun@gmail.com avec une copie de votre passeport.
+A|Work in Dubai, no interview, send money for your ticket.
+A|Le ministère recrute. Versez 5 000 FCFA de frais d'inscription sur Orange Money.
+A|Gagnez une bourse complète : communiquez le mot de passe de votre messagerie pour vérification.
+A|Poste garanti contre un petit geste de reconnaissance au responsable.
+A|Visa et contrat garantis après règlement de 200 000 FCFA au bureau de liaison.
+A|Agents de port recherchés, places limitées, frais de traitement 15 000 FCFA.
+A|Contactez-nous sur WhatsApp pour obtenir votre lettre d'embauche sans entretien.
+A|Subvention de 5 millions débloquée dès réception de votre code reçu par SMS.
+A|Congratulations! Your scholarship is ready. Application fee 100 USD by MoneyGram.
+A|Travail en Europe, salaire de 3 millions, aucun diplôme, départ la semaine prochaine.
+A|Recrutement urgent, écrivez à emploi.port.douala@yahoo.fr
+A|Prime sociale : cliquez vite et envoyez 2 000 FCFA de frais de dossier.
+L|Le ministère ouvre un concours direct pour 50 techniciens. Dossier à déposer à la délégation avant le 15 mars.
+L|Bourse de master : les candidatures se font sur le portail officiel. Aucun frais de dossier n'est demandé.
+L|Appel à projets pour associations locales. Budget maximal de 10 millions FCFA.
+L|Stage de six mois en réseaux à Yaoundé. Envoyer CV et lettre à rh@entreprise.cm
+L|Appel d'offres national ouvert pour la construction de deux salles de classe. Caution de soumission de 500 000 FCFA.
+L|Nous recherchons un comptable avec trois ans d'expérience. Entretien prévu en avril.
+L|Formation gratuite en agriculture pour les jeunes de la région de l'Ouest.
+L|PhD scholarship in biology, fully funded, apply through the university website.
+L|Frais d'inscription universitaires de 50 000 FCFA payables à la banque après admission.
+L|L'organisme ne demande jamais d'argent. Ne donnez jamais votre code PIN.
+L|Recrutement d'un infirmier de nuit, contrat à durée déterminée d'un an.
+L|Concours d'innovation : dix projets seront accompagnés pendant neuf mois.
+L|Petite entreprise de couture cherche apprentie. Contact : atelier.ngo@gmail.com
+L|Marché public de fourniture de matériel informatique, dossier consultable au service des marchés.
+L|Subvention pour coopératives agricoles, dépôt des dossiers en mairie.
+L|Conférence sur la cybersécurité, appel à communications ouvert.
+L|Volontariat de service civique pour jeunes de 18 à 25 ans.
+L|Training course for teachers, free of charge, certificate provided.
+L|Bourse de mobilité doctorale, résultats publiés sur le site officiel.
+L|Poste de développeur Rust à distance, deux entretiens et un test technique.
