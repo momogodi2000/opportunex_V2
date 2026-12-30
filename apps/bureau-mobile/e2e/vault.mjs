@@ -611,6 +611,39 @@ try {
   await js(`document.querySelector("#access_motion").click()`);
   step("économie de données ; chaque écran nommé, titré et sans défilement horizontal à 200 %");
 
+  // Pertinence, partage par fichier, poids du score, textes et guide.
+  await click("Rechercher");
+  await until(`!!document.querySelector(".rows li")`, "résultats");
+  await until(`/Score \\d+/.test(document.querySelector(".rows li").textContent)`, "score affiché dans la liste");
+  await js(`(() => { const s = document.querySelector('select[aria-label="Trier par"]'); if (!s) return; Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set.call(s, "relevance"); s.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+  const scores = await js(`[...document.querySelectorAll(".rows li")].map((li) => Number(li.textContent.match(/Score (\\d+)/)?.[1] ?? 0))`);
+  assert.deepEqual(scores, [...scores].sort((a, b) => b - a), "tri par pertinence");
+  await js(`(() => {
+    const file = new File([JSON.stringify({ format: "opportunex-annonce-1", url: "https://example.org/partage", title: "Annonce reçue par fichier", organisation: "Essai", body: "Passeport et CV demandés.", deadline: null })], "annonce.json");
+    const data = new DataTransfer();
+    data.items.add(file);
+    const input = document.querySelector("#shared");
+    input.files = data.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  })()`);
+  await until(`document.querySelector("dialog[open] h2")?.textContent === "Annonce reçue par fichier"`, "annonce importée");
+  await js(`window.printed = 0; window.print = () => { window.printed += 1; };`);
+  await click("Imprimer la fiche");
+  await until(`window.printed === 1`, "impression demandée");
+  await click("Partager par fichier");
+  await until(`document.body.innerText.includes("annonce-")`, "fichier de partage écrit");
+  await shot("40-partage");
+  await js(`document.querySelector('dialog[open]').close()`);
+  await click("Réglages");
+  await until(`!!document.querySelector("#weights") && !!document.querySelector("#legal")`, "poids et textes");
+  await fill("#w0", "50");
+  await click("Appliquer les poids");
+  await until(`document.querySelector("#w0").value === "50"`, "poids gardés");
+  await click("Poids d’origine");
+  await until(`document.querySelector("#w0").value === "30"`, "poids d’origine");
+  assert.equal(await js(`document.querySelectorAll("#legal details").length`), 2);
+  step("tri par pertinence, partage par fichier, impression, poids du score et textes hors ligne");
+
   // Sans service configuré, aucun paiement n'est proposé.
   await click("Soutenir");
   await until(`document.body.innerText.includes("pas encore ouverts")`, "dons fermés");

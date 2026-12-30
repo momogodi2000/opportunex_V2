@@ -101,6 +101,21 @@ pub fn export_all(app: Shared<'_>, handle: AppHandle, folder_path: String) -> Re
     })
 }
 
+/// Écrit une annonce dans un fichier à remettre à un autre appareil.
+#[tauri::command]
+pub fn share_export(app: Shared<'_>, handle: AppHandle, opportunity: i64) -> Result<String> {
+    let default = default_folder(&handle)?;
+    with(&app, |s| {
+        let item = opportunex_core::veille::item(&s.store, opportunity, crate::now())?;
+        let folder = folder(&s.store, default)?;
+        let file = folder.join(format!("annonce-{opportunity}-{}.json", crate::now()));
+        std::fs::create_dir_all(&folder)
+            .and_then(|()| std::fs::write(&file, opportunex_core::share::write(&item)))
+            .map_err(|_| Failure::code("disk"))?;
+        Ok(file.display().to_string())
+    })
+}
+
 #[tauri::command]
 pub fn export_selection(
     app: Shared<'_>,

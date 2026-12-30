@@ -41,6 +41,30 @@ pub struct Match {
     pub eligibility: Eligibility,
 }
 
+/// Poids des critères, dans l'ordre des lignes : compétences, formation, expérience, lieu,
+/// langues, objectifs.
+pub type Weights = [u32; 6];
+pub const WEIGHTS: Weights = [30, 20, 15, 15, 10, 10];
+
+/// Recalcule le score avec les poids choisis ; une annonce expirée reste à zéro.
+pub fn reweigh(m: &mut Match, weights: &Weights, expired: bool) {
+    for (line, &weight) in m.lines.iter_mut().zip(weights) {
+        line.weight = weight;
+    }
+    m.score = total(&m.lines, expired);
+}
+
+fn total(lines: &[Line], expired: bool) -> u32 {
+    let known = |l: &Line| l.percent.map(|v| (v, l.weight));
+    let w: u32 = lines.iter().filter_map(known).map(|(_, w)| w).sum();
+    let sum: u32 = lines.iter().filter_map(known).map(|(v, w)| v * w).sum();
+    if w == 0 || expired {
+        0
+    } else {
+        (sum + w / 2) / w
+    }
+}
+
 /// Un critère non publié est retiré du calcul ; il n'est jamais deviné.
 pub fn compare(p: &Profile, o: &Offer) -> Match {
     let set = |v: &[String]| v.iter().map(|x| fold(x)).collect::<Vec<_>>();
@@ -108,21 +132,8 @@ pub fn compare(p: &Profile, o: &Offer) -> Match {
             }),
         },
     ];
-    let w: u32 = lines
-        .iter()
-        .filter(|l| l.percent.is_some())
-        .map(|l| l.weight)
-        .sum();
-    let sum: u32 = lines
-        .iter()
-        .filter_map(|l| l.percent.map(|v| v * l.weight))
-        .sum();
     let expired = o.days_left.is_some_and(|d| d < 0);
-    let score = if w == 0 || expired {
-        0
-    } else {
-        (sum + w / 2) / w
-    };
+    let score = total(&lines, expired);
     let mut missing: Vec<String> = os.iter().filter(|x| !ps.contains(x)).cloned().collect();
     missing.extend(
         ol.iter()

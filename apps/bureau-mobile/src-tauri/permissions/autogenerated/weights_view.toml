@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-weights-view"
+description = "Enables the weights_view command without any pre-configured scope."
+commands.allow = ["weights_view"]
+
+[[permission]]
+identifier = "deny-weights-view"
+description = "Denies the weights_view command without any pre-configured scope."
+commands.deny = ["weights_view"]

@@ -192,7 +192,7 @@ pub fn finish(
             continue;
         }
         if watch.min_score > 0
-            && veille::evaluate(data, profile, &item, now).score < watch.min_score
+            && veille::evaluate_for(store, data, profile, &item, now)?.score < watch.min_score
         {
             continue;
         }

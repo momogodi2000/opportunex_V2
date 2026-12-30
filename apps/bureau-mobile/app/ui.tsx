@@ -111,7 +111,12 @@ export function Empty({ title, text, children }: { title: string; text: string; 
   );
 }
 
-export function Rows({ items, open, picked }: { items: Item[]; open: (item: Item) => void; picked?: number[] }) {
+export type Mark = { id: number; score: number; eligibility: "Compatible" | "AVerifier" | "CritereNonRempli" };
+
+export function Rows({ items, open, picked, marks }: {
+  items: Item[]; open: (item: Item) => void; picked?: number[]; marks?: Map<number, Mark>;
+}) {
+  const { t } = useApp();
   return (
     <ul className="rows">
       {items.map((item, i) => (
@@ -120,6 +125,9 @@ export function Rows({ items, open, picked }: { items: Item[]; open: (item: Item
             <span className="row-title">{item.title}</span>
             <span className="row-meta">{item.organisation || new URL(item.url).hostname}</span>
             <Deadline item={item} />
+            {marks?.get(item.id) && (
+              <span className="pill">{t("markScore", { score: marks.get(item.id)!.score })} · {t(`fit_${marks.get(item.id)!.eligibility}` as Key)}</span>
+            )}
           </button>
         </li>
       ))}

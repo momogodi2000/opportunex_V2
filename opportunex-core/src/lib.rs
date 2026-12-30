@@ -33,6 +33,7 @@ pub mod scam;
 pub mod score;
 pub mod searches;
 pub mod security;
+pub mod share;
 pub mod store;
 pub mod text;
 pub mod tracking;

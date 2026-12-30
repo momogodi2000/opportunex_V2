@@ -314,7 +314,7 @@ pub fn compare(
     let mut out = vec![];
     for &id in ids {
         let item = veille::item(store, id, now)?;
-        let fit = veille::evaluate(data, profile, &item, now);
+        let fit = veille::evaluate_for(store, data, profile, &item, now)?;
         let analysis = analyze(&item.title, &item.body);
         let pieces = checklist(store, &analysis, now)?;
         let text = format!("{} {}", item.title, item.body);

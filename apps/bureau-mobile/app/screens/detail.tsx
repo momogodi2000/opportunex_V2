@@ -99,7 +99,14 @@ export default function Detail({ id, close }: { id: number; close: () => void })
             }}>
               <Icon name="out" />{t(warned ? "openAnyway" : "openSource")}
             </button>
-            <button type="button" onClick={() => window.print()}>{t("printSheet")}</button>
+            <button type="button" disabled={busy} onClick={() => void run(async () => {
+              // La fiche imprimée porte aussi la liste des pièces demandées.
+              if (!analysis) setAnalysis(await invoke<Analysis>("insight_analyze", { opportunity: id }));
+              requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
+            })}>{t("printSheet")}</button>
+            <button type="button" disabled={busy} onClick={() => void run(async () => {
+              say("exported", { path: await invoke<string>("share_export", { opportunity: id }) });
+            })}>{t("shareFile")}</button>
             <button type="button" aria-pressed={speaking} onClick={readAloud}>{t(speaking ? "stopReading" : "readAloud")}</button>
           </div>
           {warned && <p className="notice" role="alert">{t("riskyLink")}</p>}

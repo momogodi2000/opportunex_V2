@@ -7,10 +7,12 @@ import type { Status } from "../shell";
 import { Lang, useApp } from "../ui";
 import Backup from "./backup";
 import ExportData from "./exportdata";
+import Legal from "./legal";
 import { Accessibility, DataSaver } from "./access";
 import AiSettings from "./ai";
 import Privacy from "./privacy";
 import Security from "./security";
+import Weights from "./weights";
 
 export default function Settings({ status, leave, changeLang, simple }: {
   status: Status;
@@ -97,7 +99,9 @@ export default function Settings({ status, leave, changeLang, simple }: {
       <AiSettings />
       <Accessibility />
       <DataSaver />
+      <Weights />
       <Privacy />
+      <Legal />
 
       <form className="setting danger-zone" onSubmit={(e) => {
         e.preventDefault();

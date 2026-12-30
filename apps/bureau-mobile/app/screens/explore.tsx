@@ -4,7 +4,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { FormEvent, useEffect, useState } from "react";
 import { field } from "../auth";
 import type { Page } from "../shell";
-import { Drawer, Empty, Icon, Item, Key, Rows, transition, useApp } from "../ui";
+import { Drawer, Empty, Icon, Item, Key, Mark, Rows, transition, useApp } from "../ui";
 import Compare from "./compare";
 import Detail from "./detail";
 import SavedSearches, { Filters, NONE, RunResult } from "./saved";
@@ -26,6 +26,14 @@ export default function Explore({ initial, go }: { initial: string; go: (page: P
   const [order, setOrder] = useState("deadline");
   const [shown, setShown] = useState(30);
   const [changes, setChanges] = useState<RunResult | null>(null);
+  const [marks, setMarks] = useState<Map<number, Mark>>(new Map());
+  useEffect(() => {
+    if (!items?.length) return;
+    void run(async () => {
+      const found = await invoke<Mark[]>("search_marks", { ids: items.map((i) => i.id) });
+      setMarks(new Map(found.map((m) => [m.id, m])));
+    });
+  }, [items]);
   const names = new Intl.DisplayNames([lang], { type: "region" });
 
   const search = (next: Filters) => run(async () => {
@@ -42,10 +50,15 @@ export default function Explore({ initial, go }: { initial: string; go: (page: P
   });
   useEffect(() => void interpret(initial), [initial]);
 
-  // Le moteur trie par échéance ; les deux autres ordres se font sur la liste reçue.
-  const sorted = items && order !== "deadline"
-    ? [...items].sort((a, b) => (order === "recent" ? b.checked_at - a.checked_at : a.title.localeCompare(b.title, lang)))
-    : items;
+  // Le moteur trie par échéance ; les autres ordres se font sur la liste reçue.
+  const kind = (i: Item) => (i.category ? t(`cat_${i.category}` as Key) : "\uffff");
+  const by: Record<string, (a: Item, b: Item) => number> = {
+    relevance: (a, b) => (marks.get(b.id)?.score ?? 0) - (marks.get(a.id)?.score ?? 0),
+    recent: (a, b) => b.checked_at - a.checked_at,
+    title: (a, b) => a.title.localeCompare(b.title, lang),
+    category: (a, b) => kind(a).localeCompare(kind(b), lang),
+  };
+  const sorted = items && by[order] ? [...items].sort(by[order]) : items;
 
   const change = (c: Partial<Filters>) => void search({ ...filters, ...c });
   const select = (id: string, label: Key, value: string | null, options: [string, string][], pick: (v: string | null) => void) => (
@@ -103,13 +116,29 @@ export default function Explore({ initial, go }: { initial: string; go: (page: P
         ))}
         {(items?.length ?? 0) > 1 && (
           <select aria-label={t("sortBy")} value={order} onChange={(e) => setOrder(e.target.value)}>
-            {["deadline", "recent", "title"].map((v) => <option key={v} value={v}>{t(`sort_${v}` as Key)}</option>)}
+            {["deadline", "relevance", "recent", "title", "category"].map((v) => <option key={v} value={v}>{t(`sort_${v}` as Key)}</option>)}
           </select>
         )}
         {(items?.length ?? 0) > 1 && (
           <button type="button" aria-pressed={picked !== null} onClick={() => setPicked(picked ? null : [])}>{t("compareButton")}</button>
         )}
         <button type="button" onClick={() => setAdding(true)}><Icon name="plus" />{t("addNotice")}</button>
+        <label className="chip" htmlFor="shared">
+          <span>{t("shareOpen")}</span>
+          <input id="shared" type="file" accept=".json,application/json" disabled={busy} onChange={(e) => {
+            const input = e.currentTarget;
+            const file = input.files?.[0];
+            if (!file) return;
+            void run(async () => {
+              if (file.size > 100_000) throw { code: "input" };
+              const id = await invoke<number>("share_import", { text: await file.text() });
+              input.value = "";
+              say("noticeAdded");
+              await search(filters);
+              setOpen(id);
+            });
+          }} />
+        </label>
       </div>
 
       {picked && (
@@ -134,7 +163,7 @@ export default function Explore({ initial, go }: { initial: string; go: (page: P
         </div>
       )}
       {sorted?.length ? (
-        <Rows items={sorted.slice(0, shown)} picked={picked ?? undefined} open={(i) => {
+        <Rows items={sorted.slice(0, shown)} marks={marks} picked={picked ?? undefined} open={(i) => {
           if (!picked) setOpen(i.id);
           else if (picked.includes(i.id)) setPicked(picked.filter((x) => x !== i.id));
           else if (picked.length < 5) setPicked([...picked, i.id]);

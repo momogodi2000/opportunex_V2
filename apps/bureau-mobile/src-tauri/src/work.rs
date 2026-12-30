@@ -203,6 +203,53 @@ pub fn search_run(app: Shared<'_>, filters: Filters) -> Result<Vec<Item>> {
 }
 
 #[derive(Serialize)]
+pub struct Mark {
+    id: i64,
+    score: u32,
+    eligibility: score::Eligibility,
+}
+
+/// Score et admissibilité de chaque résultat, pour le tri par pertinence.
+#[tauri::command]
+pub fn search_marks(app: Shared<'_>, ids: Vec<i64>) -> Result<Vec<Mark>> {
+    if ids.len() > 200 {
+        return Err(Failure::code("input"));
+    }
+    with(&app, |s| {
+        let who = opportunex_core::maincv::search_profile(&s.store, profile::load(&s.store)?)
+            .map_err(opportunex_core::account::AccountError::from)?;
+        veille::items(&s.store, &ids, now())?
+            .iter()
+            .map(|item| {
+                let fit = veille::evaluate_for(&s.store, &app.data, &who, item, now())?;
+                Ok(Mark {
+                    id: item.id,
+                    score: fit.score,
+                    eligibility: fit.eligibility,
+                })
+            })
+            .collect()
+    })
+}
+
+#[tauri::command]
+pub fn weights_view(app: Shared<'_>) -> Result<score::Weights> {
+    with(&app, |s| Ok(veille::weights(&s.store)?))
+}
+
+#[tauri::command]
+pub fn weights_save(app: Shared<'_>, weights: score::Weights) -> Result<()> {
+    with(&app, |s| Ok(veille::set_weights(&s.store, weights)?))
+}
+
+#[tauri::command]
+pub fn share_import(app: Shared<'_>, text: String) -> Result<i64> {
+    with(&app, |s| {
+        Ok(opportunex_core::share::read(&s.store, &text, now())?)
+    })
+}
+
+#[derive(Serialize)]
 pub struct Detail {
     item: Item,
     fit: score::Match,
@@ -215,7 +262,7 @@ pub fn opportunity_detail(app: Shared<'_>, opportunity: i64) -> Result<Detail> {
         let item = veille::item(&s.store, opportunity, now())?;
         let who = opportunex_core::maincv::search_profile(&s.store, profile::load(&s.store)?)
             .map_err(opportunex_core::account::AccountError::from)?;
-        let fit = veille::evaluate(&app.data, &who, &item, now());
+        let fit = veille::evaluate_for(&s.store, &app.data, &who, &item, now())?;
         let text = format!("{} {}", item.title, item.body);
         let risk = veille::check_message(&app.data, &text, Some(&item.url));
         Ok(Detail { item, fit, risk })

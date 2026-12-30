@@ -483,6 +483,55 @@ fn years(p: &UserProfile, today: &str) -> u8 {
     (months.len() / 12).min(60) as u8
 }
 
+const WEIGHTS_KEY: &str = "score_weights";
+
+pub fn weights(store: &Store) -> Result<score::Weights> {
+    Ok(store
+        .setting(WEIGHTS_KEY)?
+        .and_then(|j| serde_json::from_str(&j).ok())
+        .unwrap_or(score::WEIGHTS))
+}
+
+pub fn set_weights(store: &Store, weights: score::Weights) -> Result<()> {
+    if weights.iter().any(|&w| w > 100) || weights.iter().all(|&w| w == 0) {
+        return Err(VeilleError::Invalid);
+    }
+    let json = serde_json::to_string(&weights).map_err(|_| VeilleError::Invalid)?;
+    Ok(store.set_setting(WEIGHTS_KEY, &json)?)
+}
+
+/// [`evaluate`] avec les poids choisis par la personne.
+pub fn evaluate_for(
+    store: &Store,
+    data: &Data,
+    profile: &UserProfile,
+    item: &Item,
+    now: u64,
+) -> Result<score::Match> {
+    let mut fit = evaluate(data, profile, item, now);
+    score::reweigh(
+        &mut fit,
+        &weights(store)?,
+        item.days_left.is_some_and(|d| d < 0),
+    );
+    Ok(fit)
+}
+
+/// Une date `AAAA-MM-JJ` réelle.
+pub fn is_date(text: &str) -> bool {
+    text.len() == 10 && day_number(text).is_some()
+}
+
+/// Garde l'échéance reçue quand le texte n'en donne aucune.
+pub fn keep_deadline(store: &Store, id: i64, deadline: &str, now: u64) -> Result<()> {
+    store.c.execute(
+        "UPDATE opportunity SET deadline=COALESCE(deadline,?2) WHERE id=?1",
+        params![id, deadline],
+    )?;
+    store.expire(&date(now))?;
+    Ok(())
+}
+
 /// Compare le profil à l'annonce ; un critère non publié n'entre pas dans le calcul.
 pub fn evaluate(data: &Data, profile: &UserProfile, item: &Item, now: u64) -> score::Match {
     let text = format!("{} {}", item.title, item.body);

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { Page } from "../shell";
 import { Bars, Empty, Icon, Item, Rows, useApp } from "../ui";
 import Detail from "./detail";
+import Guide from "./guide";
 
 type Overview = {
   opportunities: number; sources: number; tracked: number; profile_percent: number;
@@ -48,6 +49,8 @@ export default function Home({ name, go }: { name: string; go: (page: Page, sear
             <li><button type="button" onClick={() => go("explore")}>{t("countNotices", { n: data.opportunities })}</button></li>
             <li><button type="button" onClick={() => go("tracking")}>{t("countTracked", { n: data.tracked })}</button></li>
           </ul>
+
+          <Guide go={go} done={[data.profile_percent > 0, data.sources > 0, data.opportunities > 0, data.tracked > 0]} />
 
           {data.opportunities === 0 ? (
             <Empty title={t("emptyTitle")} text={t("emptyText")}>

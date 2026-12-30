@@ -285,7 +285,7 @@ pub fn matches(store: &Store, data: &Data, profile: &UserProfile, now: u64) -> R
             if !wanted.is_empty() && !wanted.contains(category.as_str()) {
                 return None;
             }
-            let fit = veille::evaluate(data, profile, &item, now);
+            let fit = veille::evaluate_for(store, data, profile, &item, now).ok()?;
             let known = fit.lines.iter().filter(|l| l.percent.is_some()).count();
             let score = (known >= 2).then_some(fit.score);
             score

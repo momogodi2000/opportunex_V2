@@ -85,3 +85,10 @@ SHA-256 2ef415c5faa312a0e054ca5b5b54a614a66e41e58bb40510a2587f9d93e0e6fc. Non si
 non essayée. L'exécutable de livraison a réussi `e2e/vault.mjs`.
 Disque : `target` 13,11 Gio après construction (alerte 8, action 15), E: 41,5 Gio libres ; rien nettoyé.
 Linux et Android : non construits (aucune distribution WSL, aucun SDK Android sur ce poste).
+
+## Pertinence, partage et textes hors ligne (30/12/2026)
+Tri par pertinence, score et admissibilité dans la liste, poids réglables, partage d'une annonce
+par fichier, liste des pièces à l'impression, confidentialité et conditions (projet de texte),
+guide des premiers pas. clippy sans avertissement, 89 tests, parcours `e2e/vault.mjs` réussi.
+Non vérifiés : page imprimée, guide des premiers pas. L'installateur du dossier `release/` date
+d'avant ces ajouts.
