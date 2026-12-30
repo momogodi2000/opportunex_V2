@@ -134,7 +134,7 @@ pub fn sources_to_read(store: &Store, watches: &[Watch], now: u64) -> Result<Vec
         .collect())
 }
 
-fn alert(
+pub(crate) fn alert(
     store: &Store,
     key: &str,
     kind: &str,
@@ -289,6 +289,32 @@ pub fn reminders(store: &Store, now: u64) -> Result<u32> {
             )?);
         }
     }
+    Ok(made + agenda_reminders(store, now)?)
+}
+
+/// Rendez-vous et tâches d'aujourd'hui et de demain ; expirations sous 30 jours.
+fn agenda_reminders(store: &Store, now: u64) -> Result<u32> {
+    let today = veille::date(now);
+    let until = veille::date(now + 30 * 86_400);
+    let tomorrow = veille::date(now + 86_400);
+    let mut made = 0;
+    for e in crate::records::agenda(store, &today, &until, now)? {
+        let expiry = matches!(e.kind.as_str(), "certification" | "document");
+        // Les clôtures d'annonces suivies ont déjà leurs rappels à paliers.
+        if e.kind == "closing" || (!expiry && e.date > tomorrow) {
+            continue;
+        }
+        let key = format!("agenda:{}:{}:{}", e.kind, e.title, e.date);
+        made += u32::from(alert(
+            store,
+            &key,
+            "agenda",
+            e.opportunity_id,
+            &e.title,
+            &e.date,
+            now,
+        )?);
+    }
     Ok(made)
 }
 
@@ -303,10 +329,10 @@ pub struct Alert {
     pub seen: bool,
 }
 
-fn read_alerts(store: &Store, clause: &str) -> Result<Vec<Alert>> {
+fn read_alerts(store: &Store, clause: &str, limit: i64) -> Result<Vec<Alert>> {
     let mut q = store.c.prepare(&format!(
         "SELECT id,kind,opportunity_id,title,detail,created_at,seen FROM alert {clause}
-         ORDER BY id DESC LIMIT 100"
+         ORDER BY id DESC LIMIT {limit}"
     ))?;
     let rows = q.query_map([], |r| {
         Ok(Alert {
@@ -323,7 +349,11 @@ fn read_alerts(store: &Store, clause: &str) -> Result<Vec<Alert>> {
 }
 
 pub fn alerts(store: &Store) -> Result<Vec<Alert>> {
-    read_alerts(store, "")
+    read_alerts(store, "", 100)
+}
+
+pub fn all_alerts(store: &Store) -> Result<Vec<Alert>> {
+    read_alerts(store, "", -1)
 }
 
 pub fn unseen(store: &Store) -> Result<u32> {
@@ -339,7 +369,7 @@ pub fn mark_seen(store: &Store) -> Result<()> {
 
 /// Alertes pas encore envoyées au système ; chacune n'est rendue qu'une fois.
 pub fn take_unnotified(store: &Store) -> Result<Vec<Alert>> {
-    let found = read_alerts(store, "WHERE notified=0")?;
+    let found = read_alerts(store, "WHERE notified=0", 100)?;
     store.c.execute("UPDATE alert SET notified=1", [])?;
     Ok(found)
 }
@@ -384,5 +414,12 @@ pub(crate) fn changed(store: &Store, id: i64, title: &str, body: &str, now: u64)
         let key = format!("changed:{id}:{mark}");
         alert(store, &key, "changed", Some(id), title, "", now)?;
     }
+    Ok(())
+}
+
+/// La sauvegarde automatique a échoué : une alerte par jour au plus.
+pub fn backup_failed(store: &Store, folder: &str, now: u64) -> Result<()> {
+    let key = format!("backup:{}", veille::date(now));
+    alert(store, &key, "backup", None, folder, "", now)?;
     Ok(())
 }

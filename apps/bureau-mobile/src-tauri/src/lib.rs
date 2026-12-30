@@ -1,6 +1,15 @@
 //! Enveloppe Tauri : liste fermée de commandes, aucune règle métier dans l'interface.
 #![forbid(unsafe_code)]
+mod analysis;
+mod assistant;
+mod cvimport;
+mod desk;
+mod dossiers;
+mod exports;
 mod monitor;
+mod privacy_commands;
+mod support;
+mod vaultfile;
 mod work;
 use opportunex_core::{
     account::{AccountError, Accounts, Session, Summary},
@@ -302,6 +311,10 @@ fn profile_summary(profile: UserProfile, lang: String) -> String {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Processus auxiliaire : lire un CV et quitter, sans fenêtre ni profil.
+    if cvimport::worker() {
+        return;
+    }
     tauri::Builder::default()
         // Une seule instance : deux ne doivent pas écrire la même base.
         .plugin(tauri_plugin_single_instance::init(|handle, _, _| {
@@ -377,6 +390,9 @@ pub fn run() {
             profile_save,
             profile_summary,
             work::catalogue,
+            work::catalogue_open,
+            work::source_readings,
+            privacy_commands::security_status,
             work::overview,
             work::sources_list,
             work::source_add,
@@ -398,7 +414,72 @@ pub fn run() {
             work::cv_save,
             work::cv_coverage,
             work::cv_export,
+            vaultfile::backup_view,
+            vaultfile::backup_settings,
+            vaultfile::backup_now,
+            vaultfile::vault_restore,
+            cvimport::cv_read,
+            cvimport::cv_text,
+            cvimport::cv_main,
+            cvimport::cv_main_clear,
+            cvimport::links_read,
+            cvimport::skills_add,
+            assistant::ai_key_protect,
+            assistant::ai_key_forget,
+            cvimport::cv_apply,
+            cvimport::cv_files,
+            cvimport::cv_file_remove,
+            exports::export_view,
+            exports::export_all,
+            exports::export_selection,
+            analysis::insight_analyze,
+            analysis::insight_plan,
+            analysis::insight_compare,
+            analysis::insight_stats,
+            desk::letter_draft,
+            desk::letter_export,
+            desk::record_export,
+            desk::freelance_price,
+            desk::freelance_check,
+            assistant::ai_status,
+            assistant::ai_assist,
+            dossiers::dossier_view,
+            dossiers::dossier_dates,
+            dossiers::dossier_verdict,
+            dossiers::dossier_attach,
+            dossiers::dossier_hidden,
+            dossiers::archive_days,
+            dossiers::set_archive_days,
+            dossiers::saved_list,
+            dossiers::saved_save,
+            dossiers::saved_run,
+            dossiers::saved_archive,
+            dossiers::saved_remove,
+            dossiers::history_list,
+            dossiers::history_clear,
+            privacy_commands::privacy_view,
+            privacy_commands::privacy_erase,
+            privacy_commands::data_import,
+            assistant::ai_switch,
+            support::gift_view,
+            support::gift_pay,
+            support::gift_check,
+            desk::record_kinds,
+            desk::record_list,
+            desk::record_save,
+            desk::record_remove,
+            desk::agenda_view,
+            desk::agenda_export,
+            desk::doc_list,
+            desk::doc_add,
+            desk::doc_copy,
+            desk::doc_remove,
             monitor::watch_view,
+            monitor::data_view,
+            monitor::data_save,
+            monitor::autopilot_view,
+            monitor::autopilot_save,
+            monitor::autopilot_run,
             monitor::watch_save,
             monitor::watch_toggle,
             monitor::watch_remove,

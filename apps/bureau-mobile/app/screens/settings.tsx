@@ -5,11 +5,18 @@ import { useState } from "react";
 import { field, NewPassword } from "../auth";
 import type { Status } from "../shell";
 import { Lang, useApp } from "../ui";
+import Backup from "./backup";
+import ExportData from "./exportdata";
+import { Accessibility, DataSaver } from "./access";
+import AiSettings from "./ai";
+import Privacy from "./privacy";
+import Security from "./security";
 
-export default function Settings({ status, leave, changeLang }: {
+export default function Settings({ status, leave, changeLang, simple }: {
   status: Status;
   leave: () => Promise<void>;
   changeLang: (lang: Lang) => void;
+  simple: () => void;
 }) {
   const { t, run, busy, say, lang } = useApp();
   const [confirmed, setConfirmed] = useState(false);
@@ -20,12 +27,35 @@ export default function Settings({ status, leave, changeLang }: {
       <h1>{t("navSettings")}</h1>
       <p className="muted">{status.name}{status.email && `, ${status.email}`}</p>
 
+      <Security minutes={status.lock_minutes} />
+
+      <section className="setting">
+        <h2>{t("simpleMode")}</h2>
+        <p className="muted">{t("simpleHelp")}</p>
+        <button type="button" onClick={simple}>{t("simpleStart")}</button>
+      </section>
+
       <section className="setting">
         <h2>{t("language")}</h2>
         <label htmlFor="lang" className="sr">{t("language")}</label>
         <select id="lang" value={lang} onChange={(e) => changeLang(e.target.value as Lang)}>
           <option value="fr">Français</option>
           <option value="en">English</option>
+        </select>
+      </section>
+
+      <section className="setting">
+        <h2>{t("themeTitle")}</h2>
+        <label htmlFor="theme" className="sr">{t("themeTitle")}</label>
+        <select id="theme" defaultValue={window.localStorage.getItem("theme") ?? ""} onChange={(e) => {
+          const theme = e.target.value;
+          if (theme) document.documentElement.dataset.theme = theme;
+          else delete document.documentElement.dataset.theme;
+          window.localStorage.setItem("theme", theme);
+        }}>
+          <option value="">{t("theme_system")}</option>
+          <option value="light">{t("theme_light")}</option>
+          <option value="dark">{t("theme_dark")}</option>
         </select>
       </section>
 
@@ -60,6 +90,14 @@ export default function Settings({ status, leave, changeLang }: {
         <NewPassword label="newPassword" />
         <button type="submit" disabled={busy}>{t("change")}</button>
       </form>
+
+      <Backup />
+
+      <ExportData />
+      <AiSettings />
+      <Accessibility />
+      <DataSaver />
+      <Privacy />
 
       <form className="setting danger-zone" onSubmit={(e) => {
         e.preventDefault();

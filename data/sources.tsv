@@ -1,6 +1,6 @@
 minfopra|Fonction publique (MINFOPRA)|concours|CM|page|https://www.minfopra.gov.cm|consulté|Concours officiels ; droits réservés
 fne|Fonds National de l'Emploi|emploi|CM|page|https://fnecm.org|repéré|Offres et programmes d'insertion
-minesup|Enseignement supérieur (MINESUP)|bourse|CM|page|https://www.minesup.gov.cm|repéré|Bourses de coopération et concours
+minesup|Enseignement supérieur (MINESUP)|bourse|CM|flux|https://www.minesup.gov.cm/index.php/feed/|repéré|Bourses de coopération et concours ; flux lu le 29/12/2026
 minefop|Emploi et formation professionnelle|formation|CM|page|http://www.minefop.gov.cm|repéré|Annonces du ministère
 armp|Marchés publics (ARMP)|marche|CM|page|https://www.armp.cm|à vérifier|Avis et décisions
 pridesoft|Dossiers d'appel d'offres (PRIDESOFT)|marche|CM|page|https://pridesoft.armp.cm|repéré|DAO en PDF
@@ -8,33 +8,33 @@ coleps|Passation en ligne (COLEPS)|marche|CM|page|https://www.marchespublics.cm|
 minpmeesa|PME et artisanat (MINPMEESA)|financement|CM|page|https://www.minpmeesa.gov.cm|à vérifier|Programmes pour petites entreprises
 minjec|Jeunesse (MINJEC)|financement|CM|page|https://www.minjec.gov.cm|à vérifier|Programmes jeunes
 minader|Agriculture (MINADER)|agriculture|CM|page|https://www.minader.cm|à vérifier|Programmes agricoles
-apme|Agence de promotion des PME|financement|CM|page|https://www.apme.cm|à vérifier|Création et appui
+apme|Agence de promotion des PME|financement|CM|flux|https://apme.cm/feed/|à vérifier|Création et appui ; flux lu le 29/12/2026
 enam|ENAM|concours|CM|page|https://www.enam.cm|à vérifier|Concours administratifs
 polytech|Polytechnique Yaoundé|concours|CM|page|https://polytechnique.cm|à vérifier|Concours et formations
 univ-yde1|Université de Yaoundé I|formation|CM|page|https://www.uy1.uninet.cm|à vérifier|Appels et inscriptions
 univ-dla|Université de Douala|formation|CM|page|https://www.univ-douala.cm|à vérifier|Appels et inscriptions
 minajobs|MinaJobs|emploi|CM|page|https://cm.minajobs.net|repéré|Accord de l'éditeur à demander
-minajobs-etu|MinaJobs étudiant|stage|CM|page|https://etudiant.minajobs.net|repéré|Stages, concours et bourses
+minajobs-etu|MinaJobs étudiant|stage|CM|flux|https://education.minajobs.net/fr/rss.xml|repéré|Stages, concours et bourses ; flux lu le 29/12/2026
 emploicm|Emploi.cm|emploi|CM|page|https://www.emploi.cm|repéré|Accord de l'éditeur à demander
 jobinfocamer|JobInfoCamer|emploi|CM|page|https://www.jobinfocamer.com|repéré|Accord de l'éditeur à demander
 kamerpower|KamerPower|concours|CM|page|https://kamerpower.com|repéré|Source secondaire ; remonter à l'annonce officielle
 campusfrance-cm|Campus France Cameroun|bourse|CM|page|https://www.cameroun.campusfrance.org|repéré|Procédures vers la France
 goafrica|Go Africa Online|emploi|AF|page|https://www.goafricaonline.com|repéré|Accord de l'éditeur à demander
 africarrieres|Africarrières|emploi|AF|page|https://africarrieres.com|repéré|Service en partie payant
-afri-carrieres|Afri-Carrières|emploi|AF|page|https://afri-carrieres.com|repéré|Emplois, stages et bourses
-wahooas|Organisation Ouest-Africaine de la Santé|emploi|AF|page|https://www.wahooas.org|repéré|Emplois de santé
+afri-carrieres|Afri-Carrières|emploi|AF|flux|https://afri-carrieres.com/feed/|repéré|Emplois, stages et bourses ; flux lu le 29/12/2026
+wahooas|Organisation Ouest-Africaine de la Santé|emploi|AF|flux|https://www.wahooas.org/web-ooas/rss.xml|repéré|Emplois de santé ; flux lu le 29/12/2026
 afdb|Banque africaine de développement|emploi|AF|page|https://www.afdb.org|à vérifier|Emplois et marchés
 au|Union africaine, emplois|emploi|AF|page|https://jobs.au.int|à vérifier|Emplois et stages
 beac|BEAC|concours|AF|page|https://www.beac.int|repéré|Concours et recrutements
-ohada|OHADA|formation|AF|page|https://www.ohada.org|à vérifier|Formations juridiques
-cemac|Commission de la CEMAC|emploi|AF|page|https://www.cemac.int|à vérifier|Recrutements régionaux
+ohada|OHADA|formation|AF|flux|https://www.ohada.org/feed/|à vérifier|Formations juridiques ; flux lu le 29/12/2026
+cemac|Commission de la CEMAC|emploi|AF|flux|https://cemac.int/feed/|à vérifier|Recrutements régionaux ; flux lu le 29/12/2026
 emploi-ci|Emploi.ci|emploi|CI|page|https://www.emploi.ci|à vérifier|Accord de l'éditeur à demander
 educarriere|Educarrière|emploi|CI|page|https://emploi.educarriere.ci|à vérifier|Emplois et concours
 senjob|Senjob|emploi|SN|page|https://www.senjob.com|à vérifier|Accord de l'éditeur à demander
 emploi-sn|EmploiSenegal|emploi|SN|page|https://www.emploisenegal.com|à vérifier|Accord de l'éditeur à demander
 reliefweb-jobs|ReliefWeb emplois|emploi|INT|api|https://api.reliefweb.int/v2/jobs|repéré|Nom d'application à faire approuver
 reliefweb-training|ReliefWeb formations|formation|INT|api|https://api.reliefweb.int/v2/training|repéré|Nom d'application à faire approuver
-uncareers|ONU Carrières|emploi|INT|flux|https://careers.un.org|repéré|Flux RSS officiel
+uncareers|ONU Carrières|emploi|INT|page|https://careers.un.org|repéré|Flux illisible par l’application le 29/12/2026 ; ouvrir le site
 unv|Volontaires des Nations Unies|volontariat|INT|page|https://www.unv.org|repéré|Volontariat
 undp|PNUD emplois|emploi|INT|page|https://jobs.undp.org|à vérifier|Emplois et consultances
 unicef|UNICEF emplois|emploi|INT|page|https://jobs.unicef.org|à vérifier|Emplois et stages
@@ -53,7 +53,7 @@ ungm|Marchés des Nations Unies (UNGM)|marche|INT|api|https://www.ungm.org|repé
 ted|Marchés européens (TED)|marche|UE|api|https://api.ted.europa.eu|repéré|API officielle
 eu-funding|Financements et appels de l'UE|subvention|UE|fichier|https://ec.europa.eu/info/funding-tenders|repéré|Fichier officiel quotidien
 grantsgov|Grants.gov|subvention|INT|api|https://www.grants.gov|repéré|Vérifier l'ouverture aux étrangers
-ukri|UKRI|recherche|INT|flux|https://www.ukri.org|repéré|Flux RSS
+ukri|UKRI|recherche|INT|page|https://www.ukri.org|repéré|Flux illisible par l’application le 29/12/2026 ; ouvrir le site
 auf|Agence universitaire de la Francophonie|bourse|INT|page|https://www.auf.org|repéré|Bourses, emplois et appels
 auf-jobs|AUF recrutement|emploi|INT|page|https://recrutement.auf.org|repéré|Emplois
 oif|Organisation internationale de la Francophonie|subvention|INT|page|https://www.francophonie.org|à vérifier|Appels à projets
@@ -62,7 +62,7 @@ etudesenfrance|Études en France|formation|FR|page|https://pastel.diplomatie.gou
 erasmus|Erasmus Mundus, catalogue|bourse|UE|page|https://www.eacea.ec.europa.eu|repéré|Masters conjoints
 daad|DAAD, bourses|bourse|DE|page|https://www.daad.de|à vérifier|Allemagne
 chevening|Chevening|bourse|UK|page|https://www.chevening.org|à vérifier|Royaume-Uni
-cscuk|Bourses du Commonwealth|bourse|UK|page|https://cscuk.fcdo.gov.uk|à vérifier|Le Cameroun est membre
+cscuk|Bourses du Commonwealth|bourse|UK|flux|https://cscuk.fcdo.gov.uk/feed/|à vérifier|Le Cameroun est membre ; flux lu le 29/12/2026
 fulbright|Fulbright étudiants étrangers|bourse|US|page|https://foreign.fulbrightonline.org|à vérifier|États-Unis
 educanada|ÉduCanada|bourse|CA|page|https://www.educanada.ca|à vérifier|Canada
 csc|Conseil chinois des bourses|bourse|CN|page|https://www.campuschina.org|à vérifier|Chine
@@ -71,18 +71,18 @@ mext|Study in Japan (MEXT)|bourse|JP|page|https://www.studyinjapan.go.jp|à vér
 stipendium|Stipendium Hungaricum|bourse|HU|page|https://stipendiumhungaricum.hu|à vérifier|Vérifier les pays partenaires
 ares|ARES, Belgique|bourse|BE|page|https://www.ares-ac.be|à vérifier|Coopération belge
 sbfi|Bourses d'excellence suisses|bourse|CH|page|https://www.sbfi.admin.ch|à vérifier|Suisse
-swedish|Institut suédois|bourse|SE|page|https://si.se|à vérifier|Suède
+swedish|Institut suédois|bourse|SE|flux|https://si.se/feed/|à vérifier|Suède ; flux lu le 29/12/2026
 mastercard|Fondation Mastercard, boursiers|bourse|AF|page|https://mastercardfdn.org|à vérifier|Universités partenaires
 intra-africa|Mobilité intra-africaine|bourse|AF|page|https://www.eacea.ec.europa.eu|à vérifier|Universités africaines
 aims|Institut africain des sciences mathématiques|formation|AF|page|https://nexteinstein.org|à vérifier|Masters
-tef|Fondation Tony Elumelu|financement|AF|page|https://www.tonyelumelufoundation.org|repéré|Candidature gratuite selon la fondation
+tef|Fondation Tony Elumelu|financement|AF|flux|https://www.tonyelumelufoundation.org/feed|repéré|Candidature gratuite selon la fondation ; flux lu le 29/12/2026
 afd|Agence française de développement|subvention|INT|page|https://www.afd.fr|à vérifier|Appels à projets
 expertise-fr|Expertise France|emploi|INT|page|https://www.expertisefrance.fr|à vérifier|Emplois et appels
 giz|GIZ|emploi|INT|page|https://www.giz.de|à vérifier|Emplois et marchés
-enabel|Enabel|emploi|INT|page|https://www.enabel.be|à vérifier|Emplois et subventions
+enabel|Enabel|emploi|INT|flux|https://www.enabel.be/feed/|à vérifier|Emplois et subventions ; flux lu le 29/12/2026
 gef|Fonds pour l'environnement, petites subventions|subvention|INT|page|https://sgp.undp.org|à vérifier|Associations locales
-nlnet|Fondation NLnet|subvention|INT|page|https://nlnet.nl|à vérifier|Projets libres et sécurité
-frontline|Digital Defenders Partnership|subvention|INT|page|https://www.digitaldefenders.org|à vérifier|Sécurité numérique
+nlnet|Fondation NLnet|subvention|INT|flux|https://nlnet.nl/feed.atom|à vérifier|Projets libres et sécurité ; flux lu le 29/12/2026
+frontline|Digital Defenders Partnership|subvention|INT|flux|https://www.digitaldefenders.org/feed/|à vérifier|Sécurité numérique ; flux lu le 29/12/2026
 gsoc|Google Summer of Code|stage|INT|page|https://summerofcode.withgoogle.com|à vérifier|Contribution au logiciel libre
 outreachy|Outreachy|stage|INT|page|https://www.outreachy.org|à vérifier|Stages à distance dans le libre
 lfx|LFX Mentorship|stage|INT|page|https://mentorship.lfx.linuxfoundation.org|à vérifier|Mentorat dans le libre
@@ -99,8 +99,8 @@ eures|EURES|emploi|UE|page|https://eures.europa.eu|à vérifier|Vérifier le dro
 opportunitydesk|Opportunity Desk|bourse|INT|flux|https://opportunitydesk.org|repéré|Source secondaire ; remonter à l'origine
 ofa|Opportunities For Africans|bourse|AF|flux|https://www.opportunitiesforafricans.com|repéré|Source secondaire ; remonter à l'origine
 ofy|Opportunities for Youth|stage|INT|flux|https://opportunitiesforyouth.org|repéré|Source secondaire ; remonter à l'origine
-scholarships-afr|Scholarships for Africans|bourse|AF|page|https://scholarshipsforafricans.com|repéré|Source secondaire ; remonter à l'origine
-concoursn|Concoursn|concours|AF|page|https://concoursn.com|repéré|Source secondaire ; remonter à l'origine
+scholarships-afr|Scholarships for Africans|bourse|AF|flux|https://scholarshipsforafricans.com/rss.xml|repéré|Source secondaire ; remonter à l'origine ; flux lu le 29/12/2026
+concoursn|Concoursn|concours|AF|flux|https://concoursn.com/feed/|repéré|Source secondaire ; remonter à l'origine ; flux lu le 29/12/2026
 openclassrooms|OpenClassrooms|formation|INT|page|https://openclassrooms.com|à vérifier|Cours en français
 fun|FUN MOOC|formation|INT|page|https://www.fun-mooc.fr|à vérifier|Cours universitaires gratuits
 coursera|Coursera|formation|INT|page|https://www.coursera.org|à vérifier|Aide financière selon les cours
@@ -109,3 +109,667 @@ ctftime|CTFtime|concours|INT|page|https://ctftime.org|à vérifier|Compétitions
 zindi|Zindi|concours|AF|page|https://zindi.africa|à vérifier|Défis de données en Afrique
 kaggle|Kaggle|concours|INT|page|https://www.kaggle.com/competitions|à vérifier|Défis de données
 esco|ESCO, métiers et compétences|référentiel|UE|fichier|https://esco.ec.europa.eu|repéré|Référentiel, pas une source d'annonces
+unicef-cameroon|UNICEF Cameroon|emploi|CM|page|https://www.unicef.org/cameroon/opportunities|repéré|Site joint le 29/12/2026, sans flux trouvé
+minajobs-2|MinaJobs|emploi|CM|page|https://www.minajobs.net/|repéré|Site joint le 29/12/2026, sans flux trouvé
+un-talent|UN Talent|emploi|AF|page|https://untalent.org/locations/sao-tome-principe|repéré|Site joint le 29/12/2026, sans flux trouvé
+jobberman|Jobberman|emploi|AF|flux|https://www.jobberman.com/rss-articles.xml|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+brightermonday|BrighterMonday|presse|AF|flux|https://www.brightermonday.co.ke/rss-articles.xml|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+careers24|Careers24|emploi|AF|page|https://www.careers24.com/jobs/|repéré|Site joint le 29/12/2026, sans flux trouvé
+tanitjobs|Tanitjobs|emploi|AF|page|https://www.tanitjobs.com/|repéré|Site joint le 29/12/2026, sans flux trouvé
+radarvance|RADARVANCE|subvention|AF|flux|https://radarvance.org/feed.xml|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+african-development-bank|African Development Bank|emploi|AF|page|https://www.afdb.org/en/documents/project-related-procurement/procurement-notices/request-for-expression-of-interest/programme-for-infrastructure-development-in-africa-pida|repéré|Site joint le 29/12/2026, sans flux trouvé
+euraxess|EURAXESS|emploi|UE|page|https://euraxess.ec.europa.eu/jobs/search|repéré|Site joint le 29/12/2026, sans flux trouvé
+usajobs|USAJOBS|emploi|INT|page|https://www.usajobs.gov/Search/|repéré|Site joint le 29/12/2026, sans flux trouvé
+grants-gov|Grants.gov|subvention|INT|page|https://www.grants.gov/search-grants|repéré|Site joint le 29/12/2026, sans flux trouvé
+mycareersfuture|MyCareersFuture|emploi|INT|page|https://www.mycareersfuture.gov.sg/|repéré|Site joint le 29/12/2026, sans flux trouvé
+the-opportunity-hub|The Opportunity Hub|emploi|INT|page|https://opportunity.africanofilter.org/directory|repéré|Site joint le 29/12/2026, sans flux trouvé
+reliefweb|ReliefWeb|emploi|INT|page|https://reliefweb.int/jobs|repéré|Site joint le 29/12/2026, sans flux trouvé
+unicef-careers|UNICEF Careers|emploi|INT|page|https://jobs.unicef.org/en-us/listing/|repéré|Site joint le 29/12/2026, sans flux trouvé
+impactpool|Impactpool|emploi|INT|page|https://www.impactpool.org/jobs|repéré|Site joint le 29/12/2026, sans flux trouvé
+scholarshipsads|ScholarshipsAds|bourse|INT|page|https://www.scholarshipsads.com/|repéré|Site joint le 29/12/2026, sans flux trouvé
+jobartis-cameroun|JobArtis Cameroun|emploi|CM|page|https://www.jobartis.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+cameroon-jobs-net|Cameroon Jobs Net|emploi|CM|page|https://www.cameroonjobs.net|repéré|Site joint le 29/12/2026, sans flux trouvé
+pnud-cameroun|PNUD Cameroun|emploi|CM|page|https://www.undp.org/fr/cameroon|repéré|Site joint le 29/12/2026, sans flux trouvé
+onu-cameroun|ONU Cameroun|emploi|CM|page|https://cameroon.un.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+oms-afrique|OMS Afrique|emploi|CM|page|https://www.afro.who.int|repéré|Site joint le 29/12/2026, sans flux trouvé
+minmap|MINMAP|marche|CM|flux|https://www.minmap.cm/index.php?option=com_content&view=featured&lang=fr&Itemid=155&format=feed&type=rss|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+cameroon-tribune|Cameroon Tribune|marche|CM|page|https://www.cameroon-tribune.cm|repéré|Site joint le 29/12/2026, sans flux trouvé
+kamerpower-concours|Kamerpower Concours|concours|CM|page|https://kamerpower.com/concours|repéré|Site joint le 29/12/2026, sans flux trouvé
+minsante|MINSANTE|concours|CM|page|https://www.minsante.cm|repéré|Site joint le 29/12/2026, sans flux trouvé
+dgsn|DGSN|concours|CM|flux|https://www.dgsn.cm/index.php/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+minpostel|MINPOSTEL|concours|CM|page|https://www.minpostel.gov.cm|repéré|Site joint le 29/12/2026, sans flux trouvé
+minedub|MINEDUB|concours|CM|page|https://www.minedub.cm|repéré|Flux illisible par l’application le 29/12/2026 ; ouvrir le site
+minesec|MINESEC|concours|CM|page|https://www.minesec.gov.cm|repéré|Site joint le 29/12/2026, sans flux trouvé
+minepat|MINEPAT|concours|CM|flux|https://minepat.gov.cm/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+minee|MINEE|concours|CM|page|https://www.minee.cm|repéré|Site joint le 29/12/2026, sans flux trouvé
+minepia|MINEPIA|concours|CM|page|https://www.minepia.cm|repéré|Site joint le 29/12/2026, sans flux trouvé
+mincommerce|MINCOMMERCE|concours|CM|page|https://www.mincommerce.gov.cm|repéré|Site joint le 29/12/2026, sans flux trouvé
+minac|MINAC|concours|CM|page|https://www.minac.gov.cm|repéré|Site joint le 29/12/2026, sans flux trouvé
+universite-de-dschang|Université de Dschang|formation|CM|flux|https://www.univ-dschang.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+universite-de-buea|Université de Buea|formation|CM|flux|https://www.ubuea.cm/index.php/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+universite-de-ngaoundere|Université de Ngaoundéré|formation|CM|page|https://www.univ-ndere.cm|repéré|Site joint le 29/12/2026, sans flux trouvé
+universite-de-maroua|Université de Maroua|formation|CM|page|https://www.univ-maroua.cm|repéré|Site joint le 29/12/2026, sans flux trouvé
+universite-de-yaounde-ii|Université de Yaoundé II|formation|CM|flux|https://www.universite-yde2.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+ens-yaounde|ENS Yaoundé|formation|CM|flux|https://www.ens-yde.cm/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+institut-saint-jean|Institut Saint Jean|formation|CM|page|https://www.institutsaintjean.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+ucac|UCAC|formation|CM|flux|https://ucac-icy.net/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+feicom|FEICOM|financement|CM|flux|https://feicom.cm/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+cnps|CNPS|financement|CM|page|https://www.cnps.cm|repéré|Site joint le 29/12/2026, sans flux trouvé
+unicef-gabon|UNICEF Gabon|emploi|GA|page|https://www.unicef.org/gabon|repéré|Site joint le 29/12/2026, sans flux trouvé
+onu-gabon|ONU Gabon|emploi|GA|page|https://gabon.un.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+acpe-congo|ACPE Congo|emploi|CG|page|https://www.acpe.cg|repéré|Site joint le 29/12/2026, sans flux trouvé
+congo-emploi|Congo Emploi|emploi|CG|flux|https://congoemploi.com/?feed=rss2|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+onu-congo|ONU Congo|emploi|CG|page|https://congo.un.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+onem-rdc|ONEM RDC|emploi|CD|page|https://www.onem.cd|repéré|Site joint le 29/12/2026, sans flux trouvé
+mediacongo-emploi|MediaCongo Emploi|emploi|CD|page|https://www.mediacongo.net/emplois.html|repéré|Site joint le 29/12/2026, sans flux trouvé
+radio-okapi-appels|Radio Okapi Appels|emploi|CD|flux|https://www.radiookapi.net/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+optioncarriere-rdc|Optioncarriere RDC|emploi|CD|page|https://www.optioncarriere.cd|repéré|Site joint le 29/12/2026, sans flux trouvé
+onu-rdc|ONU RDC|emploi|CD|page|https://drcongo.un.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+universite-de-kinshasa|Université de Kinshasa|emploi|CD|page|https://www.unikin.ac.cd|repéré|Site joint le 29/12/2026, sans flux trouvé
+onape-tchad|ONAPE Tchad|emploi|TD|flux|https://onape.td/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+tchad-carriere|Tchad Carrière|emploi|TD|page|https://www.tchadcarriere.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+onu-tchad|ONU Tchad|emploi|TD|page|https://chad.un.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+tchadinfos|Tchadinfos|emploi|TD|flux|https://tchadinfos.com/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+onu-centrafrique|ONU Centrafrique|emploi|CF|page|https://centralafricanrepublic.un.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+eccas|ECCAS|emploi|AF|flux|https://www.ceeac-eccas.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+aripo|ARIPO|emploi|AF|page|https://www.aripo.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+asecna|ASECNA|emploi|AF|page|https://www.asecna.aero|repéré|Flux illisible par l’application le 29/12/2026 ; ouvrir le site
+boad|BOAD|emploi|AF|page|https://www.boad.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+cames|CAMES|emploi|AF|flux|https://www.lecames.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+ecowas|ECOWAS|emploi|AF|flux|https://www.ecowas.int/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+comesa|COMESA|emploi|AF|flux|https://www.comesa.int/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+eac|EAC|emploi|AF|page|https://www.eac.int|repéré|Site joint le 29/12/2026, sans flux trouvé
+igad|IGAD|emploi|AF|flux|https://igad.int/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+banque-africaine-d-import-export|Banque africaine d'import-export|emploi|AF|page|https://www.afreximbank.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+africa-finance-corporation|Africa Finance Corporation|emploi|AF|page|https://www.africafc.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+africa50|Africa50|emploi|AF|flux|https://www.africa50.com/media/documents-reports/rss|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+trade-and-development-bank|Trade and Development Bank|emploi|AF|page|https://www.tdbgroup.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+africa-cdc|Africa CDC|emploi|AF|flux|https://africacdc.org/news-item/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+afcfta|AfCFTA|emploi|AF|flux|https://au-afcfta.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+eca|ECA|emploi|AF|page|https://www.uneca.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+aerc|AERC|emploi|AF|flux|https://aercafrica.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+acbf|ACBF|emploi|AF|page|https://www.acbf-pact.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+codesria|CODESRIA|emploi|AF|page|https://www.codesria.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+osiwa|OSIWA|emploi|AF|page|https://www.osiwa.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+trustafrica|TrustAfrica|emploi|AF|flux|https://trustafrica.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+jobberman-2|Jobberman|emploi|AF|page|https://www.jobberman.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+myjobmag|MyJobMag|emploi|AF|page|https://www.myjobmag.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+fuzu|Fuzu|emploi|AF|page|https://www.fuzu.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+brightermonday-2|BrighterMonday|emploi|AF|page|https://www.brightermonday.co.ke|repéré|Site joint le 29/12/2026, sans flux trouvé
+careers24-2|Careers24|emploi|AF|page|https://www.careers24.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+pnet|PNet|emploi|AF|page|https://www.pnet.co.za|repéré|Site joint le 29/12/2026, sans flux trouvé
+ngo-jobs-in-africa|Ngo Jobs in Africa|emploi|AF|flux|https://ngojobsinafrica.com/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+jobweb-ghana|Jobweb Ghana|emploi|AF|flux|https://jobwebghana.com/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+novojob|Novojob|emploi|AF|page|https://www.novojob.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+africajobsearch|Africajobsearch|emploi|AF|flux|https://africajobsearch.com/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+shortlist|Shortlist|emploi|AF|page|https://www.shortlist.net|repéré|Site joint le 29/12/2026, sans flux trouvé
+ofa-scholarships|OFA Scholarships|bourse|AF|flux|https://www.opportunitiesforafricans.com/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+after-school-africa|After School Africa|bourse|AF|page|https://www.afterschoolafrica.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+scholars4dev|Scholars4Dev|bourse|AF|flux|https://www.scholars4dev.com/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+opportunity-track|Opportunity Track|bourse|AF|page|https://opportunitytracker.ug|repéré|Site joint le 29/12/2026, sans flux trouvé
+mastercard-scholars|MasterCard Scholars|bourse|AF|page|https://mastercardfdn.org/en/what-we-do/our-programs/mastercard-foundation-scholars-program|repéré|Site joint le 29/12/2026, sans flux trouvé
+pau|PAU|bourse|AF|page|https://pau-au.africa|repéré|Site joint le 29/12/2026, sans flux trouvé
+ashinaga-africa|Ashinaga Africa|bourse|AF|page|https://www.ashinaga.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+mandela-rhodes|Mandela Rhodes|bourse|AF|page|https://www.mandelarhodes.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+carta|CARTA|bourse|AF|flux|https://cartafrica.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+paset-rsif|PASET RSIF|bourse|AF|flux|https://rsif-paset.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+trend-in-africa|TReND in Africa|bourse|AF|flux|https://trendinafrica.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+tef-connect|TEF Connect|financement|AF|page|https://www.tefconnect.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+africa-netpreneur|Africa Netpreneur|financement|AF|page|https://www.africabusinessheroes.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+afrilabs|AfriLabs|financement|AF|flux|https://www.afrilabs.com/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+vc4a|VC4A|financement|AF|flux|https://vc4a.com/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+disrupt-africa|Disrupt Africa|financement|AF|flux|https://old.disruptafrica.com/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+mest-africa|MEST Africa|financement|AF|flux|https://meltwater.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+seedstars|Seedstars|financement|AF|page|https://www.seedstars.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+awdf|AWDF|financement|AF|flux|https://awdf.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+africa-enterprise-challenge-fund|Africa Enterprise Challenge Fund|financement|AF|flux|https://www.aecfafrica.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+greentec-capital|GreenTec Capital|financement|AF|page|https://greentec-capital.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+baobab-network|Baobab Network|financement|AF|page|https://thebaobabnetwork.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+norrsken|Norrsken|financement|AF|page|https://www.norrsken.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+digital-africa|Digital Africa|financement|AF|page|https://digital-africa.co|repéré|Site joint le 29/12/2026, sans flux trouvé
+fagace|FAGACE|financement|AF|flux|https://www.fagace.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+make-it-in-africa|Make-IT in Africa|financement|AF|page|https://make-it-initiative.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+solve-mit|Solve MIT|concours|AF|page|https://solve.mit.edu|repéré|Site joint le 29/12/2026, sans flux trouvé
+africa-prize-for-engineering|Africa Prize for Engineering|concours|AF|page|https://africaprize.raeng.org.uk|repéré|Site joint le 29/12/2026, sans flux trouvé
+hult-prize|Hult Prize|concours|AF|page|https://www.hultprize.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+injini|Injini|concours|AF|page|https://www.injini.africa|repéré|Site joint le 29/12/2026, sans flux trouvé
+developmentaid|DevelopmentAid|concours|AF|page|https://www.developmentaid.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+africa-portal|Africa Portal|concours|AF|page|https://www.africaportal.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+novojob-ci|Novojob CI|emploi|CI|page|https://www.novojob.com/cote-d-ivoire|repéré|Site joint le 29/12/2026, sans flux trouvé
+rmo-jobcenter|Rmo Jobcenter|emploi|CI|flux|https://www.rmo-jobcenter.com/documents/rss.xml|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+fonction-publique-ci|Fonction publique CI|emploi|CI|page|https://www.fonctionpublique.gouv.ci|repéré|Site joint le 29/12/2026, sans flux trouvé
+anrmp|ANRMP|emploi|CI|flux|https://arcop.ci/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+emploi-dakar|Emploi Dakar|emploi|SN|page|https://www.emploidakar.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+anpej|ANPEJ|emploi|SN|page|https://anpej.sn|repéré|Site joint le 29/12/2026, sans flux trouvé
+fonction-publique-sn|Fonction publique SN|emploi|SN|page|https://www.fonctionpublique.gouv.sn|repéré|Site joint le 29/12/2026, sans flux trouvé
+gouvernement-du-benin|Gouvernement du Bénin|emploi|BJ|page|https://www.gouv.bj|repéré|Site joint le 29/12/2026, sans flux trouvé
+armp-benin|ARMP Bénin|emploi|BJ|page|https://www.armp.bj|repéré|Site joint le 29/12/2026, sans flux trouvé
+anpe-togo|ANPE Togo|emploi|TG|flux|https://anpetogo.org/actualites/rss|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+emploi-togo|Emploi Togo|emploi|TG|page|https://www.emploi.tg|repéré|Site joint le 29/12/2026, sans flux trouvé
+lefaso-emplois|Lefaso Emplois|emploi|BF|flux|https://lefaso.net/spip.php?page=backend|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+arcop-burkina|ARCOP Burkina|emploi|BF|flux|https://arcop.bf/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+anpe-mali|ANPE Mali|emploi|ML|flux|https://anpe-mali.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+anpe-niger|ANPE Niger|emploi|NE|flux|https://anpe-niger.ne/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+niger-emploi|Niger Emploi|emploi|NE|page|https://www.nigeremploi.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+aguipe|AGUIPE|emploi|GN|page|https://www.aguipe.gov.gn|repéré|Site joint le 29/12/2026, sans flux trouvé
+hotnigerianjobs|HotNigerianJobs|emploi|NG|flux|https://www.hotnigerianjobs.com/feed/rss.xml|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+myjobmag-nigeria|MyJobMag Nigeria|emploi|NG|page|https://www.myjobmag.com/jobs|repéré|Site joint le 29/12/2026, sans flux trouvé
+ngcareers|NgCareers|emploi|NG|page|https://ngcareers.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+nysc|NYSC|emploi|NG|page|https://www.nysc.gov.ng|repéré|Site joint le 29/12/2026, sans flux trouvé
+ptdf|PTDF|emploi|NG|page|https://ptdf.gov.ng|repéré|Site joint le 29/12/2026, sans flux trouvé
+tetfund|TETFund|emploi|NG|page|https://tetfund.gov.ng|repéré|Site joint le 29/12/2026, sans flux trouvé
+bank-of-industry|Bank of Industry|emploi|NG|flux|https://www.boi.ng/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+nitda|NITDA|emploi|NG|page|https://nitda.gov.ng|repéré|Site joint le 29/12/2026, sans flux trouvé
+jobberman-ghana|Jobberman Ghana|emploi|GH|flux|https://www.jobberman.com.gh/rss-articles.xml|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+ghana-current-jobs|Ghana Current Jobs|emploi|GH|flux|https://www.ghanacurrentjobs.com/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+ppa-ghana|PPA Ghana|emploi|GH|page|https://ppa.gov.gh|repéré|Site joint le 29/12/2026, sans flux trouvé
+scholarships-secretariat|Scholarships Secretariat|emploi|GH|page|https://scholarships.gov.gh|repéré|Site joint le 29/12/2026, sans flux trouvé
+public-service-commission|Public Service Commission|emploi|KE|flux|https://www.publicservice.go.ke/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+jobs-in-kenya|Jobs in Kenya|emploi|KE|flux|https://www.jobsinkenya.co.ke/wpjobboard/xml/rss/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+corporate-staffing|Corporate Staffing|emploi|KE|flux|https://www.corporatestaffing.co.ke/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+kenya-public-procurement|Kenya Public Procurement|emploi|KE|page|https://tenders.go.ke|repéré|Site joint le 29/12/2026, sans flux trouvé
+kenia|KENIA|emploi|KE|page|https://www.innovationagency.go.ke|repéré|Site joint le 29/12/2026, sans flux trouvé
+zabursaries|Zabursaries|emploi|ZA|flux|https://www.zabursaries.co.za/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+nyda|NYDA|emploi|ZA|page|https://www.nyda.gov.za|repéré|Site joint le 29/12/2026, sans flux trouvé
+career-junction|Career Junction|emploi|ZA|page|https://www.careerjunction.co.za|repéré|Site joint le 29/12/2026, sans flux trouvé
+careers-portal|Careers Portal|emploi|ZA|page|https://www.careersportal.co.za|repéré|Site joint le 29/12/2026, sans flux trouvé
+public-service-uganda|Public Service Uganda|emploi|UG|flux|https://www.publicservice.go.ug/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+ppda|PPDA|emploi|UG|flux|https://www.ppda.go.ug/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+great-ugandan-jobs|Great Ugandan Jobs|emploi|UG|page|https://www.greatugandajobs.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+ajira|Ajira|emploi|TZ|page|https://www.ajira.go.tz|repéré|Site joint le 29/12/2026, sans flux trouvé
+heslb|HESLB|emploi|TZ|page|https://www.heslb.go.tz|repéré|Site joint le 29/12/2026, sans flux trouvé
+mifotra-recrutement|MIFOTRA recrutement|emploi|RW|page|https://recruitment.mifotra.gov.rw|repéré|Site joint le 29/12/2026, sans flux trouvé
+job-in-rwanda|Job in Rwanda|emploi|RW|page|https://www.jobinrwanda.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+umucyo|Umucyo|emploi|RW|page|https://www.umucyo.gov.rw|repéré|Site joint le 29/12/2026, sans flux trouvé
+ethiojobs|Ethiojobs|emploi|ET|page|https://www.ethiojobs.net|repéré|Site joint le 29/12/2026, sans flux trouvé
+addis-jobs|Addis Jobs|emploi|ET|page|https://www.addisjobs.net|repéré|Site joint le 29/12/2026, sans flux trouvé
+rekrute|ReKrute|emploi|MA|page|https://www.rekrute.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+emploitic|Emploitic|emploi|DZ|page|https://www.emploitic.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+stdf|STDF|bourse|EG|page|https://stdf.eg|repéré|Site joint le 29/12/2026, sans flux trouvé
+itida|ITIDA|bourse|EG|page|https://itida.gov.eg|repéré|Site joint le 29/12/2026, sans flux trouvé
+hrdc|HRDC|bourse|MU|page|https://www.hrdc.mu|repéré|Site joint le 29/12/2026, sans flux trouvé
+nsfaf|NSFAF|emploi|NA|page|https://www.nsfaf.na|repéré|Site joint le 29/12/2026, sans flux trouvé
+hrdc-botswana|HRDC Botswana|emploi|BW|page|https://www.hrdc.org.bw|repéré|Site joint le 29/12/2026, sans flux trouvé
+go-zambia-jobs|Go Zambia Jobs|emploi|ZM|page|https://gozambiajobs.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+zppa|ZPPA|emploi|ZM|page|https://www.zppa.org.zm|repéré|Site joint le 29/12/2026, sans flux trouvé
+vacancymail|VacancyMail|emploi|ZW|flux|https://vacancymail.co.zw/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+jobsearch-malawi|Jobsearch Malawi|emploi|MW|flux|https://jobsearchmalawi.com/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+emprego-co-mz|Emprego.co.mz|emploi|MZ|page|https://www.emprego.co.mz|repéré|Site joint le 29/12/2026, sans flux trouvé
+inefop|INEFOP|emploi|AO|page|https://www.inefop.gov.ao|repéré|Site joint le 29/12/2026, sans flux trouvé
+jobartis-angola|Jobartis Angola|emploi|AO|page|https://www.jobartis.com/vagas-emprego|repéré|Site joint le 29/12/2026, sans flux trouvé
+impactpool-2|Impactpool|emploi|INT|page|https://www.impactpool.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+devnetjobs|Devnetjobs|emploi|INT|page|https://www.devnetjobs.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+idealist|Idealist|emploi|INT|page|https://www.idealist.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+reliefweb-2|ReliefWeb|emploi|INT|page|https://reliefweb.int|repéré|Site joint le 29/12/2026, sans flux trouvé
+unjobnet|UNjobnet|emploi|INT|page|https://www.unjobnet.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+inspira|Inspira|emploi|INT|page|https://inspira.un.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+unfpa|UNFPA|emploi|INT|page|https://www.unfpa.org/jobs|repéré|Site joint le 29/12/2026, sans flux trouvé
+unep|UNEP|emploi|INT|page|https://www.unep.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+itu|ITU|emploi|INT|page|https://www.itu.int/en/careers|repéré|Site joint le 29/12/2026, sans flux trouvé
+wipo|WIPO|emploi|INT|page|https://www.wipo.int/jobs|repéré|Site joint le 29/12/2026, sans flux trouvé
+wto|WTO|emploi|INT|page|https://www.wto.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+upu|UPU|emploi|INT|page|https://www.upu.int|repéré|Site joint le 29/12/2026, sans flux trouvé
+imo|IMO|emploi|INT|page|https://www.imo.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+gavi|GAVI|emploi|INT|page|https://www.gavi.org/careers|repéré|Site joint le 29/12/2026, sans flux trouvé
+global-fund|Global Fund|emploi|INT|flux|https://www.theglobalfund.org/data/rss-feeds/latest/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+cgiar|CGIAR|emploi|INT|page|https://www.cgiar.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+ilri|ILRI|emploi|INT|page|https://www.ilri.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+iwmi|IWMI|emploi|INT|flux|https://www.iwmi.org/category/news/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+africarice|AfricaRice|emploi|INT|page|https://www.africarice.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+worldfish|WorldFish|emploi|INT|page|https://worldfishcenter.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+iucn|IUCN|emploi|INT|page|https://www.iucn.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+wcs|WCS|emploi|INT|page|https://www.wcs.org/about-us/careers|repéré|Site joint le 29/12/2026, sans flux trouvé
+save-the-children|Save the Children|emploi|INT|page|https://www.savethechildren.net/careers|repéré|Site joint le 29/12/2026, sans flux trouvé
+plan-international|Plan International|emploi|INT|page|https://plan-international.org/careers|repéré|Site joint le 29/12/2026, sans flux trouvé
+care|CARE|emploi|INT|page|https://www.care.org/careers|repéré|Site joint le 29/12/2026, sans flux trouvé
+oxfam|Oxfam|emploi|INT|page|https://jobs.oxfam.org.uk|repéré|Site joint le 29/12/2026, sans flux trouvé
+action-against-hunger|Action Against Hunger|emploi|INT|page|https://www.actionagainsthunger.org/careers|repéré|Site joint le 29/12/2026, sans flux trouvé
+action-contre-la-faim|Action contre la Faim|emploi|INT|page|https://www.actioncontrelafaim.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+irc|IRC|emploi|INT|page|https://careers.rescue.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+nrc|NRC|emploi|INT|page|https://www.nrc.no/careers|repéré|Site joint le 29/12/2026, sans flux trouvé
+mercy-corps|Mercy Corps|emploi|INT|page|https://www.mercycorps.org/careers|repéré|Site joint le 29/12/2026, sans flux trouvé
+medecins-du-monde|Médecins du Monde|emploi|INT|page|https://www.medecinsdumonde.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+handicap-international|Handicap International|emploi|INT|page|https://www.hi.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+premiere-urgence|Première Urgence|emploi|INT|flux|https://www.premiere-urgence.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+alima|ALIMA|emploi|INT|flux|https://alima.ngo/fr/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+catholic-relief-services|Catholic Relief Services|emploi|INT|page|https://www.crs.org/about/careers|repéré|Site joint le 29/12/2026, sans flux trouvé
+sos-villages|SOS Villages|emploi|INT|page|https://www.sos-childrensvillages.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+amnesty|Amnesty|emploi|INT|flux|https://www.amnesty.org/en/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+human-rights-watch|Human Rights Watch|emploi|INT|page|https://www.hrw.org/careers|repéré|Site joint le 29/12/2026, sans flux trouvé
+fhi-360|FHI 360|emploi|INT|page|https://www.fhi360.org/careers|repéré|Site joint le 29/12/2026, sans flux trouvé
+path|PATH|emploi|INT|page|https://www.path.org/careers|repéré|Site joint le 29/12/2026, sans flux trouvé
+jhpiego|Jhpiego|emploi|INT|page|https://www.jhpiego.org/careers|repéré|Site joint le 29/12/2026, sans flux trouvé
+msh|MSH|emploi|INT|page|https://msh.org/careers|repéré|Site joint le 29/12/2026, sans flux trouvé
+chemonics|Chemonics|emploi|INT|flux|https://www.chemonics.com/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+dai|DAI|emploi|INT|flux|https://www.dai.com/atom.xml|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+palladium|Palladium|emploi|INT|page|https://thepalladiumgroup.com/careers|repéré|Site joint le 29/12/2026, sans flux trouvé
+tetra-tech|Tetra Tech|emploi|INT|flux|https://www.tetratech.com/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+abt-global|Abt Global|emploi|INT|page|https://www.abtglobal.com/careers|repéré|Site joint le 29/12/2026, sans flux trouvé
+cowater|Cowater|emploi|INT|flux|https://www.cowater.com/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+devbusiness|Devbusiness|marche|INT|page|https://devbusiness.un.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+world-bank-projects|World Bank Projects|marche|INT|page|https://projects.worldbank.org/en/projects-operations/procurement|repéré|Site joint le 29/12/2026, sans flux trouvé
+afdb-procurement|AfDB Procurement|marche|INT|page|https://www.afdb.org/en/projects-and-operations/procurement|repéré|Site joint le 29/12/2026, sans flux trouvé
+ebrd-procurement|EBRD Procurement|marche|INT|page|https://www.ebrd.com/work-with-us/procurement|repéré|Site joint le 29/12/2026, sans flux trouvé
+idb-projects|IDB Projects|marche|INT|page|https://www.iadb.org/en/how-we-can-work-together/procurement|repéré|Site joint le 29/12/2026, sans flux trouvé
+isdb-procurement|IsDB Procurement|marche|INT|page|https://www.isdb.org/project-procurement|repéré|Site joint le 29/12/2026, sans flux trouvé
+unops-esourcing|UNOPS eSourcing|marche|INT|page|https://esourcing.unops.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+tendersinfo|TendersInfo|marche|INT|page|https://www.tendersinfo.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+j360|J360|marche|INT|page|https://www.j360.info|repéré|Site joint le 29/12/2026, sans flux trouvé
+afd-dgmarket|AFD dgMarket|marche|INT|page|https://afd.dgmarket.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+ted-2|TED|marche|INT|page|https://ted.europa.eu|repéré|Site joint le 29/12/2026, sans flux trouvé
+uk-contracts-finder|UK Contracts Finder|marche|INT|page|https://www.gov.uk/contracts-finder|repéré|Site joint le 29/12/2026, sans flux trouvé
+sam-gov|SAM.gov|marche|INT|page|https://sam.gov|repéré|Site joint le 29/12/2026, sans flux trouvé
+boamp|BOAMP|marche|INT|page|https://www.boamp.fr|repéré|Site joint le 29/12/2026, sans flux trouvé
+merx|MERX|marche|INT|page|https://www.merx.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+gets|GETS|marche|INT|page|https://www.gets.govt.nz|repéré|Site joint le 29/12/2026, sans flux trouvé
+terra-viva-grants|Terra Viva Grants|subvention|INT|flux|https://www.terravivagrants.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+grantstation|GrantStation|subvention|INT|page|https://grantstation.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+ford-foundation|Ford Foundation|subvention|INT|flux|https://www.fordfoundation.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+gates-foundation|Gates Foundation|subvention|INT|flux|https://www.gatesfoundation.org/feed|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+grand-challenges|Grand Challenges|subvention|INT|page|https://gcgh.grandchallenges.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+grand-challenges-canada|Grand Challenges Canada|subvention|INT|page|https://www.grandchallenges.ca|repéré|Site joint le 29/12/2026, sans flux trouvé
+open-society|Open Society|subvention|INT|page|https://www.opensocietyfoundations.org/grants|repéré|Site joint le 29/12/2026, sans flux trouvé
+macarthur|MacArthur|subvention|INT|page|https://www.macfound.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+hewlett|Hewlett|subvention|INT|flux|https://hewlett.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+kellogg|Kellogg|subvention|INT|page|https://www.wkkf.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+packard|Packard|subvention|INT|flux|https://www.packard.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+mott|Mott|subvention|INT|page|https://www.mott.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+segal-family|Segal Family|subvention|INT|page|https://www.segalfamilyfoundation.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+mulago|Mulago|subvention|INT|page|https://www.mulagofoundation.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+doen|DOEN|subvention|INT|flux|https://www.doen.nl/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+fondation-de-france|Fondation de France|subvention|INT|page|https://www.fondationdefrance.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+fondation-pierre-fabre|Fondation Pierre Fabre|subvention|INT|flux|https://www.fondationpierrefabre.org/fr/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+fondation-orange|Fondation Orange|subvention|INT|page|https://www.fondationorange.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+fondation-totalenergies|Fondation TotalEnergies|subvention|INT|page|https://fondation.totalenergies.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+fondation-schneider|Fondation Schneider|subvention|INT|page|https://www.se.com/ww/en/about-us/sustainability/foundation|repéré|Site joint le 29/12/2026, sans flux trouvé
+siemens-stiftung|Siemens Stiftung|subvention|INT|flux|https://www.siemens-stiftung.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+bosch-stiftung|Bosch Stiftung|subvention|INT|page|https://www.bosch-stiftung.de/en|repéré|Site joint le 29/12/2026, sans flux trouvé
+mozilla|Mozilla|subvention|INT|page|https://foundation.mozilla.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+internet-society-foundation|Internet Society Foundation|subvention|INT|flux|https://www.isocfoundation.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+apc|APC|subvention|INT|page|https://www.apc.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+open-technology-fund|Open Technology Fund|subvention|INT|flux|https://www.opentech.fund/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+sovereign-tech|Sovereign Tech|subvention|INT|page|https://www.sovereign.tech|repéré|Site joint le 29/12/2026, sans flux trouvé
+prototype-fund|Prototype Fund|subvention|INT|flux|https://www.prototypefund.de/feed.rss|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+icann-grant|ICANN Grant|subvention|INT|page|https://www.icann.org/grant-program|repéré|Site joint le 29/12/2026, sans flux trouvé
+wikimedia-grants|Wikimedia Grants|subvention|INT|page|https://meta.wikimedia.org/wiki/Grants:Start|repéré|Site joint le 29/12/2026, sans flux trouvé
+github-accelerator|GitHub Accelerator|subvention|INT|page|https://accelerator.github.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+google-org|Google.org|subvention|INT|page|https://www.google.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+microsoft-ai-for-good|Microsoft AI for Good|subvention|INT|flux|https://www.microsoft.com/en-us/research/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+aws-imagine|AWS Imagine|subvention|INT|page|https://aws.amazon.com/government-education/nonprofits|repéré|Site joint le 29/12/2026, sans flux trouvé
+echoing-green|Echoing Green|subvention|INT|flux|https://echoinggreen.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+ashoka|Ashoka|subvention|INT|page|https://www.ashoka.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+elevate-prize|Elevate Prize|subvention|INT|page|https://elevateprize.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+roddenberry|Roddenberry|subvention|INT|flux|https://roddenberryfoundation.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+pollination|Pollination|subvention|INT|flux|https://thepollinationproject.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+global-greengrants|Global Greengrants|subvention|INT|flux|https://www.greengrants.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+adaptation-fund|Adaptation Fund|subvention|INT|flux|https://www.adaptation-fund.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+green-climate-fund|Green Climate Fund|subvention|INT|page|https://www.greenclimate.fund|repéré|Site joint le 29/12/2026, sans flux trouvé
+rufford|Rufford|subvention|INT|page|https://www.rufford.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+whitley|Whitley|subvention|INT|flux|https://whitleyaward.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+undef|UNDEF|subvention|INT|page|https://www.un.org/democracyfund|repéré|Site joint le 29/12/2026, sans flux trouvé
+voice|Voice|subvention|INT|flux|https://voice.global/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+women-first|Women First|subvention|INT|page|https://www.fundforwomen.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+mama-cash|Mama Cash|subvention|INT|page|https://www.mamacash.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+global-fund-for-children|Global Fund for Children|subvention|INT|flux|https://globalfundforchildren.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+aiesec|AIESEC|stage|INT|page|https://aiesec.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+iaeste|IAESTE|stage|INT|page|https://iaeste.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+google-careers|Google Careers|stage|INT|page|https://careers.google.com/students|repéré|Site joint le 29/12/2026, sans flux trouvé
+microsoft-students|Microsoft Students|stage|INT|page|https://careers.microsoft.com/students|repéré|Site joint le 29/12/2026, sans flux trouvé
+cern|CERN|stage|INT|page|https://careers.cern|repéré|Site joint le 29/12/2026, sans flux trouvé
+esa|ESA|stage|INT|page|https://www.esa.int/About_Us/Careers_at_ESA|repéré|Site joint le 29/12/2026, sans flux trouvé
+internships-un|Internships UN|stage|INT|page|https://careers.un.org/internships|repéré|Site joint le 29/12/2026, sans flux trouvé
+world-bank-internship|World Bank Internship|stage|INT|page|https://www.worldbank.org/en/about/careers/programs-and-internships|repéré|Site joint le 29/12/2026, sans flux trouvé
+season-of-docs|Season of Docs|stage|INT|page|https://developers.google.com/season-of-docs|repéré|Site joint le 29/12/2026, sans flux trouvé
+mlh-fellowship|MLH Fellowship|stage|INT|page|https://fellowship.mlh.io|repéré|Site joint le 29/12/2026, sans flux trouvé
+cncf-mentoring|CNCF Mentoring|stage|INT|page|https://github.com/cncf/mentoring|repéré|Site joint le 29/12/2026, sans flux trouvé
+apache-mentoring|Apache Mentoring|stage|INT|flux|https://community.apache.org/index.xml|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+hackerearth|HackerEarth|concours|INT|page|https://www.hackerearth.com/challenges|repéré|Site joint le 29/12/2026, sans flux trouvé
+drivendata|DrivenData|concours|INT|page|https://www.drivendata.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+aicrowd|AIcrowd|concours|INT|page|https://www.aicrowd.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+topcoder|Topcoder|concours|INT|page|https://www.topcoder.com/challenges|repéré|Site joint le 29/12/2026, sans flux trouvé
+herox|HeroX|concours|INT|flux|https://www.herox.com/blog/rss|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+innocentive|InnoCentive|concours|INT|page|https://www.wazoku.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+challenge-gov|Challenge.gov|concours|INT|page|https://www.challenge.gov|repéré|Site joint le 29/12/2026, sans flux trouvé
+mlh|MLH|concours|INT|page|https://mlh.io|repéré|Site joint le 29/12/2026, sans flux trouvé
+contest-watchers|Contest Watchers|concours|INT|flux|https://www.contestwatchers.com/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+youth4planet|Youth4Planet|concours|INT|flux|https://youth4planet.com/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+imagine-cup|Imagine Cup|concours|INT|page|https://imaginecup.microsoft.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+xprize|XPRIZE|concours|INT|page|https://www.xprize.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+earthshot|Earthshot|concours|INT|flux|https://earthshotprize.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+cartier-women|Cartier Women|concours|INT|page|https://www.cartierwomensinitiative.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+unesco-prizes|UNESCO Prizes|concours|INT|page|https://www.unesco.org/en/prizes|repéré|Site joint le 29/12/2026, sans flux trouvé
+young-champions|Young Champions|concours|INT|page|https://www.unep.org/youngchampions|repéré|Site joint le 29/12/2026, sans flux trouvé
+concours-d-ecriture|Concours d'écriture|concours|INT|flux|https://www.auteurs.net/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+un-volunteers|UN Volunteers|volontariat|INT|page|https://app.unv.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+vso|VSO|volontariat|INT|page|https://www.vsointernational.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+france-volontaires|France Volontaires|volontariat|INT|flux|https://france-volontaires.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+european-youth-portal|European Youth Portal|volontariat|INT|page|https://youth.europa.eu/solidarity|repéré|Site joint le 29/12/2026, sans flux trouvé
+cuso|Cuso|volontariat|INT|page|https://cusointernational.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+jica-volunteers|JICA Volunteers|volontariat|INT|page|https://www.jica.go.jp/english|repéré|Site joint le 29/12/2026, sans flux trouvé
+edx|edX|formation|INT|page|https://www.edx.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+khan-academy|Khan Academy|formation|INT|page|https://www.khanacademy.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+freecodecamp|freeCodeCamp|formation|INT|page|https://www.freecodecamp.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+saylor|Saylor|formation|INT|page|https://www.saylor.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+alison|Alison|formation|INT|page|https://alison.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+class-central|Class Central|formation|INT|page|https://www.classcentral.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+alx|ALX|formation|INT|flux|https://www.alxafrica.com/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+google-digital-skills|Google Digital Skills|formation|INT|page|https://skillshop.withgoogle.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+microsoft-learn|Microsoft Learn|formation|INT|page|https://learn.microsoft.com/training|repéré|Site joint le 29/12/2026, sans flux trouvé
+cisco-netacad|Cisco NetAcad|formation|INT|page|https://www.netacad.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+aws-skill-builder|AWS Skill Builder|formation|INT|page|https://skillbuilder.aws|repéré|Site joint le 29/12/2026, sans flux trouvé
+oracle-university|Oracle University|formation|INT|page|https://education.oracle.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+ibm-skillsbuild|IBM SkillsBuild|formation|INT|page|https://skillsbuild.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+hubspot-academy|HubSpot Academy|formation|INT|flux|https://blog.hubspot.com/marketing/rss.xml|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+who-academy|WHO Academy|formation|INT|page|https://openwho.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+un-cc-learn|UN CC:Learn|formation|INT|page|https://www.uncclearn.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+ilo-itc|ILO ITC|formation|INT|page|https://www.itcilo.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+itu-academy|ITU Academy|formation|INT|page|https://academy.itu.int|repéré|Site joint le 29/12/2026, sans flux trouvé
+unitar|UNITAR|formation|INT|page|https://unitar.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+diplofoundation|DiploFoundation|formation|INT|page|https://www.diplomacy.edu|repéré|Flux illisible par l’application le 29/12/2026 ; ouvrir le site
+kaya|Kaya|formation|INT|page|https://kayaconnect.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+disasterready|DisasterReady|formation|INT|flux|https://www.disasterready.org/blog-feed.xml|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+jobs-ac-uk|jobs.ac.uk|recherche|INT|page|https://www.jobs.ac.uk|repéré|Site joint le 29/12/2026, sans flux trouvé
+euraxess-2|EURAXESS|recherche|INT|page|https://euraxess.ec.europa.eu/jobs|repéré|Site joint le 29/12/2026, sans flux trouvé
+nature-careers|Nature Careers|recherche|INT|page|https://www.nature.com/naturecareers|repéré|Site joint le 29/12/2026, sans flux trouvé
+science-careers|Science Careers|recherche|INT|page|https://jobs.sciencecareers.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+times-higher-education-jobs|Times Higher Education Jobs|recherche|INT|page|https://www.timeshighereducation.com/unijobs|repéré|Site joint le 29/12/2026, sans flux trouvé
+academicjobsonline|AcademicJobsOnline|recherche|INT|page|https://academicjobsonline.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+phd-scanner|PhD Scanner|recherche|INT|page|https://www.phdscanner.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+conference-alerts|Conference Alerts|recherche|INT|page|https://conferencealerts.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+conference-index|Conference Index|recherche|INT|page|https://conferenceindex.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+idrc|IDRC|recherche|INT|page|https://idrc-crdi.ca/en/funding|repéré|Site joint le 29/12/2026, sans flux trouvé
+twas|TWAS|recherche|INT|page|https://twas.org/opportunities|repéré|Site joint le 29/12/2026, sans flux trouvé
+inasp|INASP|recherche|INT|page|https://www.inasp.info|repéré|Site joint le 29/12/2026, sans flux trouvé
+wellcome|Wellcome|recherche|INT|page|https://wellcome.org/grant-funding|repéré|Site joint le 29/12/2026, sans flux trouvé
+nsf-funding|NSF Funding|recherche|INT|page|https://new.nsf.gov/funding|repéré|Site joint le 29/12/2026, sans flux trouvé
+humboldt|Humboldt|recherche|INT|page|https://www.humboldt-foundation.de/en|repéré|Site joint le 29/12/2026, sans flux trouvé
+snsf|SNSF|recherche|INT|page|https://www.snf.ch|repéré|Flux illisible par l’application le 29/12/2026 ; ouvrir le site
+research-council-norway|Research Council Norway|recherche|INT|page|https://www.forskningsradet.no/en|repéré|Site joint le 29/12/2026, sans flux trouvé
+ictp|ICTP|recherche|INT|page|https://www.ictp.it|repéré|Site joint le 29/12/2026, sans flux trouvé
+l-oreal-unesco|L'Oréal-UNESCO|recherche|INT|page|https://www.forwomeninscience.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+edctp|EDCTP|recherche|INT|flux|https://www.edctp.org/home/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+horizon-europe|Horizon Europe|recherche|INT|page|https://research-and-innovation.ec.europa.eu|repéré|Site joint le 29/12/2026, sans flux trouvé
+marie-curie|Marie Curie|recherche|INT|page|https://marie-sklodowska-curie-actions.ec.europa.eu|repéré|Site joint le 29/12/2026, sans flux trouvé
+fulbright-2|Fulbright|recherche|INT|flux|https://fulbrightprogram.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+daad-africa|DAAD Africa|bourse|INT|page|https://www.daad.de/en/study-and-research-in-germany/scholarships|repéré|Site joint le 29/12/2026, sans flux trouvé
+study-in-europe|Study in Europe|bourse|INT|page|https://education.ec.europa.eu/study-in-europe|repéré|Site joint le 29/12/2026, sans flux trouvé
+wemakescholars|WeMakeScholars|bourse|INT|page|https://www.wemakescholars.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+iefa|IEFA|bourse|INT|page|https://www.iefa.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+internationalstudent|InternationalStudent|bourse|INT|page|https://www.internationalstudent.com/scholarships|repéré|Site joint le 29/12/2026, sans flux trouvé
+bourses-des-etudiants|Bourses des étudiants|bourse|INT|page|https://www.bourses-etudiants.ma|repéré|Site joint le 29/12/2026, sans flux trouvé
+chevening-apply|Chevening Apply|bourse|INT|page|https://www.chevening.org/scholarships|repéré|Site joint le 29/12/2026, sans flux trouvé
+rhodes|Rhodes|bourse|INT|page|https://www.rhodeshouse.ox.ac.uk|repéré|Site joint le 29/12/2026, sans flux trouvé
+gates-cambridge|Gates Cambridge|bourse|INT|page|https://www.gatescambridge.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+knight-hennessy|Knight-Hennessy|bourse|INT|page|https://knight-hennessy.stanford.edu|repéré|Site joint le 29/12/2026, sans flux trouvé
+schwarzman|Schwarzman|bourse|INT|flux|https://www.schwarzmanscholars.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+aga-khan|Aga Khan|bourse|INT|flux|https://the.akdn/en/feed.xml|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+joint-japan-wb|Joint Japan WB|bourse|INT|page|https://www.worldbank.org/en/programs/scholarships|repéré|Site joint le 29/12/2026, sans flux trouvé
+ofid|OFID|bourse|INT|page|https://opecfund.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+isdb-scholarships|IsDB Scholarships|bourse|INT|page|https://www.isdb.org/scholarships|repéré|Site joint le 29/12/2026, sans flux trouvé
+kaust|KAUST|bourse|INT|page|https://admissions.kaust.edu.sa|repéré|Site joint le 29/12/2026, sans flux trouvé
+qatar-scholarships|Qatar Scholarships|bourse|INT|page|https://www.qu.edu.qa|repéré|Site joint le 29/12/2026, sans flux trouvé
+mbzuai|MBZUAI|bourse|INT|page|https://mbzuai.ac.ae|repéré|Site joint le 29/12/2026, sans flux trouvé
+swiss-universities|Swiss Universities|bourse|INT|page|https://www.swissuniversities.ch|repéré|Site joint le 29/12/2026, sans flux trouvé
+vlir-uos|VLIR-UOS|bourse|INT|page|https://www.vliruos.be|repéré|Site joint le 29/12/2026, sans flux trouvé
+wallonie-bruxelles|Wallonie-Bruxelles|bourse|INT|page|https://www.wbi.be|repéré|Site joint le 29/12/2026, sans flux trouvé
+oead-austria|OeAD Austria|bourse|INT|page|https://oead.at/en|repéré|Site joint le 29/12/2026, sans flux trouvé
+czech-scholarships|Czech scholarships|bourse|INT|page|https://msmt.gov.cz|repéré|Site joint le 29/12/2026, sans flux trouvé
+romania-scholarships|Romania scholarships|bourse|INT|page|https://www.studyinromania.gov.ro|repéré|Site joint le 29/12/2026, sans flux trouvé
+russia-studyin|Russia studyin|bourse|INT|page|https://education-in-russia.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+thailand-tica|Thailand TICA|bourse|INT|page|https://tica-thaigov.mfa.go.th|repéré|Site joint le 29/12/2026, sans flux trouvé
+india-iccr|India ICCR|bourse|INT|page|https://a2ascholarships.iccr.gov.in|repéré|Site joint le 29/12/2026, sans flux trouvé
+brunei|Brunei|bourse|INT|page|https://www.mfa.gov.bn|repéré|Site joint le 29/12/2026, sans flux trouvé
+mexico-amexcid|Mexico AMEXCID|bourse|INT|page|https://www.gob.mx/amexcid|repéré|Site joint le 29/12/2026, sans flux trouvé
+brazil-pec-g|Brazil PEC-G|bourse|INT|page|https://www.gov.br/mre|repéré|Site joint le 29/12/2026, sans flux trouvé
+italy-invest-your-talent|Italy Invest Your Talent|bourse|INT|page|https://investyourtalent.esteri.it|repéré|Site joint le 29/12/2026, sans flux trouvé
+study-in-italy|Study in Italy|bourse|INT|page|https://studyinitaly.esteri.it|repéré|Site joint le 29/12/2026, sans flux trouvé
+spain-maec-aecid|Spain MAEC-AECID|bourse|INT|page|https://www.aecid.es|repéré|Site joint le 29/12/2026, sans flux trouvé
+portugal-camoes|Portugal Camões|bourse|INT|page|https://www.instituto-camoes.pt|repéré|Site joint le 29/12/2026, sans flux trouvé
+new-zealand-manaaki|New Zealand Manaaki|bourse|INT|page|https://www.nzscholarships.govt.nz|repéré|Site joint le 29/12/2026, sans flux trouvé
+australia-awards|Australia Awards|bourse|INT|page|https://www.dfat.gov.au/people-to-people/australia-awards|repéré|Site joint le 29/12/2026, sans flux trouvé
+france-travail|France Travail|emploi|FR|page|https://www.francetravail.fr|repéré|Site joint le 29/12/2026, sans flux trouvé
+choisir-le-service-public|Choisir le service public|emploi|FR|page|https://choisirleservicepublic.gouv.fr|repéré|Site joint le 29/12/2026, sans flux trouvé
+la-bonne-alternance|La Bonne Alternance|emploi|FR|page|https://labonnealternance.apprentissage.beta.gouv.fr|repéré|Site joint le 29/12/2026, sans flux trouvé
+welcome-to-the-jungle|Welcome to the Jungle|emploi|FR|page|https://www.welcometothejungle.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+1jeune1solution|1jeune1solution|emploi|FR|page|https://www.1jeune1solution.gouv.fr|repéré|Site joint le 29/12/2026, sans flux trouvé
+business-france-vie|Business France VIE|emploi|FR|page|https://mon-vie-via.businessfrance.fr|repéré|Site joint le 29/12/2026, sans flux trouvé
+actiris|Actiris|emploi|BE|page|https://www.actiris.brussels|repéré|Site joint le 29/12/2026, sans flux trouvé
+le-forem|Le Forem|emploi|BE|page|https://www.leforem.be|repéré|Site joint le 29/12/2026, sans flux trouvé
+vdab|VDAB|emploi|BE|page|https://www.vdab.be|repéré|Site joint le 29/12/2026, sans flux trouvé
+bundesagentur|Bundesagentur|emploi|DE|page|https://www.arbeitsagentur.de|repéré|Site joint le 29/12/2026, sans flux trouvé
+job-room|Job-Room|emploi|CH|page|https://www.job-room.ch|repéré|Site joint le 29/12/2026, sans flux trouvé
+cinfo|Cinfo|emploi|CH|page|https://www.cinfo.ch|repéré|Site joint le 29/12/2026, sans flux trouvé
+find-a-job|Find a job|emploi|UK|page|https://www.gov.uk/find-a-job|repéré|Site joint le 29/12/2026, sans flux trouvé
+charityjob|CharityJob|emploi|UK|page|https://www.charityjob.co.uk|repéré|Site joint le 29/12/2026, sans flux trouvé
+publicjobs|PublicJobs|emploi|IE|page|https://www.publicjobs.ie|repéré|Site joint le 29/12/2026, sans flux trouvé
+jobs-ireland|Jobs Ireland|emploi|IE|page|https://jobsireland.ie|repéré|Site joint le 29/12/2026, sans flux trouvé
+werken-voor-nederland|Werken voor Nederland|emploi|NL|page|https://www.werkenvoornederland.nl|repéré|Site joint le 29/12/2026, sans flux trouvé
+nav|NAV|emploi|NO|page|https://arbeidsplassen.nav.no|repéré|Site joint le 29/12/2026, sans flux trouvé
+arbetsformedlingen|Arbetsförmedlingen|emploi|SE|page|https://arbetsformedlingen.se|repéré|Site joint le 29/12/2026, sans flux trouvé
+work-in-finland|Work in Finland|emploi|FI|page|https://www.workinfinland.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+emplois-gc|Emplois GC|emploi|CA|page|https://www.canada.ca/fr/services/emplois.html|repéré|Site joint le 29/12/2026, sans flux trouvé
+quebec-emploi|Québec Emploi|emploi|CA|page|https://www.quebecemploi.gouv.qc.ca|repéré|Site joint le 29/12/2026, sans flux trouvé
+immigration-quebec|Immigration Québec|emploi|CA|page|https://www.quebec.ca/immigration|repéré|Site joint le 29/12/2026, sans flux trouvé
+usajobs-2|USAJOBS|emploi|US|page|https://www.usajobs.gov|repéré|Site joint le 29/12/2026, sans flux trouvé
+grants-gov-recherche|Grants.gov recherche|emploi|US|page|https://simpler.grants.gov|repéré|Site joint le 29/12/2026, sans flux trouvé
+educationusa|EducationUSA|emploi|US|page|https://educationusa.state.gov|repéré|Site joint le 29/12/2026, sans flux trouvé
+exchange-programs|Exchange Programs|emploi|US|page|https://exchanges.state.gov|repéré|Site joint le 29/12/2026, sans flux trouvé
+aps-jobs|APS Jobs|emploi|AU|page|https://www.apsjobs.gov.au|repéré|Site joint le 29/12/2026, sans flux trouvé
+koica|KOICA|bourse|KR|page|https://www.koica.go.kr|repéré|Site joint le 29/12/2026, sans flux trouvé
+national-career-service|National Career Service|emploi|IN|page|https://www.ncs.gov.in|repéré|Site joint le 29/12/2026, sans flux trouvé
+zayed-prize|Zayed Prize|emploi|AE|page|https://zayedsustainabilityprize.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+remote-co|Remote.co|emploi|DIST|page|https://remote.co|repéré|Flux illisible par l’application le 29/12/2026 ; ouvrir le site
+working-nomads|Working Nomads|emploi|DIST|page|https://www.workingnomads.com/jobs|repéré|Site joint le 29/12/2026, sans flux trouvé
+jobspresso|Jobspresso|emploi|DIST|page|https://jobspresso.co|repéré|Site joint le 29/12/2026, sans flux trouvé
+nodesk|NoDesk|emploi|DIST|page|https://nodesk.co/remote-jobs|repéré|Site joint le 29/12/2026, sans flux trouvé
+remote4africa|Remote4Africa|emploi|DIST|page|https://remote4africa.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+flexjobs|FlexJobs|emploi|DIST|page|https://www.flexjobs.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+freelancer|Freelancer|emploi|DIST|flux|https://www.freelancer.com/rss.xml|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+fiverr|Fiverr|emploi|DIST|page|https://www.fiverr.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+toptal|Toptal|emploi|DIST|page|https://www.toptal.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+peopleperhour|PeoplePerHour|emploi|DIST|page|https://www.peopleperhour.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+workana|Workana|emploi|DIST|page|https://www.workana.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+comeup|ComeUp|emploi|DIST|page|https://comeup.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+dribbble-jobs|Dribbble Jobs|emploi|DIST|flux|https://dribbble.com/jobs.rss|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+problogger|ProBlogger|emploi|DIST|page|https://problogger.com/jobs|repéré|Site joint le 29/12/2026, sans flux trouvé
+authentic-jobs|Authentic Jobs|emploi|DIST|flux|https://authenticjobs.com/job-feed.xml|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+python-jobs|Python Jobs|emploi|DIST|flux|https://peps.python.org/peps.rss|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+larajobs|Larajobs|emploi|DIST|page|https://larajobs.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+vue-jobs|Vue Jobs|emploi|DIST|page|https://vuejobs.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+smashing-jobs|Smashing Jobs|emploi|DIST|page|https://www.smashingmagazine.com/jobs|repéré|Site joint le 29/12/2026, sans flux trouvé
+wellfound|Wellfound|emploi|DIST|page|https://wellfound.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+y-combinator-jobs|Y Combinator Jobs|emploi|DIST|flux|https://www.ycombinator.com/blog/feed|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+hacker-news-jobs|Hacker News Jobs|emploi|DIST|page|https://news.ycombinator.com/jobs|repéré|Site joint le 29/12/2026, sans flux trouvé
+stack-jobs-tech|Stack Jobs Tech|emploi|DIST|page|https://www.dice.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+crypto-jobs|Crypto Jobs|emploi|DIST|flux|https://api.cryptojobslist.com/jobs.rss|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+tech-jobs-for-good|Tech Jobs for Good|emploi|DIST|page|https://techjobsforgood.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+80000-hours|80000 Hours|emploi|DIST|page|https://jobs.80000hours.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+universite-cheikh-anta-diop|Université Cheikh Anta Diop|formation|AF|page|https://www.ucad.sn|repéré|Site joint le 29/12/2026, sans flux trouvé
+universite-gaston-berger|Université Gaston Berger|formation|AF|page|https://www.ugb.sn|repéré|Site joint le 29/12/2026, sans flux trouvé
+universite-felix-houphouet-boigny|Université Félix Houphouët-Boigny|formation|AF|flux|https://univ-fhb.edu.ci/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+inp-hb|INP-HB|formation|AF|flux|https://inphb.edu.ci/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+universite-d-abomey-calavi|Université d'Abomey-Calavi|formation|AF|flux|https://www.uac.bj/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+universite-joseph-ki-zerbo|Université Joseph Ki-Zerbo|formation|AF|flux|https://www.ujkz.bf/feed|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+universite-abdou-moumouni|Université Abdou Moumouni|formation|AF|page|https://uam.edu.ne|repéré|Site joint le 29/12/2026, sans flux trouvé
+universite-marien-ngouabi|Université Marien Ngouabi|formation|AF|page|https://www.umng.cg|repéré|Site joint le 29/12/2026, sans flux trouvé
+university-of-ibadan|University of Ibadan|formation|AF|page|https://www.ui.edu.ng|repéré|Site joint le 29/12/2026, sans flux trouvé
+university-of-lagos|University of Lagos|formation|AF|flux|https://unilag.edu.ng/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+covenant-university|Covenant University|formation|AF|page|https://covenantuniversity.edu.ng|repéré|Site joint le 29/12/2026, sans flux trouvé
+university-of-ghana|University of Ghana|formation|AF|page|https://www.ug.edu.gh|repéré|Site joint le 29/12/2026, sans flux trouvé
+knust|KNUST|formation|AF|page|https://www.knust.edu.gh|repéré|Site joint le 29/12/2026, sans flux trouvé
+ashesi|Ashesi|formation|AF|flux|https://ashesi.edu.gh/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+makerere|Makerere|formation|AF|page|https://www.mak.ac.ug|repéré|Site joint le 29/12/2026, sans flux trouvé
+university-of-dar-es-salaam|University of Dar es Salaam|formation|AF|page|https://www.udsm.ac.tz|repéré|Site joint le 29/12/2026, sans flux trouvé
+alu|ALU|formation|AF|flux|https://www.alueducation.com/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+addis-ababa-university|Addis Ababa University|formation|AF|page|https://www.aau.edu.et|repéré|Site joint le 29/12/2026, sans flux trouvé
+ukzn|UKZN|formation|AF|page|https://ukzn.ac.za|repéré|Site joint le 29/12/2026, sans flux trouvé
+university-of-zambia|University of Zambia|formation|AF|page|https://www.unza.zm|repéré|Site joint le 29/12/2026, sans flux trouvé
+university-of-zimbabwe|University of Zimbabwe|formation|AF|page|https://www.uz.ac.zw|repéré|Site joint le 29/12/2026, sans flux trouvé
+university-of-botswana|University of Botswana|formation|AF|page|https://www.ub.bw|repéré|Site joint le 29/12/2026, sans flux trouvé
+unam-namibie|UNAM Namibie|formation|AF|page|https://www.unam.edu.na|repéré|Site joint le 29/12/2026, sans flux trouvé
+eduardo-mondlane|Eduardo Mondlane|formation|AF|flux|https://uem.mz/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+usthb|USTHB|formation|AF|page|https://www.usthb.dz|repéré|Site joint le 29/12/2026, sans flux trouvé
+cairo-university|Cairo University|formation|AF|page|https://cu.edu.eg|repéré|Site joint le 29/12/2026, sans flux trouvé
+american-university-in-cairo|American University in Cairo|formation|AF|page|https://www.aucegypt.edu|repéré|Site joint le 29/12/2026, sans flux trouvé
+2ie|2iE|formation|AF|flux|https://www.2ie-edu.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+esatic|ESATIC|formation|AF|flux|https://esatic.ci/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+emploi-mauritanie|Emploi Mauritanie|emploi|AF|page|https://www.beta.mr|repéré|Site joint le 29/12/2026, sans flux trouvé
+jobs-sierra-leone|Jobs Sierra Leone|emploi|AF|page|https://www.careers.sl|repéré|Site joint le 29/12/2026, sans flux trouvé
+liberia-ppcc|Liberia PPCC|emploi|AF|page|https://www.ppcc.gov.lr|repéré|Site joint le 29/12/2026, sans flux trouvé
+gambia-ppa|Gambia PPA|emploi|AF|page|https://www.gppa.gm|repéré|Site joint le 29/12/2026, sans flux trouvé
+jobs-somalia|Jobs Somalia|emploi|AF|page|https://somalijobs.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+qaran-jobs|Qaran Jobs|emploi|AF|flux|https://qaranjobs.com/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+sudan-jobs|Sudan Jobs|emploi|AF|page|https://www.sudanjob.net|repéré|Site joint le 29/12/2026, sans flux trouvé
+madagascar-emploi|Madagascar Emploi|emploi|AF|page|https://www.portaljob-madagascar.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+asako|Asako|emploi|AF|page|https://www.asako.mg|repéré|Site joint le 29/12/2026, sans flux trouvé
+comores-onu|Comores ONU|emploi|AF|page|https://comoros.un.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+burundi-onu|Burundi ONU|emploi|AF|page|https://burundi.un.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+senegal-services|Sénégal Services|emploi|AF|page|https://senegalservices.sn|repéré|Site joint le 29/12/2026, sans flux trouvé
+eswatini-ppra|Eswatini PPRA|emploi|AF|page|https://esppra.co.sz|repéré|Site joint le 29/12/2026, sans flux trouvé
+bpp-nigeria|BPP Nigeria|emploi|AF|flux|https://bpp.gov.ng/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+ppda-malawi|PPDA Malawi|emploi|AF|page|https://www.ppda.mw|repéré|Site joint le 29/12/2026, sans flux trouvé
+rppa-rwanda|RPPA Rwanda|emploi|AF|page|https://www.rppa.gov.rw|repéré|Site joint le 29/12/2026, sans flux trouvé
+ppra-tanzania|PPRA Tanzania|emploi|AF|page|https://www.ppra.go.tz|repéré|Site joint le 29/12/2026, sans flux trouvé
+unicri|UNICRI|emploi|INT|page|https://unicri.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+unodc|UNODC|emploi|INT|page|https://www.unodc.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+ocha|OCHA|emploi|INT|page|https://www.unocha.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+un-habitat|UN-Habitat|emploi|INT|page|https://unhabitat.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+unu|UNU|emploi|INT|page|https://unu.edu|repéré|Site joint le 29/12/2026, sans flux trouvé
+unicc|UNICC|emploi|INT|flux|https://www.unicc.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+opcw|OPCW|emploi|INT|page|https://www.opcw.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+icc|ICC|emploi|INT|page|https://www.icc-cpi.int|repéré|Site joint le 29/12/2026, sans flux trouvé
+icj|ICJ|emploi|INT|page|https://www.icj-cij.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+interpol|Interpol|emploi|INT|page|https://www.interpol.int|repéré|Site joint le 29/12/2026, sans flux trouvé
+gggi|GGGI|emploi|INT|flux|https://gggi.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+icimod|ICIMOD|emploi|INT|flux|https://www.icimod.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+cimmyt|CIMMYT|emploi|INT|page|https://www.cimmyt.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+ifpri|IFPRI|emploi|INT|flux|https://www.ifpri.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+cip|CIP|emploi|INT|flux|https://cipotato.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+icarda|ICARDA|emploi|INT|page|https://www.icarda.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+harvestplus|HarvestPlus|emploi|INT|page|https://www.harvestplus.org|repéré|Flux illisible par l’application le 29/12/2026 ; ouvrir le site
+agra|AGRA|emploi|INT|flux|https://agra.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+heifer|Heifer|emploi|INT|page|https://www.heifer.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+one-acre-fund|One Acre Fund|emploi|INT|page|https://oneacrefund.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+technoserve|TechnoServe|emploi|INT|page|https://www.technoserve.org|repéré|Flux illisible par l’application le 29/12/2026 ; ouvrir le site
+snv|SNV|emploi|INT|page|https://www.snv.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+winrock|Winrock|emploi|INT|flux|https://winrock.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+pact|Pact|emploi|INT|page|https://www.pactworld.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+intrahealth|IntraHealth|emploi|INT|page|https://www.intrahealth.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+engenderhealth|EngenderHealth|emploi|INT|page|https://www.engenderhealth.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+population-council|Population Council|emploi|INT|page|https://popcouncil.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+psi|PSI|emploi|INT|flux|https://www.psi.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+msi|MSI|emploi|INT|flux|https://www.msichoices.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+internews|Internews|emploi|INT|page|https://internews.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+irex|IREX|emploi|INT|page|https://www.irex.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+ndi|NDI|emploi|INT|page|https://www.ndi.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+search-for-common-ground|Search for Common Ground|emploi|INT|flux|https://www.sfcg.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+international-alert|International Alert|emploi|INT|flux|https://www.international-alert.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+water-org|Water.org|emploi|INT|page|https://water.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+habitat-for-humanity|Habitat for Humanity|emploi|INT|page|https://www.habitat.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+right-to-play|Right To Play|emploi|INT|page|https://righttoplay.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+room-to-read|Room to Read|emploi|INT|page|https://www.roomtoread.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+teach-for-all|Teach For All|emploi|INT|page|https://teachforall.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+brac|BRAC|emploi|INT|page|https://www.brac.net|repéré|Site joint le 29/12/2026, sans flux trouvé
+gafsp-agriculture-et-securite-alimentaire|GAFSP (agriculture et sécurité alimentaire)|subvention|INT|page|https://www.gafspfund.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+gif|GIF|subvention|INT|page|https://www.globalinnovation.fund|repéré|Site joint le 29/12/2026, sans flux trouvé
+fondation-botnar|Fondation Botnar|subvention|INT|page|https://www.fondationbotnar.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+childrens-investment-fund-foundation|Children’s Investment Fund Foundation|subvention|INT|flux|https://ciff.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+dubai-cares|Dubai Cares|subvention|INT|page|https://www.dubaicares.ae|repéré|Site joint le 29/12/2026, sans flux trouvé
+saudi-fund|Saudi Fund|subvention|INT|page|https://www.sfd.gov.sa|repéré|Site joint le 29/12/2026, sans flux trouvé
+luxembourg-dev|Luxembourg Dev|subvention|INT|page|https://luxdev.lu|repéré|Site joint le 29/12/2026, sans flux trouvé
+sida|Sida|subvention|INT|page|https://www.sida.se|repéré|Site joint le 29/12/2026, sans flux trouvé
+norad|Norad|subvention|INT|page|https://www.norad.no|repéré|Site joint le 29/12/2026, sans flux trouvé
+danida|Danida|subvention|INT|page|https://um.dk/en/danida|repéré|Site joint le 29/12/2026, sans flux trouvé
+sdc|SDC|subvention|INT|page|https://www.eda.admin.ch|repéré|Site joint le 29/12/2026, sans flux trouvé
+giz-projects|GIZ Projects|subvention|INT|page|https://www.develoPPP.de|repéré|Site joint le 29/12/2026, sans flux trouvé
+fmo|FMO|subvention|INT|page|https://www.fmo.nl|repéré|Site joint le 29/12/2026, sans flux trouvé
+norfund|Norfund|subvention|INT|flux|https://www.norfund.no/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+ifc|IFC|subvention|INT|page|https://www.ifc.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+miga|MIGA|subvention|INT|page|https://www.miga.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+education-cannot-wait|Education Cannot Wait|subvention|INT|page|https://www.educationcannotwait.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+cff|CFF|subvention|INT|page|https://www.commonfund.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+drk-foundation|DRK Foundation|subvention|INT|flux|https://www.drkfoundation.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+acumen|Acumen|subvention|INT|page|https://acumenacademy.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+unreasonable|Unreasonable|subvention|INT|page|https://unreasonablegroup.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+techstars|Techstars|subvention|INT|page|https://www.techstars.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+founder-institute|Founder Institute|subvention|INT|page|https://fi.co|repéré|Site joint le 29/12/2026, sans flux trouvé
+startupbootcamp|Startupbootcamp|subvention|INT|page|https://www.startupbootcamp.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+catalyst-fund|Catalyst Fund|subvention|INT|page|https://thecatalystfund.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+partech|Partech|subvention|INT|page|https://partechpartners.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+flat6labs|Flat6Labs|subvention|INT|flux|https://flat6labs.com/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+cchub|CcHUB|subvention|INT|flux|https://cchub.africa/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+ihub|iHub|subvention|INT|flux|https://ihub.co.ke/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+kosmos-innovation|Kosmos Innovation|subvention|INT|flux|https://kosmosinnovationcenter.com/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+impact-hub|Impact Hub|subvention|INT|flux|https://impacthub.net/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+jokkolabs|Jokkolabs|subvention|INT|page|https://www.jokkolabs.net|repéré|Site joint le 29/12/2026, sans flux trouvé
+ctic-dakar|CTIC Dakar|subvention|INT|flux|https://www.cticdakar.com/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+activspaces|ActivSpaces|subvention|INT|page|https://activspaces.com|repéré|Site joint le 29/12/2026, sans flux trouvé
+erc|ERC|recherche|INT|page|https://erc.europa.eu|repéré|Site joint le 29/12/2026, sans flux trouvé
+cost|COST|recherche|INT|flux|https://www.cost.eu/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+febs|FEBS|recherche|INT|flux|https://www.febs.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+ibro|IBRO|recherche|INT|flux|https://ibro.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+iubmb|IUBMB|recherche|INT|page|https://iubmb.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+isc|ISC|recherche|INT|flux|https://council.science/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+gya|GYA|recherche|INT|flux|https://globalyoungacademy.net/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+aas|AAS|recherche|INT|page|https://www.aasciences.africa|repéré|Site joint le 29/12/2026, sans flux trouvé
+sgci|SGCI|recherche|INT|flux|https://sgciafrica.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+deltas|DELTAS|recherche|INT|page|https://scienceforafrica.foundation|repéré|Site joint le 29/12/2026, sans flux trouvé
+carnegie|Carnegie|recherche|INT|page|https://www.carnegie.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+andrew-mellon|Andrew Mellon|recherche|INT|page|https://www.mellon.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+sloan|Sloan|recherche|INT|page|https://sloan.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+simons|Simons|recherche|INT|flux|https://www.simonsfoundation.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+kavli|Kavli|recherche|INT|page|https://www.kavlifoundation.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+spencer|Spencer|recherche|INT|page|https://www.spencer.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+apsa|APSA|recherche|INT|page|https://apsanet.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+ssrc|SSRC|recherche|INT|flux|https://www.ssrc.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+iie|IIE|recherche|INT|flux|https://www.iie.org/feed/|repéré|Flux lu le 29/12/2026 ; peut contenir aussi des actualités
+american-councils|American Councils|recherche|INT|page|https://www.americancouncils.org|repéré|Site joint le 29/12/2026, sans flux trouvé
+x-scholarshipregion|Scholarship Region|bourse|INT|flux|https://www.scholarshipregion.com/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-python|Python Jobs|emploi|DIST|flux|https://www.python.org/jobs/feed/rss/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-nature|Nature Careers|recherche|INT|flux|https://www.nature.com/naturecareers/jobsrss|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-opportunitydesk|Opportunity Desk|presse|INT|flux|https://opportunitydesk.org/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-fellowships|ProFellow|bourse|INT|flux|https://www.profellow.com/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-msme|MSME Africa|financement|AF|flux|https://msmeafricaonline.com/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-himalayas|Himalayas|emploi|DIST|flux|https://himalayas.app/jobs/rss|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-francophonie|Francophonie|subvention|INT|flux|https://www.francophonie.org/rss.xml|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-emploicm|Emploi.cm|emploi|CM|flux|https://www.emploi.cm/rss.xml|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-ofy|Opportunities for Youth|presse|INT|flux|https://opportunitiesforyouth.org/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-online237|237online|presse|CM|flux|https://www.237online.com/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-idrc|IDRC|recherche|INT|flux|https://idrc-crdi.ca/rss.xml|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-disrupt|Disrupt Africa|presse|AF|flux|https://disruptafrica.com/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-oppscircle|Opportunities Circle|presse|INT|flux|https://www.opportunitiescircle.com/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-lebledparle|Lebledparle|presse|CM|flux|https://www.lebledparle.com/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-jobicy|Jobicy|emploi|DIST|flux|https://jobicy.com/?feed=job_feed|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-investir|Investir au Cameroun|presse|CM|flux|https://www.investiraucameroun.com/feed|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-myjobmag|MyJobMag|emploi|AF|flux|https://www.myjobmag.com/jobsxml.xml|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-nodesk|NoDesk|emploi|DIST|flux|https://nodesk.co/remote-jobs/index.xml|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-actucameroun|Actu Cameroun|presse|CM|flux|https://actucameroun.com/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-authentic|Authentic Jobs|emploi|DIST|flux|https://authenticjobs.com/?feed=job_feed|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-fundsforngos2|Funds for NGOs|subvention|INT|flux|https://fundsforngos.org/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-ecomatin|EcoMatin|presse|CM|flux|https://ecomatin.net/feed|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-aau|Association of African Universities|bourse|AF|flux|https://blog.aau.org/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-workew|Workew|emploi|DIST|flux|https://workew.com/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-opdesk2|Opportunity Desk (bourses)|bourse|INT|flux|https://opportunitydesk.org/category/fellowships-and-scholarships/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-datacameroon|Data Cameroon|presse|CM|flux|https://datacameroon.com/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-africabusiness|African Business|presse|AF|flux|https://african.business/feed|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-techcabal|TechCabal|presse|AF|flux|https://techcabal.com/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-virtualvoc|Virtual Vocations|emploi|DIST|flux|https://www.virtualvocations.com/jobs/rss|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-golang|Golang Projects|emploi|DIST|flux|https://golangprojects.com/rss.xml|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-cameroonnews|Cameroon News Agency|presse|CM|flux|https://cameroonnewsagency.com/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-opportunitiescorner|Opportunities Corners|presse|INT|flux|https://opportunitiescorners.com/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-ventureburn|Ventureburn|financement|AF|flux|https://ventureburn.com/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-ictworks|ICTworks|financement|INT|flux|https://www.ictworks.org/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-scholarshipscorner|Scholarships Corner|bourse|INT|flux|https://scholarshipscorner.website/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-mimimefo|Mimi Mefo Info|presse|CM|flux|https://mimimefoinfos.com/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-africanews|Africanews|presse|AF|flux|https://www.africanews.com/feed/rss|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-classcentral|Class Central|presse|DIST|flux|https://www.classcentral.com/report/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-jobsrails|Ruby on Rails Jobs|emploi|DIST|flux|https://jobs.rubyonrails.org/jobs.rss|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-oyaop|OYA Opportunities|presse|INT|flux|https://oyaop.com/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-freecodecamp|freeCodeCamp|presse|DIST|flux|https://www.freecodecamp.org/news/rss/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-ecofin|Agence Ecofin|presse|AF|flux|https://www.agenceecofin.com/feed|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-mladiinfo|Mladiinfo|presse|INT|flux|https://www.mladiinfo.eu/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-coursera|Coursera Blog|presse|DIST|flux|https://blog.coursera.org/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-oppsforafr|Opportunities for Africans (emplois)|presse|AF|flux|https://www.opportunitiesforafricans.com/category/jobs/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-digitalbusiness|Digital Business Africa|presse|AF|flux|https://www.digitalbusiness.africa/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-jobsgov|Guichet-Emplois Canada|emploi|CA|flux|https://www.jobbank.gc.ca/jobsearch/feed/jobSearchRSSfeed|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées
+x-cameroonintel|Cameroon Intelligence Report|presse|CM|flux|https://www.cameroonintelligencereport.com/feed/|à vérifier|Flux lu le 29/12/2026 ; conditions non examinées

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-freelance-check"
+description = "Enables the freelance_check command without any pre-configured scope."
+commands.allow = ["freelance_check"]
+
+[[permission]]
+identifier = "deny-freelance-check"
+description = "Denies the freelance_check command without any pre-configured scope."
+commands.deny = ["freelance_check"]

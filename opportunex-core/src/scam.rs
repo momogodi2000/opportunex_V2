@@ -85,6 +85,8 @@ pub fn analyse(c: &Context) -> Report {
             "code pin",
             "code secret",
             "mot de passe",
+            "your password",
+            "pin code",
             "code recu par sms",
             "otp",
         ]) && !any(&["ne communiquez", "ne donnez jamais", "never share"]),

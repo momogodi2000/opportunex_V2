@@ -2,6 +2,8 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
+import { AiHelp } from "./ai";
+import Dossier from "./dossier";
 import { Bars, Deadline, Drawer, Icon, Item, Key, useApp } from "../ui";
 
 type Report = { score: number; level: string; signals: { code: string; points: number }[] };
@@ -10,6 +12,10 @@ type Fit = {
   lines: { criterion: string; weight: number; percent: number | null }[];
 };
 type Data = { item: Item; fit: Fit; risk: Report };
+type Analysis = {
+  analysis: { deadline: string | null; eligibility: string[]; benefits: string[]; procedure: string[]; contacts: string[]; missing: string[] };
+  checklist: { category: string; source: string; held: boolean }[];
+};
 type Coverage = { percent: number | null; found: string[]; missing: string[] };
 
 const CRITERIA: Record<string, Key> = {
@@ -29,6 +35,12 @@ export function Risk({ report }: { report: Report }) {
         </p>
       </div>
       <ul>{report.signals.map((s) => <li key={s.code}>{t(`scam_${s.code}` as Key)}</li>)}</ul>
+      {report.signals.length > 0 && (
+        <>
+          <p><strong>{t("whatToDo")}</strong></p>
+          <ol>{(["step1", "step2", "step3", "step4"] as const).map((k) => <li key={k}>{t(k)}</li>)}</ol>
+        </>
+      )}
       <p className="muted">{t("riskNote")}</p>
     </div>
   );
@@ -38,8 +50,30 @@ export default function Detail({ id, close }: { id: number; close: () => void })
   const { t, run, busy, say, lang } = useApp();
   const [data, setData] = useState<Data | null>(null);
   const [coverage, setCoverage] = useState<Coverage | null>(null);
+  const [analysis, setAnalysis] = useState<Analysis | null>(null);
+  // Un lien à risque élevé ne s'ouvre qu'après un second geste.
+  const [warned, setWarned] = useState(false);
   const load = () => run(async () => setData(await invoke<Data>("opportunity_detail", { opportunity: id })));
   useEffect(() => void load(), [id]);
+  // Voix installées sur l'appareil seulement : aucun texte ne part en ligne pour être lu.
+  const [speaking, setSpeaking] = useState(false);
+  useEffect(() => () => window.speechSynthesis?.cancel(), [id]);
+  const readAloud = () => {
+    if (speaking) {
+      window.speechSynthesis.cancel();
+      return setSpeaking(false);
+    }
+    const voices = window.speechSynthesis.getVoices().filter((v) => v.localService);
+    const voice = voices.find((v) => v.lang.startsWith(lang)) ?? voices[0];
+    if (!voice || !data) return say("noVoice");
+    const words = new SpeechSynthesisUtterance(`${data.item.title}. ${data.item.organisation}. ${data.item.body}`);
+    words.voice = voice;
+    words.lang = voice.lang;
+    words.onend = words.onerror = () => setSpeaking(false);
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(words);
+    setSpeaking(true);
+  };
 
   return (
     <Drawer title={data?.item.title ?? t("loading")} close={close}>
@@ -58,12 +92,63 @@ export default function Detail({ id, close }: { id: number; close: () => void })
               say(data.item.tracked ? "unfollowed" : "followed");
               await load();
             })}>{t(data.item.tracked ? "stopFollowing" : "followButton")}</button>
-            <button type="button" onClick={() => void run(async () => { await invoke("opportunity_open", { opportunity: id }); })}>
-              <Icon name="out" />{t("openSource")}
+            <button type="button" className={warned ? "danger" : ""} onClick={() => {
+              if (data.risk.level === "RisqueEleve" && !warned) return setWarned(true);
+              setWarned(false);
+              void run(async () => { await invoke("opportunity_open", { opportunity: id }); });
+            }}>
+              <Icon name="out" />{t(warned ? "openAnyway" : "openSource")}
             </button>
+            <button type="button" onClick={() => window.print()}>{t("printSheet")}</button>
+            <button type="button" aria-pressed={speaking} onClick={readAloud}>{t(speaking ? "stopReading" : "readAloud")}</button>
           </div>
+          {warned && <p className="notice" role="alert">{t("riskyLink")}</p>}
           <p className="address">{data.item.url}</p>
           {data.item.body && <p className="body">{data.item.body}</p>}
+
+          <Dossier id={id} tracked={data.item.tracked} />
+
+          <h3>{t("analysisTitle")}</h3>
+          {!analysis ? (
+            <button type="button" disabled={busy} onClick={() => void run(async () => setAnalysis(await invoke<Analysis>("insight_analyze", { opportunity: id })))}>
+              {t("analyzeButton")}
+            </button>
+          ) : (
+            <div className="analysis">
+              <p className="muted">{t("analysisNote")}</p>
+              {(["eligibility", "benefits", "procedure", "contacts"] as const).map((part) => analysis.analysis[part].length > 0 && (
+                <section key={part}>
+                  <h4>{t(`an_${part}` as Key)}</h4>
+                  <ul>{analysis.analysis[part].map((line) => <li key={line}>{line}</li>)}</ul>
+                </section>
+              ))}
+              {analysis.checklist.length > 0 && (
+                <section>
+                  <h4>{t("an_documents")}</h4>
+                  <ul className="checklist">
+                    {analysis.checklist.map((p) => (
+                      <li key={p.category} className={p.held ? "held" : ""}>
+                        <strong>{t(`c_${p.category}` as Key)}</strong> <span className="pill">{t(p.held ? "docHeld" : "docMissing")}</span>
+                        <small className="muted">{p.source}</small>
+                      </li>
+                    ))}
+                  </ul>
+                  <button type="button" disabled={busy} onClick={() => void run(async () => {
+                    const made = await invoke<number>("insight_plan", {
+                      opportunity: id,
+                      titles: analysis.checklist.map((p) => t("prepareDoc", { doc: t(`c_${p.category}` as Key) })),
+                    });
+                    say("tasksMade", { n: made });
+                  })}>{t("planDocs")}</button>
+                </section>
+              )}
+              {analysis.analysis.missing.length > 0 && (
+                <p>{t("notStated", { list: analysis.analysis.missing.map((m) => t(`an_${m}` as Key)).join(", ") })}</p>
+              )}
+            </div>
+          )}
+
+          <AiHelp task="notice" text={`${data.item.title}\n${data.item.organisation}\n\n${data.item.body}`} />
 
           <h3>{t("fitTitle")}</h3>
           <div className="risk-head">

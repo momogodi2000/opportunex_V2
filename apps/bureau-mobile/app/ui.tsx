@@ -27,13 +27,24 @@ export const useApp = () => useContext(Context)!;
 /** Fondu entre deux états ; sans effet là où l'API manque ou si le mouvement est réduit. */
 export function transition(change: () => void) {
   const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } };
-  if (!doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) change();
+  if (!doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.hasAttribute("data-still")) change();
   // Un fondu remplacé par le suivant refuse sa promesse : le changement, lui, est appliqué.
   else doc.startViewTransition(() => flushSync(change)).ready.catch(() => {});
 }
 
 const PATHS = {
+  freelance: "M4 8h16v11H4zM9 8V5h6v3M4 13h16",
+  safety: "M12 3l8 3v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6zM8.5 12l2.5 2.5 4.5-5",
+  support: "M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z",
   watch: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4",
+  letters: "M4 6h16v12H4zM4 7l8 6 8-6",
+  interview: "M9 4h6v9H9zM6 11a6 6 0 0 0 12 0M12 17v3",
+  stats: "M12 3a9 9 0 1 0 9 9h-9zM15 3v6h6",
+  agenda: "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5",
+  documents: "M4 6h6l2 2h8v11H4zM4 11h16",
+  desk: "M6 4h12v16H6zM9 8h6M9 12h6M9 16h3",
+  growth: "M5 19h14M7 19v-5M12 19V9M17 19V5",
+  projects: "M4 8h16v11H4zM9 8V5h6v3M4 13h16",
   home: "M4 11.5 12 5l8 6.500V20h-5v-5H9v5H4z",
   explore: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm5 12 4.500 4.500",
   tracking: "M5 4v16M12 4v10M19 4v13",
@@ -100,12 +111,12 @@ export function Empty({ title, text, children }: { title: string; text: string; 
   );
 }
 
-export function Rows({ items, open }: { items: Item[]; open: (item: Item) => void }) {
+export function Rows({ items, open, picked }: { items: Item[]; open: (item: Item) => void; picked?: number[] }) {
   return (
     <ul className="rows">
       {items.map((item, i) => (
         <li key={item.id} style={{ "--i": Math.min(i, 8) } as CSSProperties}>
-          <button type="button" onClick={() => open(item)}>
+          <button type="button" aria-pressed={picked?.includes(item.id)} onClick={() => open(item)}>
             <span className="row-title">{item.title}</span>
             <span className="row-meta">{item.organisation || new URL(item.url).hostname}</span>
             <Deadline item={item} />

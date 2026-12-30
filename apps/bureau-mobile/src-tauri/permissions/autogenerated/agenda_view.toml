@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-agenda-view"
+description = "Enables the agenda_view command without any pre-configured scope."
+commands.allow = ["agenda_view"]
+
+[[permission]]
+identifier = "deny-agenda-view"
+description = "Denies the agenda_view command without any pre-configured scope."
+commands.deny = ["agenda_view"]

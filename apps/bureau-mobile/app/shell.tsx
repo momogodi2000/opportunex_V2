@@ -3,11 +3,21 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useRef, useState } from "react";
 import CvScreen from "./screens/cv";
+import Agenda from "./screens/agenda";
+import Documents from "./screens/documents";
+import Records from "./screens/records";
+import { Interview, Letters } from "./screens/studio";
+import Stats from "./screens/stats";
 import Career from "./screens/career";
 import Explore from "./screens/explore";
 import Home from "./screens/home";
 import Settings from "./screens/settings";
 import Sources from "./screens/sources";
+import Support from "./screens/support";
+import Safety from "./screens/safety";
+import Palette from "./palette";
+import Freelance from "./screens/freelance";
+import Simple from "./screens/simple";
 import Tracking from "./screens/tracking";
 import Verify from "./screens/verify";
 import WatchScreen from "./screens/watch";
@@ -15,12 +25,14 @@ import ProfileEditor from "./profile";
 import { Icon, IconName, Key, Lang, transition, useApp } from "./ui";
 
 export type Status = { id: string; name: string; email: string; lock_minutes: number };
-export type Page = "home" | "explore" | "watch" | "tracking" | "verify" | "career" | "cv" | "sources" | "profile" | "settings";
+export type Page = "home" | "explore" | "watch" | "agenda" | "documents" | "desk" | "growth" | "projects" | "tracking" | "stats" | "letters" | "interview" | "verify" | "career" | "cv" | "sources" | "profile" | "support" | "safety" | "freelance" | "settings";
 
 const NAV: [Page & IconName, Key][] = [
-  ["home", "navHome"], ["explore", "navExplore"], ["watch", "navWatch"], ["tracking", "navTracking"], ["verify", "navVerify"],
-  ["career", "navCareer"], ["cv", "navCv"], ["sources", "navSources"], ["profile", "myProfile"],
-  ["settings", "navSettings"],
+  ["home", "navHome"], ["explore", "navExplore"], ["watch", "navWatch"], ["tracking", "navTracking"], ["stats", "navStats"], ["verify", "navVerify"], ["safety", "navSafety"],
+  ["agenda", "navAgenda"], ["documents", "navDocuments"], ["desk", "group_desk"], ["growth", "group_career"],
+  ["projects", "group_projects"], ["freelance", "group_freelance"],
+  ["career", "navCareer"], ["cv", "navCv"], ["letters", "navLetters"], ["interview", "navInterview"], ["sources", "navSources"], ["profile", "myProfile"],
+  ["support", "navSupport"], ["settings", "navSettings"],
 ];
 
 export default function Shell({ status, leave, changeLang }: {
@@ -33,6 +45,12 @@ export default function Shell({ status, leave, changeLang }: {
   const [query, setQuery] = useState("");
   const [unseen, setUnseen] = useState(0);
   const main = useRef<HTMLElement>(null);
+  // Le mode simple est un choix de cet appareil, repris à chaque ouverture.
+  const [simple, setSimple] = useState(() => window.localStorage.getItem("simple") === "1");
+  const chooseSimple = (on: boolean) => {
+    window.localStorage.setItem("simple", on ? "1" : "");
+    transition(() => setSimple(on));
+  };
   const heading = useRef<HTMLHeadingElement>(null);
 
   const open = (next: Page, search = "") => {
@@ -72,6 +90,17 @@ export default function Shell({ status, leave, changeLang }: {
       case "home": return <Home name={status.name} go={open} />;
       case "explore": return <Explore initial={query} go={open} />;
       case "watch": return <WatchScreen go={open} seen={() => setUnseen(0)} />;
+      case "stats": return <Stats />;
+      case "letters": return <Letters />;
+      case "interview": return <Interview />;
+      case "support": return <Support />;
+      case "safety": return <Safety />;
+      case "freelance": return <Freelance />;
+      case "agenda": return <Agenda />;
+      case "documents": return <Documents />;
+      case "desk": return <Records key="desk" group="desk" />;
+      case "growth": return <Records key="growth" group="career" />;
+      case "projects": return <Records key="projects" group="projects" />;
       case "tracking": return <Tracking go={open} />;
       case "verify": return <Verify />;
       case "career": return <Career go={open} />;
@@ -79,12 +108,25 @@ export default function Shell({ status, leave, changeLang }: {
       case "sources": return <Sources />;
       case "profile":
         return <ProfileEditor lang={lang} t={t} heading={heading} run={run} busy={busy} close={() => open("home")} />;
-      case "settings": return <Settings status={status} leave={leave} changeLang={changeLang} />;
+      case "settings": return <Settings status={status} leave={leave} changeLang={changeLang} simple={() => chooseSimple(true)} />;
     }
   };
 
+  const lock = () => void run(async () => {
+    await invoke("vault_lock");
+    await leave();
+  });
+
+  if (simple) return <Simple full={() => chooseSimple(false)} lock={lock} />;
+
   return (
     <div className="shell">
+      <a className="skip" href="#content" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>{t("skip")}</a>
+      <Palette commands={[
+        ...NAV.map(([id, label]) => ({ id, icon: id, label: t(label), act: () => open(id) })),
+        { id: "simple", icon: "home" as const, label: t("simpleMode"), act: () => chooseSimple(true) },
+        { id: "lock", icon: "lock" as const, label: t("lock"), act: lock },
+      ]} />
       <nav className="rail" aria-label={t("navigation")}>
         <span className="brand"><img src="/logo.png" alt="" /><span>Opportunex</span></span>
         <ul>
@@ -100,15 +142,13 @@ export default function Shell({ status, leave, changeLang }: {
             </li>
           ))}
         </ul>
-        <button type="button" className="lock" onClick={() => void run(async () => {
-          await invoke("vault_lock");
-          await leave();
-        })}>
+        <small className="hint">{t("paletteHint")}</small>
+        <button type="button" className="lock" onClick={lock}>
           <Icon name="lock" />
           <span>{t("lock")}</span>
         </button>
       </nav>
-      <main className="page" ref={main} tabIndex={-1}>
+      <main className="page" id="content" ref={main} tabIndex={-1}>
         <div className="page-inner" key={page}>{content()}</div>
       </main>
     </div>

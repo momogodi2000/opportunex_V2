@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-autopilot-save"
+description = "Enables the autopilot_save command without any pre-configured scope."
+commands.allow = ["autopilot_save"]
+
+[[permission]]
+identifier = "deny-autopilot-save"
+description = "Denies the autopilot_save command without any pre-configured scope."
+commands.deny = ["autopilot_save"]

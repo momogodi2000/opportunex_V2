@@ -1,12 +1,12 @@
 //! Exécution de la veille, notifications du système et options d'arrière-plan.
 use crate::{work::same_session, work::session_id, work::with, App, Failure};
 use opportunex_core::{
-    fetch, profile,
+    autopilot, fetch, maincv, profile, usage,
     veille::{self, Source},
     watch::{self, Alert, Run, Settings, Watch},
 };
 use serde::{Deserialize, Serialize};
-use std::{collections::HashMap, path::PathBuf, sync::Arc};
+use std::{collections::BTreeMap, collections::HashMap, path::PathBuf, sync::Arc};
 use tauri::{
     menu::{Menu, MenuItem},
     tray::TrayIconBuilder,
@@ -31,18 +31,41 @@ fn collect(app: &App, id: &str, only: Option<i64>) -> Result<u32> {
                 .collect(),
             None => watch::due(&s.store, now)?,
         };
-        let sources = watch::sources_to_read(&s.store, &watches, now)?;
+        let mut sources = watch::sources_to_read(&s.store, &watches, now)?;
+        if only.is_none()
+            && !usage::load(&s.store, now)
+                .map_err(data)?
+                .automatic_allowed()
+        {
+            sources.clear();
+        }
         Ok((watches, sources))
     })?;
     let mut outcome: HashMap<i64, bool> = HashMap::new();
     for source in &sources {
-        let read = fetch::discover(&source.url);
+        let prior = same_session(app, id, |s| Ok(veille::cache(&s.store, &source.url)?))?;
+        let started = std::time::Instant::now();
+        let read = fetch::discover_cached(&source.url, &prior)
+            .map(|(url, items, kept)| ((url, items), kept));
+        let ms = started.elapsed().as_millis();
+        let (read, kept) = match read {
+            Ok((found, kept)) => (Ok(found), Some(kept)),
+            Err(e) => (Err(e), None),
+        };
         same_session(app, id, |s| {
+            if let Some(kept) = &kept {
+                veille::save_cache(&s.store, &source.url, kept)?;
+            }
             save_reading(&s.store, source, &read)?;
+            veille::timing(&s.store, &source.url, ms)?;
             Ok(())
         })?;
         outcome.insert(source.id, read.is_ok());
     }
+    same_session(app, id, |s| {
+        usage::flush(&s.store, crate::now()).map_err(data)?;
+        Ok(())
+    })?;
     let mut found = 0;
     for w in &watches {
         let mine = outcome
@@ -53,7 +76,8 @@ fn collect(app: &App, id: &str, only: Option<i64>) -> Result<u32> {
             Ok(watch::finish(
                 &s.store,
                 &app.data,
-                &profile::load(&s.store)?,
+                &maincv::search_profile(&s.store, profile::load(&s.store)?)
+                    .map_err(opportunex_core::account::AccountError::from)?,
                 w,
                 (ok.len() as u32, failed.len() as u32),
                 crate::now(),
@@ -61,6 +85,201 @@ fn collect(app: &App, id: &str, only: Option<i64>) -> Result<u32> {
         })?;
     }
     Ok(found)
+}
+
+/// Un passage de la recherche automatique : lectures en parallèle, sans retenir la session,
+/// et un seul flux à la fois par site.
+fn discovery(app: &App, id: &str, forced: bool) -> Result<u32> {
+    let _one = app.collecting.lock().unwrap_or_else(|e| e.into_inner());
+    let started = crate::now();
+    let (planned, saver): (Vec<opportunex_core::data::Source>, bool) =
+        same_session(app, id, |s| {
+            let data_use = usage::load(&s.store, started).map_err(data)?;
+            let auto = autopilot::load(&s.store)?;
+            let due =
+                auto.enabled && auto.next_run <= started as i64 && data_use.automatic_allowed();
+            if !forced && !due {
+                return Ok((vec![], false));
+            }
+            let who = maincv::search_profile(&s.store, profile::load(&s.store)?)
+                .map_err(opportunex_core::account::AccountError::from)?;
+            let mut planned: Vec<_> = autopilot::plan(&app.data, &who, &auto, started)
+                .into_iter()
+                .cloned()
+                .collect();
+            if data_use.saver {
+                planned.truncate(usage::SAVER_FEEDS);
+            }
+            Ok((planned, data_use.saver))
+        })?;
+    if planned.is_empty() && !forced {
+        return Ok(0);
+    }
+    let priors: HashMap<&str, fetch::Cache> = same_session(app, id, |s| {
+        planned
+            .iter()
+            .map(|p| Ok((p.url.as_str(), veille::cache(&s.store, &p.url)?)))
+            .collect()
+    })?;
+    let priors = &priors;
+    let mut hosts: BTreeMap<String, Vec<&opportunex_core::data::Source>> = BTreeMap::new();
+    for source in &planned {
+        let host = source.url.split('/').nth(2).unwrap_or_default().to_string();
+        hosts.entry(host).or_default().push(source);
+    }
+    // En mode économie, un seul flux à la fois.
+    let width = if saver { 1 } else { 6 };
+    let mut lanes: Vec<Vec<_>> = (0..width).map(|_| vec![]).collect();
+    for (n, group) in hosts.into_values().enumerate() {
+        lanes[n % width].extend(group);
+    }
+    let reads: Vec<_> = std::thread::scope(|scope| {
+        let running: Vec<_> = lanes
+            .iter()
+            .map(|lane| {
+                scope.spawn(move || {
+                    lane.iter()
+                        .map(|source| {
+                            let prior = &priors[source.url.as_str()];
+                            (*source, fetch::discover_cached(&source.url, prior))
+                        })
+                        .collect::<Vec<_>>()
+                })
+            })
+            .collect();
+        running
+            .into_iter()
+            .flat_map(|t| t.join().unwrap_or_default())
+            .collect()
+    });
+    let (mut read, mut failed) = (0, 0);
+    for (source, result) in reads {
+        let ok = same_session(app, id, |s| {
+            let result = match &result {
+                Ok((url, items, kept)) => {
+                    veille::save_cache(&s.store, &source.url, kept)?;
+                    Ok((url.clone(), items.clone()))
+                }
+                Err(e) => Err(e.code()),
+            };
+            Ok(autopilot::record(&s.store, source, result, crate::now())?)
+        })?;
+        if ok {
+            read += 1;
+        } else {
+            failed += 1;
+        }
+    }
+    same_session(app, id, |s| {
+        usage::flush(&s.store, crate::now()).map_err(data)?;
+        Ok(autopilot::finish(
+            &s.store,
+            &app.data,
+            &maincv::search_profile(&s.store, profile::load(&s.store)?)
+                .map_err(opportunex_core::account::AccountError::from)?,
+            (read, failed),
+            started,
+            crate::now(),
+        )?)
+    })
+}
+
+fn data<E>(e: E) -> Failure
+where
+    opportunex_core::account::AccountError: From<E>,
+{
+    opportunex_core::account::AccountError::from(e).into()
+}
+
+#[tauri::command]
+pub fn data_view(app: Shared<'_>) -> Result<usage::Usage> {
+    with(&app, |s| usage::flush(&s.store, crate::now()).map_err(data))
+}
+
+#[tauri::command]
+pub fn data_save(app: Shared<'_>, saver: bool, cap_mb: u32) -> Result<()> {
+    with(&app, |s| {
+        usage::configure(&s.store, saver, cap_mb, crate::now()).map_err(data)
+    })
+}
+
+#[derive(Serialize)]
+pub struct Found {
+    #[serde(flatten)]
+    item: veille::Item,
+    score: Option<u32>,
+}
+
+#[derive(Serialize)]
+pub struct AutoView {
+    enabled: bool,
+    every_hours: u32,
+    min_score: u32,
+    next_run: i64,
+    last_run: i64,
+    last_read: u32,
+    last_failed: u32,
+    last_found: u32,
+    /// Flux du catalogue qui correspondent au profil.
+    feeds: usize,
+    goals: usize,
+    matches: Vec<Found>,
+}
+
+#[tauri::command]
+pub fn autopilot_view(app: Shared<'_>) -> Result<AutoView> {
+    with(&app, |s| {
+        let now = crate::now();
+        let auto = autopilot::load(&s.store)?;
+        let who = maincv::search_profile(&s.store, profile::load(&s.store)?)
+            .map_err(opportunex_core::account::AccountError::from)?;
+        Ok(AutoView {
+            enabled: auto.enabled,
+            every_hours: auto.every_hours,
+            min_score: auto.min_score,
+            next_run: auto.next_run,
+            last_run: auto.last_run,
+            last_read: auto.last_read,
+            last_failed: auto.last_failed,
+            last_found: auto.last_found,
+            feeds: autopilot::count(&app.data, &who, &auto),
+            goals: who.goals.len(),
+            matches: autopilot::matches(&s.store, &app.data, &who, now)?
+                .into_iter()
+                .map(|f| Found {
+                    item: f.item,
+                    score: f.score,
+                })
+                .collect(),
+        })
+    })
+}
+
+#[tauri::command]
+pub fn autopilot_save(
+    app: Shared<'_>,
+    enabled: bool,
+    every_hours: u32,
+    min_score: u32,
+) -> Result<()> {
+    with(&app, |s| {
+        Ok(autopilot::configure(
+            &s.store,
+            enabled,
+            every_hours,
+            min_score,
+            crate::now(),
+        )?)
+    })
+}
+
+#[tauri::command]
+pub async fn autopilot_run(app: Shared<'_>) -> Result<u32> {
+    crate::blocking(app, move |a| {
+        let id = session_id(a)?;
+        discovery(a, &id, true)
+    })
+    .await
 }
 
 fn save_reading(
@@ -76,7 +295,7 @@ fn save_reading(
         Ok((_, items)) => {
             veille::record(store, &source.name, &source.url, items, now)?;
         }
-        Err(e) => veille::record_failure(store, source.id, e.code())?,
+        Err(e) => veille::record_failure(store, source.id, e.code(), now)?,
     }
     watch::source_result(store, source, read.is_ok(), now)?;
     Ok(())
@@ -96,10 +315,14 @@ fn message(alerts: &[Alert], lang: &str) -> Option<(String, String)> {
     let title = match (first.kind.as_str(), english) {
         ("new", false) => "Nouvelle annonce",
         ("new", true) => "New notice",
+        ("auto", false) => "Opportunité pour vous",
+        ("auto", true) => "Opportunity for you",
         ("due", false) => "Clôture proche",
         ("due", true) => "Deadline approaching",
         ("changed", false) => "Annonce suivie modifiée",
         ("changed", true) => "Tracked notice changed",
+        ("backup", false) => "Sauvegarde impossible",
+        ("backup", true) => "Backup failed",
         (_, false) => "Source en échec",
         (_, true) => "Source failing",
     };
@@ -115,6 +338,8 @@ fn message(alerts: &[Alert], lang: &str) -> Option<(String, String)> {
 pub fn tick(app: &App, handle: &AppHandle) -> Result<()> {
     let id = session_id(app)?;
     collect(app, &id, None)?;
+    discovery(app, &id, false)?;
+    crate::vaultfile::automatic(app, handle, &id)?;
     let (alerts, settings) = same_session(app, &id, |s| {
         watch::reminders(&s.store, crate::now())?;
         let settings = watch::settings(&s.store)?;

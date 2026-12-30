@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-record-kinds"
+description = "Enables the record_kinds command without any pre-configured scope."
+commands.allow = ["record_kinds"]
+
+[[permission]]
+identifier = "deny-record-kinds"
+description = "Denies the record_kinds command without any pre-configured scope."
+commands.deny = ["record_kinds"]

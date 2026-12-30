@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-letter-draft"
+description = "Enables the letter_draft command without any pre-configured scope."
+commands.allow = ["letter_draft"]
+
+[[permission]]
+identifier = "deny-letter-draft"
+description = "Denies the letter_draft command without any pre-configured scope."
+commands.deny = ["letter_draft"]

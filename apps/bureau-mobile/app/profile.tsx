@@ -3,6 +3,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { FormEvent, ReactNode, RefObject, useEffect, useState } from "react";
 import type fr from "../lib/fr.json";
+import PublicLinks from "./screens/publiclinks";
 
 type Key = keyof typeof fr;
 type Education = { level: string; field: string; school: string; year: number | null };
@@ -278,6 +279,7 @@ export default function ProfileEditor({ lang, t, heading, run, busy, close }: Pr
 
   const last = step === STEPS.length - 1;
   return (
+    <>
     <form className="card" noValidate onSubmit={(e: FormEvent) => {
       e.preventDefault();
       if (last) save(close);
@@ -307,5 +309,9 @@ export default function ProfileEditor({ lang, t, heading, run, busy, close }: Pr
         <button type="button" disabled={busy} onClick={close}>{t("discard")}</button>
       </div>
     </form>
+    {(view.profile.links.github || view.profile.links.portfolio || view.profile.links.website) && (
+      <PublicLinks added={() => void run(async () => receive(await invoke<View>("profile_load")))} />
+    )}
+    </>
   );
 }

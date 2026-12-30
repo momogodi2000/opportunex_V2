@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-dossier-verdict"
+description = "Enables the dossier_verdict command without any pre-configured scope."
+commands.allow = ["dossier_verdict"]
+
+[[permission]]
+identifier = "deny-dossier-verdict"
+description = "Denies the dossier_verdict command without any pre-configured scope."
+commands.deny = ["dossier_verdict"]

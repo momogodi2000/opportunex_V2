@@ -11,3 +11,7 @@ apps/bureau-mobile/src-tauri/gen/
 .toolchains/
 release/
 tmp/
+
+.env
+.env.*
+!.env.example

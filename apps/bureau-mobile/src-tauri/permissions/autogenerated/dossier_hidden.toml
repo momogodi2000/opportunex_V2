@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-dossier-hidden"
+description = "Enables the dossier_hidden command without any pre-configured scope."
+commands.allow = ["dossier_hidden"]
+
+[[permission]]
+identifier = "deny-dossier-hidden"
+description = "Denies the dossier_hidden command without any pre-configured scope."
+commands.deny = ["dossier_hidden"]

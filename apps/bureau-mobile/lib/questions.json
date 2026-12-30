@@ -1,0 +1,18 @@
+{
+  "general": {
+    "fr": ["Présentez-vous en deux minutes.", "Pourquoi ce poste et pourquoi notre organisation ?", "Quelles sont vos deux plus grandes forces ? Donnez un exemple pour chacune.", "Quel point faible travaillez-vous en ce moment, et comment ?", "Où vous voyez-vous dans trois ans ?", "Pourquoi devrions-nous vous choisir ?", "Quelles questions souhaitez-vous nous poser ?"],
+    "en": ["Introduce yourself in two minutes.", "Why this position and why our organisation?", "What are your two main strengths? Give an example of each.", "Which weakness are you working on now, and how?", "Where do you see yourself in three years?", "Why should we choose you?", "What would you like to ask us?"]
+  },
+  "behaviour": {
+    "fr": ["Racontez un désaccord avec un collègue et comment il s’est réglé.", "Décrivez une échéance difficile à tenir.", "Parlez d’une erreur que vous avez commise et de ce que vous avez changé.", "Quand avez-vous pris une initiative sans qu’on vous la demande ?", "Décrivez un travail d’équipe dont vous êtes fier ou fière.", "Comment avez-vous appris rapidement quelque chose de nouveau ?", "Racontez une situation avec un client ou un usager mécontent."],
+    "en": ["Tell us about a disagreement with a colleague and how it was settled.", "Describe a deadline that was hard to meet.", "Talk about a mistake you made and what you changed.", "When did you take initiative without being asked?", "Describe a team effort you are proud of.", "How did you learn something new quickly?", "Tell us about an unhappy client or user."]
+  },
+  "scholarship": {
+    "fr": ["Pourquoi ce programme plutôt qu’un autre ?", "Comment vos études serviront-elles votre pays ou votre communauté ?", "Décrivez votre projet de recherche à un non-spécialiste.", "Que ferez-vous si vous n’obtenez pas cette bourse ?", "Quel est votre projet au retour ?"],
+    "en": ["Why this programme rather than another?", "How will your studies serve your country or community?", "Explain your research project to a non-specialist.", "What will you do if you do not get this scholarship?", "What is your plan when you return?"]
+  },
+  "technical": {
+    "fr": ["Expliquez une tâche technique que vous maîtrisez, étape par étape.", "Racontez un problème technique que vous avez résolu.", "Comment vérifiez-vous la qualité de votre travail ?", "Quels outils utilisez-vous et pourquoi ceux-là ?", "Comment restez-vous à jour dans votre métier ?"],
+    "en": ["Explain a technical task you master, step by step.", "Tell us about a technical problem you solved.", "How do you check the quality of your work?", "Which tools do you use and why those?", "How do you keep up to date in your field?"]
+  }
+}

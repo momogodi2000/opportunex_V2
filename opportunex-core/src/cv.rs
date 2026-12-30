@@ -208,35 +208,40 @@ impl Cv {
     }
     /// Fichier Word simple, sans tableau, image, en-tête ni pied de page.
     pub fn docx(&self) -> Result<Vec<u8>, String> {
-        let mut body = String::new();
-        for (k, t) in self.lines() {
-            let style = match k {
-                Kind::Name => "Title",
-                Kind::Heading => "Heading1",
-                Kind::Item => "Heading2",
-                Kind::Bullet => "ListBullet",
-                _ => "Normal",
-            };
-            body.push_str(&format!("<w:p><w:pPr><w:pStyle w:val=\"{style}\"/></w:pPr><w:r><w:t xml:space=\"preserve\">{}</w:t></w:r></w:p>", xml(&t)));
-        }
-        let doc = format!("{HEAD}<w:document {NS}><w:body>{body}<w:sectPr><w:pgSz w:w=\"11906\" w:h=\"16838\"/><w:pgMar w:top=\"1134\" w:right=\"1134\" w:bottom=\"1134\" w:left=\"1134\" w:header=\"567\" w:footer=\"567\" w:gutter=\"0\"/></w:sectPr></w:body></w:document>");
-        let mut z = zip::ZipWriter::new(Cursor::new(vec![]));
-        let opt = zip::write::SimpleFileOptions::default()
-            .compression_method(zip::CompressionMethod::Deflated);
-        let files: [(&str, &str); 6] = [
-            ("[Content_Types].xml", TYPES),
-            ("_rels/.rels", RELS),
-            ("word/document.xml", &doc),
-            ("word/styles.xml", STYLES),
-            ("word/numbering.xml", NUMBERING),
-            ("word/_rels/document.xml.rels", DOC_RELS),
-        ];
-        for (n, c) in files {
-            z.start_file(n, opt).map_err(|e| e.to_string())?;
-            z.write_all(c.as_bytes()).map_err(|e| e.to_string())?;
-        }
-        Ok(z.finish().map_err(|e| e.to_string())?.into_inner())
+        docx(self.lines())
     }
+}
+
+/// Document Word A4 à partir de lignes typées ; sert au CV et aux lettres.
+pub fn docx(lines: Vec<(Kind, String)>) -> Result<Vec<u8>, String> {
+    let mut body = String::new();
+    for (k, t) in lines {
+        let style = match k {
+            Kind::Name => "Title",
+            Kind::Heading => "Heading1",
+            Kind::Item => "Heading2",
+            Kind::Bullet => "ListBullet",
+            _ => "Normal",
+        };
+        body.push_str(&format!("<w:p><w:pPr><w:pStyle w:val=\"{style}\"/></w:pPr><w:r><w:t xml:space=\"preserve\">{}</w:t></w:r></w:p>", xml(&t)));
+    }
+    let doc = format!("{HEAD}<w:document {NS}><w:body>{body}<w:sectPr><w:pgSz w:w=\"11906\" w:h=\"16838\"/><w:pgMar w:top=\"1134\" w:right=\"1134\" w:bottom=\"1134\" w:left=\"1134\" w:header=\"567\" w:footer=\"567\" w:gutter=\"0\"/></w:sectPr></w:body></w:document>");
+    let mut z = zip::ZipWriter::new(Cursor::new(vec![]));
+    let opt = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated);
+    let files: [(&str, &str); 6] = [
+        ("[Content_Types].xml", TYPES),
+        ("_rels/.rels", RELS),
+        ("word/document.xml", &doc),
+        ("word/styles.xml", STYLES),
+        ("word/numbering.xml", NUMBERING),
+        ("word/_rels/document.xml.rels", DOC_RELS),
+    ];
+    for (n, c) in files {
+        z.start_file(n, opt).map_err(|e| e.to_string())?;
+        z.write_all(c.as_bytes()).map_err(|e| e.to_string())?;
+    }
+    Ok(z.finish().map_err(|e| e.to_string())?.into_inner())
 }
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Coverage {

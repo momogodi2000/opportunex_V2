@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { field } from "../auth";
 import type { Page } from "../shell";
 import { Key, useApp } from "../ui";
+import CvImport from "./cvimport";
 
 type View = { extra: { target: string; phone: string }; text: string; checks: string[] };
 
@@ -27,13 +28,15 @@ const CHECKS: Record<string, Key> = {
 export default function CvScreen({ go }: { go: (page: Page) => void }) {
   const { t, run, busy, say } = useApp();
   const [view, setView] = useState<View | null>(null);
-  useEffect(() => void run(async () => setView(await invoke<View>("cv_view"))), []);
+  const load = async () => setView(await invoke<View>("cv_view"));
+  useEffect(() => void run(load), []);
   if (!view) return <><h1>{t("navCv")}</h1><p>{t("loading")}</p></>;
 
   return (
     <>
       <h1>{t("navCv")}</h1>
       <p className="muted">{t("cvHelp")}</p>
+      <CvImport done={() => void run(load)} />
       <div className="split">
         <div>
           <form className="panel" onSubmit={(e) => {

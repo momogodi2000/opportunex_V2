@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-insight-compare"
+description = "Enables the insight_compare command without any pre-configured scope."
+commands.allow = ["insight_compare"]
+
+[[permission]]
+identifier = "deny-insight-compare"
+description = "Denies the insight_compare command without any pre-configured scope."
+commands.deny = ["insight_compare"]

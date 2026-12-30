@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-insight-analyze"
+description = "Enables the insight_analyze command without any pre-configured scope."
+commands.allow = ["insight_analyze"]
+
+[[permission]]
+identifier = "deny-insight-analyze"
+description = "Denies the insight_analyze command without any pre-configured scope."
+commands.deny = ["insight_analyze"]

@@ -226,3 +226,108 @@ fn push(cur: &mut Option<FeedItem>, tag: &str, t: &str) {
         }
     }
 }
+
+/// Données structurées schema.org d'une page (JSON-LD) : offres d'emploi, subventions et
+/// événements. Rien n'est complété : une annonce sans intitulé ou sans adresse est écartée.
+pub fn json_ld(html: &str, base: &url::Url) -> Vec<FeedItem> {
+    let lower = html.to_ascii_lowercase();
+    let mut found = vec![];
+    let mut at = 0;
+    while let Some(open) = lower[at..].find("<script") {
+        let tag = at + open;
+        let Some(close) = lower[tag..].find('>') else {
+            break;
+        };
+        let start = tag + close + 1;
+        let Some(end) = lower[start..].find("</script") else {
+            break;
+        };
+        if lower[tag..start].contains("application/ld+json") {
+            if let Ok(value) = serde_json::from_str(html[start..start + end].trim()) {
+                walk(&value, 0, &mut found);
+            }
+        }
+        at = start + end;
+    }
+    // Sans adresse propre, seule une annonce unique peut prendre celle de la page.
+    let alone = found.len() == 1;
+    found
+        .into_iter()
+        .filter_map(|(mut item, url)| {
+            item.link = match url {
+                Some(u) => base.join(&u).ok()?.to_string(),
+                None if alone => base.to_string(),
+                None => return None,
+            };
+            Some(item)
+        })
+        .take(200)
+        .collect()
+}
+
+fn text_of<'a>(v: &'a serde_json::Value, path: &[&str]) -> Option<&'a str> {
+    let mut v = v;
+    for key in path {
+        v = v.get(key)?;
+        if let Some(first) = v.as_array().and_then(|a| a.first()) {
+            v = first;
+        }
+    }
+    v.as_str().map(str::trim).filter(|s| !s.is_empty())
+}
+
+fn walk(v: &serde_json::Value, depth: u8, out: &mut Vec<(FeedItem, Option<String>)>) {
+    if depth > 6 || out.len() >= 200 {
+        return;
+    }
+    if let Some(list) = v.as_array() {
+        list.iter().for_each(|x| walk(x, depth + 1, out));
+        return;
+    }
+    let kinds: Vec<&str> = match v.get("@type") {
+        Some(serde_json::Value::String(s)) => vec![s],
+        Some(serde_json::Value::Array(a)) => a.iter().filter_map(|x| x.as_str()).collect(),
+        _ => vec![],
+    };
+    let wanted = kinds
+        .iter()
+        .any(|k| matches!(*k, "JobPosting" | "Grant" | "MonetaryGrant") || k.ends_with("Event"));
+    if !wanted {
+        for key in ["@graph", "itemListElement", "item", "mainEntity"] {
+            if let Some(x) = v.get(key) {
+                walk(x, depth + 1, out);
+            }
+        }
+        return;
+    }
+    let Some(title) = text_of(v, &["title"]).or_else(|| text_of(v, &["name"])) else {
+        return;
+    };
+    let mut body = vec![];
+    // La clôture publiée passe en tête : c'est elle qui fait foi.
+    if let Some(date) = text_of(v, &["validThrough"]).and_then(|d| d.get(..10)) {
+        body.push(format!("Date limite : {date}"));
+    }
+    if let Some(date) = text_of(v, &["startDate"]).and_then(|d| d.get(..10)) {
+        body.push(format!("Début : {date}"));
+    }
+    for path in [
+        &["hiringOrganization", "name"][..],
+        &["organizer", "name"],
+        &["funder", "name"],
+        &["jobLocation", "address", "addressLocality"],
+        &["jobLocation", "address", "addressCountry"],
+        &["location", "name"],
+        &["description"],
+    ] {
+        if let Some(t) = text_of(v, path) {
+            body.push(t.to_string());
+        }
+    }
+    let item = FeedItem {
+        title: title.into(),
+        link: String::new(),
+        description: body.join(". "),
+    };
+    out.push((item, text_of(v, &["url"]).map(String::from)));
+}

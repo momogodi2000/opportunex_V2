@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-saved-run"
+description = "Enables the saved_run command without any pre-configured scope."
+commands.allow = ["saved_run"]
+
+[[permission]]
+identifier = "deny-saved-run"
+description = "Denies the saved_run command without any pre-configured scope."
+commands.deny = ["saved_run"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-autopilot-run"
+description = "Enables the autopilot_run command without any pre-configured scope."
+commands.allow = ["autopilot_run"]
+
+[[permission]]
+identifier = "deny-autopilot-run"
+description = "Denies the autopilot_run command without any pre-configured scope."
+commands.deny = ["autopilot_run"]

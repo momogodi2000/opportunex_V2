@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-gift-view"
+description = "Enables the gift_view command without any pre-configured scope."
+commands.allow = ["gift_view"]
+
+[[permission]]
+identifier = "deny-gift-view"
+description = "Denies the gift_view command without any pre-configured scope."
+commands.deny = ["gift_view"]

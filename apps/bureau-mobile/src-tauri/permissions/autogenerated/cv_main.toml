@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-cv-main"
+description = "Enables the cv_main command without any pre-configured scope."
+commands.allow = ["cv_main"]
+
+[[permission]]
+identifier = "deny-cv-main"
+description = "Denies the cv_main command without any pre-configured scope."
+commands.deny = ["cv_main"]

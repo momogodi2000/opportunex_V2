@@ -2,7 +2,7 @@
 // Usage : node e2e/vault.mjs <chemin de l'exécutable> [dossier des captures]
 // Le profil d'essai est supprimé à la fin ; le script s'arrête s'il trouve déjà des profils.
 import { spawn } from "node:child_process";
-import { writeFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import assert from "node:assert/strict";
 
@@ -74,7 +74,9 @@ const fill = async (selector, value) => {
     e.dispatchEvent(new Event("input", { bubbles: true })); })()`);
 };
 // Les écrans changent avec un fondu : on attend que le bouton soit là et actif.
+// Un clic simulé ne compte pas comme activité : on la signale comme le ferait la souris.
 const click = async (text) => {
+  await js(`window.dispatchEvent(new PointerEvent("pointerdown"))`);
   const find = `[...document.querySelectorAll("button")].find((b) => { const c = b.cloneNode(true); c.querySelectorAll("[aria-hidden]").forEach((e) => e.remove()); return c.textContent.trim() === ${JSON.stringify(text)} && !b.disabled; })`;
   await until(`!!${find}`, `bouton ${text}`);
   await js(`${find}.click()`);
@@ -223,8 +225,9 @@ try {
   // Sans clavier ni souris, le moteur ferme la session et l'écran revient au choix du profil.
   // La souris réelle du poste ne doit pas fausser l'essai : ses événements sont arrêtés ici,
   // avant d'atteindre l'application. L'essai ne couvre donc pas le report par l'activité.
-  await js(`for (const e of ["keydown","pointerdown","pointermove"]) addEventListener(e, (v) => v.stopImmediatePropagation(), true)`);
+  await js(`window.blockInput = (v) => v.stopImmediatePropagation(); for (const e of ["keydown","pointerdown","pointermove"]) addEventListener(e, window.blockInput, true)`);
   await sleep(75_000);
+  await js(`for (const e of ["keydown","pointerdown","pointermove"]) removeEventListener(e, window.blockInput, true)`);
   await title("Choisissez votre profil");
   await click("Essai automatique");
   await fill("#password", NEXT);
@@ -233,6 +236,10 @@ try {
   await click("Réglages");
   await until(`document.querySelector("#minutes")?.value === "1"`, "réglage conservé");
   step("verrouillage après une minute d'inactivité, réglage conservé");
+  // La suite attend des sites réels, parfois lents : le délai habituel est rétabli.
+  await fill("#minutes", "10");
+  await click("Enregistrer");
+  await until(`document.querySelector('[role="status"]')?.textContent.includes("Enregistré.")`, "délai rétabli");
 
   // Modules : la source est un site public réel, lu pendant l'essai.
   await click("Sources");
@@ -323,10 +330,363 @@ try {
 
   await click("Réglages");
   await until(`!!document.querySelector("#current")`, "réglages");
-  await js(`document.querySelector('input[type="checkbox"]').click()`);
-  await fill("#current", NEXT);
-  await click("Supprimer définitivement");
-  await title("Créer mon profil");
+  // Import : un CV texte, une ligne corrigée et cochée (R05).
+  const cv = join(shots, "cv-essai.txt");
+  writeFileSync(cv, "Essai Automatique\n\nExpériences\nAssistant de bureau - Atelier Essai, mars 2024 - août 2025\n- Classement des dossiers\n\nCompétences\nTableur, Archivage numérique\n");
+  const pick = async (selector, path) => {
+    const { result: tree } = await send("DOM.getDocument");
+    const { result: node } = await send("DOM.querySelector", { nodeId: tree.root.nodeId, selector });
+    await send("DOM.setFileInputFiles", { nodeId: node.nodeId, files: [path] });
+  };
+  await click("Mon CV");
+  await click("Importer un CV");
+  await pick("#cvfile", cv);
+  await until(`!!document.querySelector("#experience-0-role")`, "propositions");
+  assert.equal(await js(`document.querySelectorAll(".proposal input[type=checkbox]:checked").length`), 0);
+  await fill("#experience-0-role", "Assistant administratif");
+  await js(`document.querySelector("#experience-0-role").closest(".proposal").querySelector("input[type=checkbox]").click()`);
+  await sleep(600);
+  await shot("17-import-cv");
+  await click("Ajouter la sélection (1)");
+  await until(`document.querySelector(".sheet")?.textContent.includes("Assistant administratif")`, "profil mis à jour");
+  assert.ok(!(await js(`document.querySelector(".sheet").textContent.includes("Archivage numérique")`)), "non coché, non ajouté");
+  step("CV importé, champ corrigé, seule la ligne cochée ajoutée");
+
+  // Un PDF illisible est refusé sans bloquer l'application.
+  writeFileSync(join(shots, "casse.pdf"), "%PDF-1.7 tronqué");
+  await click("Importer un CV");
+  await pick("#cvfile", join(shots, "casse.pdf"));
+  await until(`document.body.innerText.includes("n’a pas pu être lu")`, "refus du PDF");
+  await js(`document.querySelector("dialog.drawer").close()`);
+  step("PDF endommagé refusé par le processus de lecture");
+
+  // Carnet et agenda : une tâche datée se retrouve dans le calendrier.
+  const today = new Date().toLocaleDateString("sv-SE");
+  await click("Carnet");
+  await until(`!!document.querySelector('[role="tab"]')`, "onglets du carnet");
+  await click("Ajouter");
+  await fill("#r_title", "Relire mon dossier");
+  await fill("#r_due", today);
+  await click("Enregistrer");
+  await until(`document.querySelector(".records strong")?.textContent === "Relire mon dossier"`, "tâche enregistrée");
+  await shot("19-carnet");
+  await click("Agenda");
+  await until(`[...document.querySelectorAll(".calendar small")].some((e) => e.textContent === "Relire mon dossier")`, "tâche au calendrier");
+  await sleep(500);
+  await shot("20-agenda");
+  step("carnet et agenda");
+
+  // Coffre de documents : le texte du fichier se cherche.
+  await click("Documents");
+  await click("Ajouter un document");
+  await fill("#doctitle", "Attestation d'essai");
+  await pick("#docfile", cv);
+  await click("Enregistrer");
+  await until(`document.querySelector(".sources strong")?.textContent === "Attestation d'essai"`, "document gardé");
+  await fill('input[type="search"]', "classement dossiers");
+  await sleep(800);
+  assert.equal(await js(`document.querySelectorAll(".sources li").length`), 1);
+  await fill('input[type="search"]', "introuvablezz");
+  await until(`document.body.innerText.includes("Aucun document")`, "recherche vide");
+  step("document gardé et retrouvé par son contenu");
+
+  // Statistiques calculées sur les annonces enregistrées.
+  await click("Statistiques");
+  await until(`document.querySelectorAll(".figures dd").length === 6`, "chiffres");
+  assert.ok(Number(await js(`document.querySelector(".figures dd").textContent`)) > 0);
+  await shot("21-statistiques");
+  step("statistiques");
+
+  // Analyse d'une annonce puis comparaison de deux annonces.
+  await click("Rechercher");
+  await until(`document.querySelectorAll(".rows li").length > 1`, "deux annonces");
+  await click("Comparer");
+  for (const n of [0, 1]) {
+    await js(`document.querySelectorAll(".rows button")[${n}].click()`);
+    await until(`document.querySelectorAll('.rows button[aria-pressed="true"]').length === ${n + 1}`, "annonce cochée");
+  }
+  await click("Voir la comparaison");
+  await until(`document.querySelectorAll(".compare thead th").length === 2`, "tableau comparatif");
+  await shot("22-comparaison");
+  await js(`document.querySelector('dialog')?.close()`);
+  await click("Accueil");
+  await click("Rechercher");
+  await until(`document.querySelectorAll(".rows li").length > 1`, "liste");
+  await js(`document.querySelector(".rows button").click()`);
+  await click("Analyser l’annonce");
+  await until(`!!document.querySelector(".analysis")`, "analyse");
+  await shot("23-analyse");
+  await js(`document.querySelector('dialog')?.close()`);
+  step("comparaison et analyse");
+
+  // Brouillon de lettre, puis une réponse d'entretien.
+  await click("Lettres");
+  await click("Préparer un brouillon");
+  await until(`document.querySelector("#letterBody")?.value.includes("Candidature")`, "brouillon");
+  await click("Enregistrer");
+  await until(`document.querySelectorAll(".records li").length === 1`, "lettre gardée");
+  await shot("24-lettres");
+  await click("Entretiens");
+  await click("Tirer une question");
+  await fill("#q_situation", "Essai");
+  await click("Garder cette réponse");
+  await until(`document.querySelectorAll(".records li").length === 1`, "réponse gardée");
+  await shot("25-entretiens");
+  step("lettre et entretien");
+
+  // Dossier : avis, échéance personnelle, pièce jointe, recherche enregistrée.
+  await click("Rechercher");
+  await until(`!!document.querySelector(".rows button")`, "annonces");
+  await js(`document.querySelector(".rows button").click()`);
+  await until(`!!document.querySelector(".dossier #due")`, "dossier");
+  await fill(".dossier #due", today);
+  await js(`document.querySelector(".dossier #due").form.requestSubmit()`);
+  await fill(".dossier #entryTitle", "Relancer le service");
+  await click("Ajouter");
+  await until(`document.querySelector(".dossier").innerText.includes("Relancer le service")`, "suite notée");
+  await shot("26-dossier");
+  await js(`document.querySelector("dialog")?.close()`);
+  await js(`document.querySelector("details.catalogue summary").click()`);
+  await fill("#searchName", "Toutes les annonces");
+  await click("Enregistrer la recherche affichée");
+  await click("Relancer");
+  await until(`document.body.innerText.includes("Première exécution")`, "exécution");
+  await shot("27-recherches");
+  step("dossier et recherche enregistrée");
+
+  // Confidentialité : inventaire, journal et thème clair.
+  await click("Réglages");
+  await until(`!!document.querySelector("#theme")`, "réglages");
+  await fill("#theme", "light");
+  await js(`document.querySelector("#theme").dispatchEvent(new Event("change", { bubbles: true }))`);
+  await until(`document.documentElement.dataset.theme === "light"`, "thème clair");
+  await js(`[...document.querySelectorAll("summary")].find((e) => e.innerText.includes("Ce qui est enregistré")).click()`);
+  await until(`document.body.innerText.includes("Journal cohérent")`, "journal");
+  await js(`[...document.querySelectorAll("summary")].find((e) => e.innerText.includes("Ce qui est enregistré")).scrollIntoView()`);
+  await shot("28-confidentialite-claire");
+  await fill("#theme", "");
+  await js(`document.querySelector("#theme").dispatchEvent(new Event("change", { bubbles: true }))`);
+  step("thème et confidentialité");
+
+  // Catalogue : recherche d'un site parmi plusieurs centaines.
+  await click("Sources");
+  await js(`document.querySelector("details.catalogue summary").click()`);
+  await fill('.catalogue input[type="search"]', "banque africaine");
+  await until(`document.querySelectorAll(".catalogue .sources li").length > 0 && document.querySelectorAll(".catalogue .sources li").length < 10`, "site trouvé");
+  await shot("29-catalogue");
+  step("catalogue des sites consulté");
+
+  // Journal des lectures d'une source.
+  await js(`document.querySelector(".readings summary").click()`);
+  await until(`document.querySelectorAll(".readings li").length > 0`, "lectures listées");
+  await shot("30-lectures");
+  step("journal des lectures d'une source");
+
+  // Palette au clavier, puis leçons et exercice corrigé par le bouclier.
+  await click("Accueil");
+
+  await until(`!!document.querySelector("dialog.palette")`, "palette présente");
+  await js(`window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true }))`);
+  await until(`document.querySelector("dialog.palette").open`, "palette ouverte");
+  await fill("dialog.palette input", "proteger");
+  await until(`document.querySelectorAll("dialog.palette li").length === 1`, "écran trouvé");
+  await shot("31-palette");
+  await js(`document.querySelector("dialog.palette input").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }))`);
+  await title("Se protéger");
+  await click("Je vois des signes d’alerte");
+  await until(`document.body.innerText.includes("Vous et le bouclier êtes d’accord")`, "corrigé");
+  await shot("32-exercice");
+  step("palette, leçons et exercice");
+
+  // État de protection : la sauvegarde manque encore.
+  await click("Réglages");
+  await until(`document.querySelectorAll(".security li").length === 5`, "état de protection");
+  await until(`document.querySelector('[data-check="backup"]').innerText.includes("À renforcer")`, "sauvegarde signalée");
+  await shot("33-protection");
+  step("état de protection affiché");
+
+  console.log("voix hors ligne", await js(`window.speechSynthesis.getVoices().filter((v) => v.localService).length`));
+
+  // Travail indépendant : un devis, son document Word, un prix et une mission suspecte.
+  await click("Indépendant");
+  await click("Devis");
+  await click("Ajouter");
+  await fill("#r_title", "Devis site vitrine");
+  await fill("#r_client", "Association test");
+  await fill("#r_amount", "150000");
+  await click("Enregistrer");
+  await until(`[...document.querySelectorAll(".records strong")].some((e) => e.textContent === "Devis site vitrine")`, "devis enregistré");
+  await js(`document.querySelector(".records button").click()`);
+  await click("Exporter en Word");
+  await until(`document.querySelector('[role="status"]')?.textContent.includes(".docx")`, "document du devis");
+  // Le document d'essai est lu puis retiré du dossier de la personne : ce fichier précis, pas un autre.
+  const quote = (await js(`document.querySelector('[role="status"]').textContent`)).match(/: (.+Devis site vitrine[^\\/]*\.docx)/)[1];
+  assert.equal(readFileSync(quote).subarray(0, 2).toString(), "PK");
+  rmSync(quote);
+  await js(`document.querySelector("dialog.drawer").close()`);
+  await js(`document.querySelector("#priceTool summary").click()`);
+  await fill("#hours", "10");
+  await fill("#rate", "5000");
+  await click("Calculer");
+  await until(`document.querySelector("#priceTool .plain")?.innerText.replace(/\\s/g, "").includes("50000")`, "prix calculé");
+  await js(`document.querySelector("#offerTool summary").click()`);
+  await fill("#offer", "Commencez par un essai non payé de deux semaines.");
+  await click("Analyser");
+  await until(`document.querySelector("#offerTool").innerText.includes("sans le payer")`, "travail gratuit signalé");
+  await shot("34-independant");
+  step("devis, prix et mission suspecte");
+
+  // Mode simple : deux questions puis les annonces déjà lues.
+  await click("Réglages");
+  await click("Passer en mode simple");
+  await until(`!!document.querySelector(".simple .choices")`, "mode simple");
+  await shot("35-simple");
+  await click("Bourse");
+  await click("Partout");
+  await until(`/Annonces trouvées|Aucune annonce trouvée/.test(document.querySelector(".simple h1").textContent)`, "résultat simple");
+  await shot("36-simple-resultats");
+  await click("Mode complet");
+  await until(`!!document.querySelector(".rail")`, "retour au mode complet");
+  step("mode simple");
+
+  // Recherche automatique : de vrais flux sont lus ; éteinte tant qu'on ne l'allume pas.
+  await click("Veille");
+  await until(`!!document.querySelector("#autoEnabled")`, "recherche automatique");
+  assert.equal(await js(`document.querySelector("#autoEnabled").checked`), false);
+  await click("Chercher maintenant");
+  for (let tries = 0; !(await js(`document.querySelector("#autoSearch").innerText.includes("Dernier passage")`)); tries++) {
+    assert.ok(tries < 300, "passage automatique trop long");
+    await new Promise((done) => setTimeout(done, 1000));
+  }
+  await shot("37-recherche-auto");
+  console.log(await js(`[...document.querySelectorAll("#autoSearch p")].at(-1).innerText`));
+  step("recherche automatique sur les flux du catalogue");
+
+  // CV écrit dans l'application : organisé, puis retenu comme CV principal.
+  await click("Mon CV");
+  await click("Importer un CV");
+  await fill("#cvtext", "Awa Essai\n\nExpérience\nDéveloppeuse, ONG Test, 2023 - 2025\n\nCompétences\nJavaScript, SQL, Gestion de projet\n");
+  await click("Organiser ce texte");
+  await until(`!!document.querySelector("#mainCv")`, "CV principal");
+  await shot("38-cv-principal");
+  await js(`document.querySelector("dialog.drawer").close()`);
+  step("CV écrit, organisé et retenu comme CV principal");
+
+  // Économie de données et accessibilité, puis contrôle de chaque écran à 200 %.
+  await click("Réglages");
+  await until(`!!document.querySelector("#saver")`, "réglage des données");
+  assert.ok(await js(`/[1-9]|0,0[1-9]/.test(document.querySelector("#dataSaver p").textContent)`), "volume compté");
+  await js(`document.querySelector("#saver").click()`);
+  await until(`document.querySelector("#saver").checked`, "mode économie");
+  await js(`document.querySelector("#access_contrast").click()`);
+  await js(`document.querySelector("#access_motion").click()`);
+  await fill("#textSize", "200");
+  await js(`document.querySelector("#textSize").dispatchEvent(new Event("change", { bubbles: true }))`);
+  assert.equal(await js(`document.documentElement.style.fontSize`), "200%");
+  await shot("39-accessibilite");
+  await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  const faults = [];
+  for (const page of await js(`[...document.querySelectorAll(".rail li button span")].map((e) => e.textContent)`)) {
+    await click(page);
+    await sleep(700);
+    faults.push(...(await js(`(() => {
+      const out = [];
+      const named = (e) => (e.getAttribute("aria-label") || e.textContent || e.title || "").trim() || [...(e.labels ?? [])].some((l) => l.textContent.trim());
+      for (const e of document.querySelectorAll("button, a[href], summary, input:not([type=hidden]), select, textarea"))
+        if (e.offsetParent && !named(e)) out.push("sans nom : " + e.outerHTML.slice(0, 90));
+      for (const i of document.querySelectorAll("img:not([alt])")) out.push("image sans texte : " + i.src);
+      if (document.querySelectorAll("main h1").length !== 1) out.push("titre principal : " + document.querySelectorAll("main h1").length);
+      const page = document.querySelector("main");
+      if (page.scrollWidth > page.clientWidth + 2) out.push("défilement horizontal : " + (page.scrollWidth - page.clientWidth) + " px");
+      return out;
+    })()`)).map((f) => `${page} : ${f}`));
+  }
+  await send("Emulation.clearDeviceMetricsOverride");
+  assert.deepEqual(faults, []);
+  await click("Réglages");
+  await until(`!!document.querySelector("#textSize")`, "réglages");
+  await fill("#textSize", "100");
+  await js(`document.querySelector("#textSize").dispatchEvent(new Event("change", { bubbles: true }))`);
+  await js(`document.querySelector("#access_contrast").click()`);
+  await js(`document.querySelector("#access_motion").click()`);
+  step("économie de données ; chaque écran nommé, titré et sans défilement horizontal à 200 %");
+
+  // Sans service configuré, aucun paiement n'est proposé.
+  await click("Soutenir");
+  await until(`document.body.innerText.includes("pas encore ouverts")`, "dons fermés");
+  assert.equal(await js(`!!document.querySelector("#amount")`), false);
+  step("dons fermés tant que le service n'est pas configuré");
+
+  // Sans fichier .env, l'IA reste éteinte et le dit.
+  await click("Réglages");
+  await until(`document.body.innerText.includes("Aucun fournisseur réglé")`, "IA éteinte");
+  step("IA facultative éteinte sans réglage");
+
+  // Sauvegarde, suppression, puis restauration du fichier produit.
+  await click("Réglages");
+  await until(`!!document.querySelector("#folder")`, "réglages");
+  const folder = join(shots, `sauvegardes-${Date.now()}`);
+  await fill("#folder", folder);
+  await js(`document.querySelector("#folder").form.querySelector('button[type="submit"]').click()`);
+  await until(`document.querySelector('[role="status"]')?.textContent.includes("Enregistré")`, "dossier enregistré");
+  await click("Sauvegarder maintenant");
+  await until(`document.querySelector('[role="status"]')?.textContent.includes("Sauvegarde créée")`, "sauvegarde");
+  await js(`document.querySelector("#backup").scrollIntoView()`);
+  await sleep(600);
+  await shot("16-sauvegarde");
+  const [saved, ...others] = readdirSync(folder);
+  assert.ok(saved.endsWith(".opxbackup") && others.length === 0, "un seul fichier de sauvegarde");
+  const content = readFileSync(join(folder, saved));
+  assert.ok(!content.includes("SQLite format 3") && !content.includes("Tout ce qui paraît"), "rien en clair");
+  step("sauvegarde chiffrée créée");
+
+  // Export complet, puis de la recherche affichée.
+  const exports = join(shots, `exports-${Date.now()}`);
+  await fill("#exportFolder", exports);
+  await js(`document.querySelector('#export input[type="checkbox"]').click()`);
+  await click("Exporter tout");
+  await until(`document.querySelector('[role="status"]')?.textContent.includes("Export terminé")`, "export complet");
+  await js(`document.querySelector("#export").scrollIntoView()`);
+  await sleep(600);
+  await shot("18-export");
+  await click("Rechercher");
+  await until(`!!document.querySelector(".rows li")`, "annonces");
+  await click("Exporter en CSV");
+  await until(`document.querySelector('[role="status"]')?.textContent.includes("Exporté")`, "export CSV");
+  const made = readdirSync(exports);
+  const full = made.find((n) => n.startsWith("Opportunex-export-"));
+  const all = JSON.parse(readFileSync(join(exports, full, "donnees.json"), "utf8"));
+  assert.equal(all.schema, "opportunex.export");
+  assert.ok(all.notices.length > 0 && all.watches.length > 0 && all.account.name === "Essai automatique");
+  const table = readFileSync(join(exports, made.find((n) => n.endsWith(".csv"))), "utf8");
+  assert.ok(table.startsWith("\ufefftitre,") && table.split("\r\n").length > 2, "CSV");
+  step("données exportées en JSON et CSV");
+
+  const remove = async () => {
+    await click("Réglages");
+    await until(`!!document.querySelector("#current")`, "réglages");
+    await js(`document.querySelector("#current").form.querySelector('input[type="checkbox"]').click()`);
+    await fill("#current", NEXT);
+    await click("Supprimer définitivement");
+    await title("Créer mon profil");
+  };
+  await remove();
+
+  await click("Restaurer une sauvegarde");
+  await title("Restaurer");
+  const { result: tree } = await send("DOM.getDocument");
+  const { result: found } = await send("DOM.querySelector", { nodeId: tree.root.nodeId, selector: "#file" });
+  await send("DOM.setFileInputFiles", { nodeId: found.nodeId, files: [join(folder, saved)] });
+  await fill("#password", NEXT);
+  await click("Restaurer le profil");
+  await title("Bonjour, Essai automatique");
+  await click("Veille");
+  await until(`[...document.querySelectorAll(".sources strong")].some((e) => e.textContent === "Tout ce qui paraît")`, "veille retrouvée");
+  step("profil supprimé puis restauré avec ses données");
+
+  await remove();
+  rmSync(folder, { recursive: true });
+  rmSync(exports, { recursive: true });
   step("profil d'essai supprimé");
 
   assert.deepEqual(problems, [], "erreurs dans la console (CSP ou script)");

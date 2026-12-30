@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-catalogue-open"
+description = "Enables the catalogue_open command without any pre-configured scope."
+commands.allow = ["catalogue_open"]
+
+[[permission]]
+identifier = "deny-catalogue-open"
+description = "Denies the catalogue_open command without any pre-configured scope."
+commands.deny = ["catalogue_open"]

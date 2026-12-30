@@ -14,7 +14,8 @@ export type Screen =
   | { at: "phrase"; words: string[]; status: Status }
   | { at: "verify"; words: string[]; status: Status; ask: number[] }
   | { at: "unlock"; profile: Summary; list: Summary[] }
-  | { at: "recover"; profile: Summary; list: Summary[] };
+  | { at: "recover"; profile: Summary; list: Summary[] }
+  | { at: "restore"; list: Summary[] };
 
 /** Indication seulement : la règle (12 caractères) est appliquée par le moteur. */
 export function strength(password: string): number {
@@ -74,6 +75,7 @@ export default function Auth({ screen, go, changeLang }: {
   const { t, run, busy, say, lang } = useApp();
   const heading = useRef<HTMLHeadingElement>(null);
   const [wrong, setWrong] = useState(false);
+  const [withPhrase, setWithPhrase] = useState(false);
 
   useEffect(() => {
     setWrong(false);
@@ -117,6 +119,7 @@ export default function Auth({ screen, go, changeLang }: {
               ))}
             </ul>
             <button type="button" className="ghost" onClick={() => go({ at: "create", list: screen.list })}>{t("newProfile")}</button>
+            <button type="button" className="ghost" onClick={() => go({ at: "restore", list: screen.list })}>{t("restoreOpen")}</button>
           </>
         );
       case "create":
@@ -139,6 +142,47 @@ export default function Auth({ screen, go, changeLang }: {
             {screen.list.length > 0 && (
               <button type="button" className="ghost" onClick={() => go({ at: "profiles", list: screen.list })}>{t("back")}</button>
             )}
+            <button type="button" className="ghost" onClick={() => go({ at: "restore", list: screen.list })}>{t("restoreOpen")}</button>
+          </form>
+        );
+      case "restore":
+        return (
+          <form onSubmit={submit(async (form) => {
+            if (withPhrase && !matching(form)) return;
+            const file = (form.elements.namedItem("file") as HTMLInputElement).files?.[0];
+            if (!file) return;
+            if (file.size > 256 * 1024 * 1024) throw { code: "corrupt" };
+            const status = await invoke<Status>("vault_restore", {
+              file: Array.from(new Uint8Array(await file.arrayBuffer())),
+              phrase: withPhrase ? field(form, "phrase") : null,
+              password: field(form, "password"),
+            });
+            say("restored");
+            go({ at: "in", status });
+          })}>
+            {title("restoreTitle")}
+            <p className="lead">{t("restoreText")}</p>
+            <label htmlFor="file">{t("backupFile")}</label>
+            <input id="file" name="file" type="file" accept=".opxbackup" required />
+            <label className="check">
+              <input type="checkbox" checked={withPhrase} onChange={(e) => setWithPhrase(e.target.checked)} />
+              {t("restoreWithPhrase")}
+            </label>
+            {withPhrase ? (
+              <>
+                <label htmlFor="phrase">{t("phrase")}</label>
+                <textarea id="phrase" name="phrase" rows={3} autoComplete="off" autoCapitalize="none" spellCheck={false} required />
+                <NewPassword label="newPassword" />
+              </>
+            ) : (
+              <>
+                <label htmlFor="password">{t("backupPassword")}</label>
+                <input id="password" name="password" type="password" autoComplete="current-password" required />
+              </>
+            )}
+            {main("restore")}
+            <button type="button" className="ghost" onClick={() => go(screen.list.length
+              ? { at: "profiles", list: screen.list } : { at: "create", list: screen.list })}>{t("back")}</button>
           </form>
         );
       case "phrase":

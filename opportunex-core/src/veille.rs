@@ -1,5 +1,6 @@
 //! Veille et suivi : sources choisies, annonces réellement lues, recherche locale,
 //! évaluation expliquée et étapes de candidature. Rien n'est inventé ni deviné.
+use crate::fetch::{Cache, Cached};
 use crate::{
     data::Data,
     dedup::canonical_url,
@@ -51,7 +52,7 @@ pub fn date(now: u64) -> String {
     format!("{y:04}-{m:02}-{d:02}")
 }
 
-fn day_number(date: &str) -> Option<i64> {
+pub fn day_number(date: &str) -> Option<i64> {
     let mut parts = date.split('-').map(|p| p.parse::<i64>().ok());
     let (y, m, d) = (parts.next()??, parts.next()??, parts.next()??);
     let y = y - i64::from(m <= 2);
@@ -121,12 +122,68 @@ pub struct Source {
     pub url: String,
     pub checked_at: Option<i64>,
     pub error: Option<String>,
+    /// Lectures retenues dans le journal, et celles qui ont abouti.
+    pub reads: u32,
+    pub read_ok: u32,
+}
+
+/// Une lecture d'une source : `code` est vide quand elle a abouti.
+#[derive(Debug, Serialize)]
+pub struct Reading {
+    pub at: i64,
+    pub code: Option<String>,
+    pub found: u32,
+    pub ms: Option<u32>,
+}
+
+/// Lectures gardées par source.
+const KEPT: u32 = 30;
+
+fn journal(store: &Store, id: i64, code: Option<&str>, found: usize, now: u64) -> Result<()> {
+    store.c.execute(
+        "INSERT INTO source_run(source_id,at,code,found) VALUES(?1,?2,?3,?4)",
+        params![id, now as i64, code, found as i64],
+    )?;
+    store.c.execute(
+        "DELETE FROM source_run WHERE source_id=?1 AND id NOT IN
+         (SELECT id FROM source_run WHERE source_id=?1 ORDER BY id DESC LIMIT ?2)",
+        params![id, KEPT],
+    )?;
+    Ok(())
+}
+
+/// Durée de la dernière lecture, mesurée par l'appelant qui a fait la requête.
+pub fn timing(store: &Store, url: &str, ms: u128) -> Result<()> {
+    store.c.execute(
+        "UPDATE source_run SET ms=?2 WHERE id=(SELECT max(r.id) FROM source_run r
+         JOIN source s ON s.id=r.source_id WHERE s.url=?1)",
+        params![url, ms.min(u128::from(u32::MAX)) as i64],
+    )?;
+    Ok(())
+}
+
+pub fn readings(store: &Store, id: i64) -> Result<Vec<Reading>> {
+    let mut q = store
+        .c
+        .prepare("SELECT at,code,found,ms FROM source_run WHERE source_id=?1 ORDER BY id DESC")?;
+    let rows = q.query_map([id], |r| {
+        Ok(Reading {
+            at: r.get(0)?,
+            code: r.get(1)?,
+            found: r.get(2)?,
+            ms: r.get(3)?,
+        })
+    })?;
+    Ok(rows.collect::<rusqlite::Result<_>>()?)
 }
 
 pub fn sources(store: &Store) -> Result<Vec<Source>> {
     let mut q = store
         .c
-        .prepare("SELECT id,name,url,checked_at,error FROM source ORDER BY name")?;
+        .prepare(
+            "SELECT s.id,s.name,s.url,s.checked_at,s.error,count(r.id),count(r.id)-count(r.code)
+             FROM source s LEFT JOIN source_run r ON r.source_id=s.id GROUP BY s.id ORDER BY s.name",
+        )?;
     let rows = q.query_map([], |r| {
         Ok(Source {
             id: r.get(0)?,
@@ -134,6 +191,8 @@ pub fn sources(store: &Store) -> Result<Vec<Source>> {
             url: r.get(2)?,
             checked_at: r.get(3)?,
             error: r.get(4)?,
+            reads: r.get(5)?,
+            read_ok: r.get(6)?,
         })
     })?;
     Ok(rows.collect::<rusqlite::Result<_>>()?)
@@ -178,6 +237,10 @@ pub fn record(store: &Store, name: &str, url: &str, items: &[FeedItem], now: u64
         }
     }
     store.expire(&date(now))?;
+    let id = store
+        .c
+        .query_row("SELECT id FROM source WHERE url=?", [url], |r| r.get(0))?;
+    journal(store, id, None, new, now)?;
     Ok(new)
 }
 
@@ -209,15 +272,55 @@ fn update(
     crate::watch::changed(store, id, title, body, now)
 }
 
-pub fn record_failure(store: &Store, id: i64, code: &str) -> Result<()> {
-    store
+pub fn record_failure(store: &Store, id: i64, code: &str, now: u64) -> Result<()> {
+    let known = store
         .c
         .execute("UPDATE source SET error=?2 WHERE id=?1", params![id, code])?;
+    if known == 1 {
+        journal(store, id, Some(code), 0, now)?;
+    }
+    Ok(())
+}
+
+/// Réponses gardées de la dernière lecture de cette adresse.
+pub fn cache(store: &Store, source: &str) -> Result<Cache> {
+    let mut q = store
+        .c
+        .prepare("SELECT url,etag,modified,body FROM http_cache WHERE source=?1")?;
+    let rows = q.query_map([source], |r| {
+        Ok((
+            r.get(0)?,
+            Cached {
+                etag: r.get(1)?,
+                modified: r.get(2)?,
+                body: r.get(3)?,
+                reused: false,
+            },
+        ))
+    })?;
+    Ok(rows.collect::<rusqlite::Result<_>>()?)
+}
+
+/// Remplace ce qui était gardé après une lecture aboutie.
+pub fn save_cache(store: &Store, source: &str, cache: &Cache) -> Result<()> {
+    store
+        .c
+        .execute("DELETE FROM http_cache WHERE source=?1", [source])?;
+    for (url, c) in cache {
+        store.c.execute(
+            "INSERT INTO http_cache(source,url,etag,modified,body) VALUES(?1,?2,?3,?4,?5)",
+            params![source, url, c.etag, c.modified, c.body],
+        )?;
+    }
     Ok(())
 }
 
 /// Retire la source ; les annonces déjà lues restent, avec leur provenance.
 pub fn remove_source(store: &Store, id: i64) -> Result<()> {
+    store.c.execute(
+        "DELETE FROM http_cache WHERE source IN (SELECT url FROM source WHERE id=?1)",
+        [id],
+    )?;
     store.c.execute("DELETE FROM source WHERE id=?", [id])?;
     Ok(())
 }
@@ -330,6 +433,23 @@ pub fn search(store: &Store, filters: &Filters, now: u64) -> Result<Vec<Item>> {
         .collect())
 }
 
+/// Toutes les annonces encore ouvertes.
+pub fn open_items(store: &Store, now: u64) -> Result<Vec<Item>> {
+    Ok(all(store, now)?
+        .into_iter()
+        .filter(|i| !i.expired)
+        .collect())
+}
+
+/// Les annonces demandées, dans l'ordre demandé, avec une seule lecture de la base.
+pub fn items(store: &Store, ids: &[i64], now: u64) -> Result<Vec<Item>> {
+    let mut found: std::collections::HashMap<i64, Item> =
+        all(store, now)?.into_iter().map(|i| (i.id, i)).collect();
+    ids.iter()
+        .map(|id| found.remove(id).ok_or(VeilleError::Missing))
+        .collect()
+}
+
 pub fn item(store: &Store, id: i64, now: u64) -> Result<Item> {
     all(store, now)?
         .into_iter()
@@ -426,10 +546,13 @@ pub fn check_message(data: &Data, text: &str, url: Option<&str>) -> scam::Report
 pub fn follow(store: &Store, id: i64, now: u64) -> Result<()> {
     item(store, id, now)?;
     let status = serde_json::to_string(&Status::AExaminer).map_err(|_| VeilleError::Invalid)?;
-    store.c.execute(
+    let added = store.c.execute(
         "INSERT OR IGNORE INTO tracked(opportunity_id,status,updated_at) VALUES(?1,?2,?3)",
         params![id, status, now as i64],
     )?;
+    if added == 1 {
+        crate::dossier::log(store, id, "status", "AExaminer", now)?;
+    }
     Ok(())
 }
 
@@ -450,6 +573,14 @@ pub fn advance(store: &Store, id: i64, to: Status, now: u64) -> Result<()> {
         "UPDATE tracked SET status=?2, updated_at=?3 WHERE opportunity_id=?1",
         params![id, json, now as i64],
     )?;
+    crate::dossier::log(store, id, "status", &format!("{to:?}"), now)?;
+    // La personne confirme l'envoi : la date du jour est notée, corrigeable dans le dossier.
+    if to == Status::Soumise {
+        let info = crate::dossier::info(store, id)?;
+        if info.submitted.is_empty() {
+            crate::dossier::set_dates(store, id, &date(now), &info.due, now)?;
+        }
+    }
     Ok(())
 }
 

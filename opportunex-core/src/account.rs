@@ -14,7 +14,7 @@ use std::{
 };
 
 const PROFILE: &str = "profil.json";
-const DATABASE: &str = "donnees.db";
+pub(crate) const DATABASE: &str = "donnees.db";
 
 #[derive(Debug, thiserror::Error)]
 pub enum AccountError {
@@ -63,11 +63,11 @@ impl From<VaultError> for AccountError {
 }
 
 #[derive(Serialize, Deserialize, Clone)]
-struct ProfileFile {
-    name: String,
-    vault: Header,
-    failures: u32,
-    blocked_until: u64,
+pub(crate) struct ProfileFile {
+    pub(crate) name: String,
+    pub(crate) vault: Header,
+    pub(crate) failures: u32,
+    pub(crate) blocked_until: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -270,7 +270,11 @@ impl Accounts {
         Ok(self.root.join(id))
     }
 
-    fn read(&self, id: &str) -> Result<ProfileFile, AccountError> {
+    pub(crate) fn root(&self) -> &Path {
+        &self.root
+    }
+
+    pub(crate) fn read(&self, id: &str) -> Result<ProfileFile, AccountError> {
         let text = fs::read(self.directory(id)?.join(PROFILE)).map_err(|e| {
             if e.kind() == std::io::ErrorKind::NotFound {
                 AccountError::Unknown
@@ -281,7 +285,7 @@ impl Accounts {
         serde_json::from_slice(&text).map_err(|_| AccountError::Corrupt)
     }
 
-    fn open(&self, id: &str, name: String, key: Key) -> Result<Session, AccountError> {
+    pub(crate) fn open(&self, id: &str, name: String, key: Key) -> Result<Session, AccountError> {
         let database = self.directory(id)?.join(DATABASE);
         // Sans ce contrôle, une base perdue serait remplacée en silence par une base vide.
         if !database.is_file() {
@@ -306,13 +310,13 @@ fn plausible_email(s: &str) -> bool {
             .is_some_and(|(a, b)| !a.is_empty() && b.contains('.') && !b.contains('@'))
 }
 
-fn path_text(path: &Path) -> Result<String, AccountError> {
+pub(crate) fn path_text(path: &Path) -> Result<String, AccountError> {
     path.to_str()
         .map(str::to_string)
         .ok_or(AccountError::Corrupt)
 }
 
-fn write_profile(directory: &Path, profile: &ProfileFile) -> Result<(), AccountError> {
+pub(crate) fn write_profile(directory: &Path, profile: &ProfileFile) -> Result<(), AccountError> {
     use std::io::Write;
     let bytes = serde_json::to_vec(profile).map_err(|_| AccountError::Corrupt)?;
     let draft = directory.join("profil.json.tmp");

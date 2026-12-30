@@ -17,7 +17,7 @@ fn c01_jeux_de_donnees() {
             d.jobs.iter().map(|j| j.projects.len()).sum::<usize>(),
             d.sources.len()
         ),
-        (48, 134, 96, 111)
+        (48, 134, 96, 775)
     );
     let mut ids: Vec<_> = d
         .sources

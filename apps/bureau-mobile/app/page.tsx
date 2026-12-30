@@ -1,5 +1,6 @@
 "use client";
 
+import { applyDisplay, readDisplay } from "./display";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import en from "../lib/en.json";
@@ -20,6 +21,8 @@ const ERRORS: Record<string, Key> = {
   invalid: "errorInvalid", address: "errorAddress", unreachable: "errorUnreachable",
   forbidden: "errorForbidden", nofeed: "errorNoFeed", step: "errorStep", platform: "errorPlatform",
   words: "errorWords", mismatch: "errorMismatch",
+  backup: "errorBackup", folder: "errorFolder", noexport: "errorNoExport", input: "errorEntry", compare: "errorCompare", importfile: "errorImport", giftclosed: "supportClosed", giftdown: "errorGiftDown", giftrefused: "errorGiftRefused", giftreceipt: "errorGiftReceipt", giftamount: "errorGiftAmount", ainone: "errorAiNone", aikey: "errorAiKey", aibusy: "errorAiBusy", airefused: "errorAiRefused", aidown: "errorAiDown",
+  nolinks: "errorNolinks", cvsize: "errorCvSize", cvformat: "errorCvFormat", cvempty: "errorCvEmpty",
 };
 
 export default function Page() {
@@ -72,6 +75,9 @@ export default function Page() {
   }, [go]);
 
   useEffect(() => {
+    const theme = window.localStorage.getItem("theme");
+    if (theme) document.documentElement.dataset.theme = theme;
+    applyDisplay(readDisplay());
     const saved = window.localStorage.getItem("lang");
     setLang(saved === "en" || saved === "fr" ? saved : navigator.language.startsWith("fr") ? "fr" : "en");
     if (!isTauri()) setScreen({ at: "outside" });

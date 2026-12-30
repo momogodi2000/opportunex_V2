@@ -1,4 +1,5 @@
-//! Service de dons : seul endroit où vivent les clés GeniusPay.
+//! Service de dons : seul endroit où vivent les clés GeniusPay. API V2, page de paiement
+//! hébergée (Mobile Money et carte). L'application de bureau ne parle qu'à ce service.
 #![forbid(unsafe_code)]
 use axum::{
     body::Bytes,
@@ -9,7 +10,7 @@ use axum::{
 };
 use ed25519_dalek::{Signer, SigningKey};
 use hmac::{Hmac, Mac};
-use opportunex_core::donation::{Receipt, MAX, MIN};
+use opportunex_core::donation::{currency, Receipt, MAX, MIN};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -20,7 +21,7 @@ use std::{
 
 pub struct Config {
     pub gateway: String,
-    pub public_key: String,
+    pub secret_key: String,
     pub webhook_secret: String,
     pub checkout_hosts: Vec<String>,
     pub environment: String,
@@ -50,8 +51,8 @@ fn fail(c: StatusCode, m: &str) -> Reply {
 impl App {
     pub fn new(cfg: Config, db: Connection) -> rusqlite::Result<Arc<Self>> {
         db.execute_batch("CREATE TABLE IF NOT EXISTS don(
-            id TEXT PRIMARY KEY, amount INTEGER NOT NULL, state TEXT NOT NULL, reference TEXT UNIQUE,
-            checkout TEXT, created_at INTEGER NOT NULL, paid_at INTEGER);
+            id TEXT PRIMARY KEY, amount INTEGER NOT NULL, country TEXT NOT NULL, state TEXT NOT NULL,
+            reference TEXT UNIQUE NOT NULL, created_at INTEGER NOT NULL, paid_at INTEGER);
           CREATE TABLE IF NOT EXISTS avis(empreinte TEXT PRIMARY KEY, recu_le INTEGER NOT NULL);")?;
         let http = reqwest::Client::builder()
             .timeout(Duration::from_secs(20))
@@ -82,148 +83,172 @@ pub fn router(app: Arc<App>) -> Router {
 pub struct NewDonation {
     pub id: uuid::Uuid,
     pub montant: u32,
+    pub pays: String,
 }
 
+fn internal() -> Reply {
+    fail(StatusCode::INTERNAL_SERVER_ERROR, "erreur interne")
+}
+
+/// Le même identifiant sert de clé d'idempotence : un double clic ou une coupure ne crée
+/// jamais un second paiement, et redonne un lien valable quinze minutes.
 async fn create(State(app): Shared, Json(d): Json<NewDonation>) -> Reply {
+    let Some(money) = currency(&d.pays) else {
+        return fail(StatusCode::UNPROCESSABLE_ENTITY, "pays non pris en charge");
+    };
     if !(MIN..=MAX).contains(&d.montant) {
         return fail(StatusCode::UNPROCESSABLE_ENTITY, "montant hors limites");
     }
     let id = d.id.to_string();
-    let inserted = app.db().execute(
-        "INSERT OR IGNORE INTO don(id,amount,state,created_at) VALUES(?,?,'creation',?)",
-        params![id, d.montant, now()],
-    );
-    match inserted {
-        Ok(1) => {}
-        Ok(_) => {
-            // Même identifiant : on rend le même lien, on ne crée jamais un second paiement.
-            let row = app.db().query_row(
-                "SELECT amount,checkout,state FROM don WHERE id=?",
-                [&id],
-                |r| {
-                    Ok((
-                        r.get::<_, u32>(0)?,
-                        r.get::<_, Option<String>>(1)?,
-                        r.get::<_, String>(2)?,
-                    ))
-                },
-            );
-            return match row {
-                Ok((a, _, _)) if a != d.montant => fail(
-                    StatusCode::CONFLICT,
-                    "identifiant déjà utilisé avec un autre montant",
-                ),
-                Ok((_, Some(l), s)) => {
-                    reply(StatusCode::OK, json!({ "id": id, "lien": l, "etat": s }))
-                }
-                Ok((_, None, s)) => reply(StatusCode::ACCEPTED, json!({ "id": id, "etat": s })),
-                Err(_) => fail(StatusCode::INTERNAL_SERVER_ERROR, "erreur interne"),
-            };
-        }
-        Err(_) => return fail(StatusCode::INTERNAL_SERVER_ERROR, "erreur interne"),
+    let reference = format!("OPX-{}", d.id.simple());
+    if app.db().execute(
+        "INSERT OR IGNORE INTO don(id,amount,country,state,reference,created_at) VALUES(?,?,?,'creation',?,?)",
+        params![id, d.montant, d.pays, reference, now()],
+    ).is_err() {
+        return internal();
     }
-    let sent = app.http.post(format!("{}/payments", app.cfg.gateway)).header("X-API-Key", &app.cfg.public_key)
-        .json(&json!({ "amount": d.montant, "currency": "XOF", "description": "Don au projet libre Opportunex", "metadata": { "don_id": id } })).send().await;
+    let row = app.db().query_row(
+        "SELECT amount,country,state FROM don WHERE id=?",
+        [&id],
+        |r| {
+            Ok((
+                r.get::<_, u32>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+            ))
+        },
+    );
+    let Ok((amount, country, state)) = row else {
+        return internal();
+    };
+    if amount != d.montant || country != d.pays {
+        return fail(
+            StatusCode::CONFLICT,
+            "identifiant déjà utilisé avec un autre montant",
+        );
+    }
+    if matches!(
+        state.as_str(),
+        "recu" | "rembourse" | "echoue" | "annule" | "expire"
+    ) {
+        return reply(StatusCode::OK, json!({ "id": id, "etat": state }));
+    }
+    let sent = app
+        .http
+        .post(format!("{}/payments/initiate", app.cfg.gateway))
+        .bearer_auth(&app.cfg.secret_key)
+        .json(&json!({
+            "reference": reference, "amount": amount, "currency": money, "country_code": country,
+            "idempotency_key": id, "metadata": { "don_id": id },
+        }))
+        .send()
+        .await;
     let body: Option<Value> = match sent {
         Ok(r) if r.status().is_success() => r.json().await.ok(),
         _ => None,
     };
     let link = body
         .as_ref()
-        .and_then(|b| find(b, "checkout_url").or_else(|| find(b, "payment_url")))
-        .and_then(Value::as_str)
+        .filter(|b| b["reference"] == reference.as_str())
+        .and_then(|b| b["checkout_url"].as_str())
         .filter(|l| app.trusted(l));
-    let reference = body
-        .as_ref()
-        .and_then(|b| find(b, "reference"))
-        .and_then(Value::as_str)
-        .filter(|r| good_reference(r));
-    match (link, reference) {
-        (Some(l), Some(r)) => {
-            let ok = app.db().execute(
-                "UPDATE don SET reference=?,checkout=?,state='en_cours' WHERE id=?",
-                params![r, l, id],
-            );
-            if ok.is_err() {
-                return fail(StatusCode::INTERNAL_SERVER_ERROR, "erreur interne");
-            }
-            reply(
-                StatusCode::CREATED,
-                json!({ "id": id, "lien": l, "etat": "en_cours" }),
-            )
-        }
-        _ => {
-            let _ = app
-                .db()
-                .execute("UPDATE don SET state='a_verifier' WHERE id=?", [&id]);
-            fail(
-                StatusCode::BAD_GATEWAY,
-                "le service de paiement ne répond pas ; aucun débit n'est confirmé",
-            )
-        }
+    let next = if link.is_some() {
+        "en_cours"
+    } else {
+        "a_verifier"
+    };
+    if app
+        .db()
+        .execute("UPDATE don SET state=? WHERE id=?", params![next, id])
+        .is_err()
+    {
+        return internal();
+    }
+    match link {
+        Some(l) => reply(
+            StatusCode::CREATED,
+            json!({ "id": id, "lien": l, "etat": next }),
+        ),
+        None => fail(
+            StatusCode::BAD_GATEWAY,
+            "le service de paiement ne répond pas ; aucun débit n'est confirmé",
+        ),
     }
 }
 impl App {
     fn trusted(&self, link: &str) -> bool {
         url::Url::parse(link).is_ok_and(|u| {
             u.scheme() == "https"
-                && u.host_str()
-                    .is_some_and(|h| self.cfg.checkout_hosts.iter().any(|x| x == h))
+                && u.host_str().is_some_and(|h| {
+                    h == "geniuspay.ci"
+                        || h.ends_with(".geniuspay.ci")
+                        || self.cfg.checkout_hosts.iter().any(|x| x == h)
+                })
         })
     }
 }
 fn good_reference(r: &str) -> bool {
     r.len() <= 64 && r.len() >= 4 && r.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
 }
-/// Les réponses sont parfois rangées dans « data » ou « payment ».
-fn find<'a>(v: &'a Value, k: &str) -> Option<&'a Value> {
-    v.get(k).or_else(|| {
-        ["data", "payment", "transaction"]
-            .iter()
-            .find_map(|w| v.get(w).and_then(|x| find(x, k)))
-    })
-}
-/// Signature : HMAC-SHA256(horodatage + "." + corps brut), cinq minutes au plus.
-pub fn check_signature(secret: &str, ts: &str, body: &[u8], sig: &str, now: i64) -> bool {
-    let Ok(t) = ts.parse::<i64>() else {
+/// En-tête « t=…,v1=… » : HMAC-SHA256(t + "." + corps brut), cinq minutes au plus.
+pub fn check_signature(secret: &str, header: &str, timestamp: &str, body: &[u8], now: i64) -> bool {
+    let part = |name: &str| {
+        header
+            .split(',')
+            .filter_map(|p| p.trim().split_once('='))
+            .find(|(k, _)| *k == name)
+            .map(|(_, v)| v)
+    };
+    let (Some(t), Some(sig)) = (part("t"), part("v1")) else {
         return false;
     };
-    if secret.is_empty() || now.abs_diff(t) > 300 {
+    let Ok(at) = t.parse::<i64>() else {
+        return false;
+    };
+    if secret.is_empty() || t != timestamp.trim() || now.abs_diff(at) > 300 {
         return false;
     }
     let Ok(sig) = hex::decode(sig) else {
         return false;
     };
     let mut m = Hmac::<sha2::Sha256>::new_from_slice(secret.as_bytes()).expect("clé");
-    m.update(ts.as_bytes());
+    m.update(t.as_bytes());
     m.update(b".");
     m.update(body);
     m.verify_slice(&sig).is_ok()
 }
 async fn webhook(State(app): Shared, h: HeaderMap, body: Bytes) -> Reply {
     let get = |k: &str| h.get(k).and_then(|v| v.to_str().ok()).unwrap_or("");
-    let sig = get("x-webhook-signature");
+    let sig = get("x-geniuspay-signature");
     if !check_signature(
         &app.cfg.webhook_secret,
-        get("x-webhook-timestamp"),
-        &body,
         sig,
+        get("x-geniuspay-timestamp"),
+        &body,
         now(),
     ) {
         return fail(StatusCode::UNAUTHORIZED, "signature refusée");
     }
+    let delivery = match get("x-geniuspay-delivery") {
+        "" => sig,
+        d => d,
+    };
     let seen = app
         .db()
-        .query_row("SELECT 1 FROM avis WHERE empreinte=?", [sig], |_| Ok(()))
+        .query_row("SELECT 1 FROM avis WHERE empreinte=?", [delivery], |_| {
+            Ok(())
+        })
         .optional();
     if matches!(seen, Ok(Some(()))) {
         return reply(StatusCode::OK, json!({ "etat": "deja_recu" }));
     }
+    // Live : « transaction_ref » ; Sandbox : « data.external_reference ».
     let Some(reference) = serde_json::from_slice::<Value>(&body)
         .ok()
         .and_then(|v| {
-            find(&v, "reference")
-                .and_then(Value::as_str)
+            v["transaction_ref"]
+                .as_str()
+                .or_else(|| v["data"]["external_reference"].as_str())
                 .map(String::from)
         })
         .filter(|r| good_reference(r))
@@ -235,36 +260,38 @@ async fn webhook(State(app): Shared, h: HeaderMap, body: Bytes) -> Reply {
         Ok(s) => {
             let _ = app.db().execute(
                 "INSERT OR IGNORE INTO avis VALUES(?,?)",
-                params![sig, now()],
+                params![delivery, now()],
             );
             reply(StatusCode::OK, json!({ "etat": s }))
         }
-        Err(e) => fail(StatusCode::SERVICE_UNAVAILABLE, e),
+        // 500 : GeniusPay renverra la notification.
+        Err(e) => fail(StatusCode::INTERNAL_SERVER_ERROR, e),
     }
 }
 async fn refresh(app: &App, reference: &str) -> Result<String, &'static str> {
     let row = app
         .db()
         .query_row(
-            "SELECT id,amount,state FROM don WHERE reference=?",
+            "SELECT id,amount,state,country FROM don WHERE reference=?",
             [reference],
             |r| {
                 Ok((
                     r.get::<_, String>(0)?,
                     r.get::<_, u32>(1)?,
                     r.get::<_, String>(2)?,
+                    r.get::<_, String>(3)?,
                 ))
             },
         )
         .optional()
         .map_err(|_| "erreur interne")?;
-    let Some((id, amount, state)) = row else {
+    let Some((id, amount, state, country)) = row else {
         return Ok("inconnu".into());
     };
     let r = app
         .http
         .get(format!("{}/payments/{reference}", app.cfg.gateway))
-        .header("X-API-Key", &app.cfg.public_key)
+        .bearer_auth(&app.cfg.secret_key)
         .send()
         .await
         .map_err(|_| "service injoignable")?;
@@ -272,21 +299,19 @@ async fn refresh(app: &App, reference: &str) -> Result<String, &'static str> {
         return Err("service injoignable");
     }
     let v: Value = r.json().await.map_err(|_| "réponse illisible")?;
-    let same = find(&v, "amount").and_then(Value::as_f64) == Some(amount as f64)
-        && find(&v, "reference").and_then(Value::as_str) == Some(reference)
-        && find(&v, "environment")
-            .and_then(Value::as_str)
-            .is_none_or(|e| e == app.cfg.environment)
-        && find(&v, "metadata")
-            .and_then(|m| m.get("don_id"))
-            .and_then(Value::as_str)
-            .is_none_or(|x| x == id);
+    let same = v["amount"].as_u64() == Some(u64::from(amount))
+        && v["currency"].as_str() == currency(&country)
+        && v["reference"] == reference
+        && v["environment"]
+            .as_str()
+            .is_none_or(|e| e == app.cfg.environment);
     let next = if !same {
         "a_verifier"
     } else {
-        match find(&v, "status").and_then(Value::as_str).unwrap_or("") {
+        match v["status"].as_str().unwrap_or("") {
             "completed" => "recu",
-            "refunded" => "rembourse",
+            "refunded" | "partially_refunded" => "rembourse",
+            "disputed" => "a_verifier",
             "failed" => "echoue",
             "cancelled" => "annule",
             "expired" => "expire",
@@ -310,14 +335,15 @@ async fn status(State(app): Shared, Path(id): Path<uuid::Uuid>) -> Reply {
     let read = || {
         app.db()
             .query_row(
-                "SELECT amount,state,paid_at,reference FROM don WHERE id=?",
+                "SELECT amount,state,paid_at,reference,country FROM don WHERE id=?",
                 [&id],
                 |r| {
                     Ok((
                         r.get::<_, u32>(0)?,
                         r.get::<_, String>(1)?,
                         r.get::<_, Option<i64>>(2)?,
-                        r.get::<_, Option<String>>(3)?,
+                        r.get::<_, String>(3)?,
+                        r.get::<_, String>(4)?,
                     ))
                 },
             )
@@ -326,10 +352,9 @@ async fn status(State(app): Shared, Path(id): Path<uuid::Uuid>) -> Reply {
     let Ok(Some(mut d)) = read() else {
         return fail(StatusCode::NOT_FOUND, "don inconnu");
     };
-    if d.1 == "en_cours" {
-        if let Some(r) = &d.3 {
-            let _ = refresh(&app, r).await;
-        }
+    // En Live, remboursements et expirations n'envoient pas d'avis : on relit.
+    if matches!(d.1.as_str(), "en_cours" | "a_verifier" | "recu") {
+        let _ = refresh(&app, &d.3).await;
         if let Ok(Some(n)) = read() {
             d = n
         }
@@ -338,7 +363,7 @@ async fn status(State(app): Shared, Path(id): Path<uuid::Uuid>) -> Reply {
         let recu = Receipt {
             donation: id.clone(),
             amount: d.0,
-            currency: "XOF".into(),
+            currency: currency(&d.4).unwrap_or_default().into(),
             paid_at: d.2.unwrap_or(0),
             beneficiary: app.cfg.beneficiary.clone(),
         };
@@ -352,6 +377,7 @@ async fn status(State(app): Shared, Path(id): Path<uuid::Uuid>) -> Reply {
 }
 /// Totaux publics, sans aucune donnée de donateur.
 async fn transparency(State(app): Shared) -> Reply {
+    // Les francs CFA XAF et XOF ont la même parité : le total est exprimé en francs CFA.
     let r = app.db().query_row(
         "SELECT count(*),coalesce(sum(amount),0) FROM don WHERE state='recu'",
         [],
@@ -360,8 +386,8 @@ async fn transparency(State(app): Shared) -> Reply {
     match r {
         Ok((n, t)) => reply(
             StatusCode::OK,
-            json!({ "dons_recus": n, "total": t, "devise": "XOF" }),
+            json!({ "dons_recus": n, "total": t, "devise": "FCFA" }),
         ),
-        Err(_) => fail(StatusCode::INTERNAL_SERVER_ERROR, "erreur interne"),
+        Err(_) => internal(),
     }
 }

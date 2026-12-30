@@ -13,11 +13,18 @@ export default function Tracking({ go }: { go: (page: Page) => void }) {
   const { t, run, busy, say } = useApp();
   const [list, setList] = useState<Tracked[] | null>(null);
   const [open, setOpen] = useState<number | null>(null);
+  const [query, setQuery] = useState("");
+  const [days, setDays] = useState(0);
+  const [hidden, setHidden] = useState<Item[]>([]);
   const load = () => run(async () => {
     const next = await invoke<Tracked[]>("tracked");
+    setHidden(await invoke<Item[]>("dossier_hidden"));
+    setDays(await invoke<number>("archive_days"));
     transition(() => setList(next));
   });
   useEffect(() => void load(), []);
+  const wanted = query.trim().toLocaleLowerCase();
+  const visible = list?.filter((i) => `${i.title} ${i.organisation} ${i.note}`.toLocaleLowerCase().includes(wanted));
 
   return (
     <>
@@ -28,11 +35,29 @@ export default function Tracking({ go }: { go: (page: Page) => void }) {
           <button type="button" className="primary" onClick={() => go("explore")}>{t("navExplore")}</button>
         </Empty>
       )}
+      {!!list?.length && (
+        <div className="bar">
+          <input type="search" aria-label={t("searchDossiers")} placeholder={t("searchDossiers")} value={query}
+            onChange={(e) => setQuery(e.target.value)} />
+          <label className="chip">
+            <span>{t("autoArchive")}</span>
+            <select value={days} onChange={(e) => {
+              const next = Number(e.target.value);
+              void run(async () => {
+                await invoke("set_archive_days", { days: next });
+                await load();
+              });
+            }}>
+              {[0, 30, 90, 180].map((n) => <option key={n} value={n}>{n ? t("afterDays", { n }) : t("never")}</option>)}
+            </select>
+          </label>
+        </div>
+      )}
       <div className="board">
-        {ORDER.filter((s) => list?.some((i) => i.tracked === s)).map((status) => (
+        {ORDER.filter((s) => visible?.some((i) => i.tracked === s)).map((status) => (
           <section key={status}>
             <h2>{t(`st_${status}` as Key)}</h2>
-            {list!.filter((i) => i.tracked === status).map((i) => (
+            {visible!.filter((i) => i.tracked === status).map((i) => (
               <article key={i.id} style={{ viewTransitionName: `card-${i.id}` }}>
                 <button type="button" className="link" onClick={() => setOpen(i.id)}>{i.title}</button>
                 <Deadline item={i} />
@@ -59,6 +84,14 @@ export default function Tracking({ go }: { go: (page: Page) => void }) {
           </section>
         ))}
       </div>
+      {hidden.length > 0 && (
+        <details className="catalogue">
+          <summary>{t("hiddenTitle", { n: hidden.length })}</summary>
+          <ul className="plain">
+            {hidden.map((i) => <li key={i.id}><button type="button" className="link" onClick={() => setOpen(i.id)}>{i.title}</button></li>)}
+          </ul>
+        </details>
+      )}
       {open !== null && <Detail id={open} close={() => { setOpen(null); void load(); }} />}
     </>
   );

@@ -5,13 +5,10 @@ import { FormEvent, useEffect, useState } from "react";
 import { field } from "../auth";
 import type { Page } from "../shell";
 import { Drawer, Empty, Icon, Item, Key, Rows, transition, useApp } from "../ui";
+import Compare from "./compare";
 import Detail from "./detail";
+import SavedSearches, { Filters, NONE, RunResult } from "./saved";
 
-type Filters = {
-  category: string | null; level: string | null; funding: string | null; audience: string | null;
-  remote: boolean; countries: string[]; keywords: string[];
-};
-const NONE: Filters = { category: null, level: null, funding: null, audience: null, remote: false, countries: [], keywords: [] };
 const CATEGORIES = ["emploi", "stage", "bourse", "concours", "subvention", "formation", "marche_public", "aide_sociale"];
 const LEVELS = ["sans_diplome", "secondaire", "licence", "master", "doctorat"];
 const COUNTRIES = ["CM", "FR", "CA", "GA", "TD", "CI", "SN", "DE", "BE"];
@@ -23,11 +20,19 @@ export default function Explore({ initial, go }: { initial: string; go: (page: P
   const [items, setItems] = useState<Item[] | null>(null);
   const [open, setOpen] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
+  // En mode comparaison, un clic coche l'annonce au lieu de l'ouvrir.
+  const [picked, setPicked] = useState<number[] | null>(null);
+  const [comparing, setComparing] = useState(false);
+  const [order, setOrder] = useState("deadline");
+  const [shown, setShown] = useState(30);
+  const [changes, setChanges] = useState<RunResult | null>(null);
   const names = new Intl.DisplayNames([lang], { type: "region" });
 
   const search = (next: Filters) => run(async () => {
     const found = await invoke<Item[]>("search_run", { filters: next });
     transition(() => {
+      setChanges(null);
+      setShown(30);
       setFilters(next);
       setItems(found);
     });
@@ -36,6 +41,11 @@ export default function Explore({ initial, go }: { initial: string; go: (page: P
     await search(await invoke<Filters>("search_interpret", { text: value }));
   });
   useEffect(() => void interpret(initial), [initial]);
+
+  // Le moteur trie par échéance ; les deux autres ordres se font sur la liste reçue.
+  const sorted = items && order !== "deadline"
+    ? [...items].sort((a, b) => (order === "recent" ? b.checked_at - a.checked_at : a.title.localeCompare(b.title, lang)))
+    : items;
 
   const change = (c: Partial<Filters>) => void search({ ...filters, ...c });
   const select = (id: string, label: Key, value: string | null, options: [string, string][], pick: (v: string | null) => void) => (
@@ -85,15 +95,60 @@ export default function Explore({ initial, go }: { initial: string; go: (page: P
 
       <div className="bar">
         <p role="note" className="muted">{items ? t("results", { n: items.length }) : t("loading")}</p>
+        {!!items?.length && ["csv", "xlsx", "json"].map((format) => (
+          <button type="button" key={format} disabled={busy} onClick={() => void run(async () => {
+            const path = await invoke<string>("export_selection", { ids: items.map((i) => i.id), format });
+            say("exported", { path });
+          })}>{t(format === "csv" ? "exportCsv" : format === "xlsx" ? "exportXlsx" : "exportJson")}</button>
+        ))}
+        {(items?.length ?? 0) > 1 && (
+          <select aria-label={t("sortBy")} value={order} onChange={(e) => setOrder(e.target.value)}>
+            {["deadline", "recent", "title"].map((v) => <option key={v} value={v}>{t(`sort_${v}` as Key)}</option>)}
+          </select>
+        )}
+        {(items?.length ?? 0) > 1 && (
+          <button type="button" aria-pressed={picked !== null} onClick={() => setPicked(picked ? null : [])}>{t("compareButton")}</button>
+        )}
         <button type="button" onClick={() => setAdding(true)}><Icon name="plus" />{t("addNotice")}</button>
       </div>
 
-      {items?.length ? <Rows items={items} open={(i) => setOpen(i.id)} /> : items && (
+      {picked && (
+        <div className="bar notice">
+          <p>{t("comparePick", { n: picked.length })}</p>
+          <button type="button" className="primary" disabled={picked.length < 2} onClick={() => setComparing(true)}>{t("compareOpen")}</button>
+        </div>
+      )}
+      <SavedSearches current={filters} apply={(f) => void search(f)} ran={(result, f) => transition(() => {
+        setFilters(f);
+        setItems(result.items);
+        setChanges(result);
+        setShown(30);
+      })} />
+      {changes && (
+        <div className="notice" role="status">
+          <p>{changes.first ? t("firstRun") : t("runChanges", { new: changes.new.length, changed: changes.changed.length, gone: changes.gone.length })}</p>
+          {(["new", "changed"] as const).map((k) => changes[k].length > 0 && (
+            <p key={k}>{t(`rc_${k}` as Key)} {changes.items.filter((i) => changes[k].includes(i.id)).map((i) => i.title).join(" ; ")}</p>
+          ))}
+          {changes.gone.length > 0 && <p>{t("rc_gone")} {changes.gone.join(" ; ")}</p>}
+        </div>
+      )}
+      {sorted?.length ? (
+        <Rows items={sorted.slice(0, shown)} picked={picked ?? undefined} open={(i) => {
+          if (!picked) setOpen(i.id);
+          else if (picked.includes(i.id)) setPicked(picked.filter((x) => x !== i.id));
+          else if (picked.length < 5) setPicked([...picked, i.id]);
+        }} />
+      ) : items && (
         <Empty title={t(filtered ? "noMatchTitle" : "emptyTitle")} text={t(filtered ? "noMatchText" : "emptyText")}>
           {!filtered && <button type="button" className="primary" onClick={() => go("sources")}>{t("addFirstSource")}</button>}
         </Empty>
       )}
 
+      {(sorted?.length ?? 0) > shown && (
+        <button type="button" className="wide" onClick={() => setShown(shown + 30)}>{t("showMore", { n: sorted!.length - shown })}</button>
+      )}
+      {comparing && picked && <Compare ids={picked} close={() => setComparing(false)} />}
       {open !== null && <Detail id={open} close={() => { setOpen(null); void search(filters); }} />}
       {adding && (
         <Drawer title={t("addNotice")} close={() => setAdding(false)}>

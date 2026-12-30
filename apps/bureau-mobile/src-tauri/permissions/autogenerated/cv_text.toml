@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-cv-text"
+description = "Enables the cv_text command without any pre-configured scope."
+commands.allow = ["cv_text"]
+
+[[permission]]
+identifier = "deny-cv-text"
+description = "Denies the cv_text command without any pre-configured scope."
+commands.deny = ["cv_text"]

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { field } from "../auth";
 import type { Page } from "../shell";
 import { Drawer, Empty, Icon, Key, transition, useApp } from "../ui";
+import AutoSearch from "./autosearch";
 import Detail from "./detail";
 
 type Watch = {
@@ -69,6 +70,8 @@ export default function WatchScreen({ go, seen }: { go: (page: Page) => void; se
     <>
       <h1>{t("navWatch")}</h1>
       <p className="notice">{t("watchNeedsOpen")}</p>
+
+      <AutoSearch go={go} />
 
       <div className="bar">
         <h2>{t("myWatches")}</h2>

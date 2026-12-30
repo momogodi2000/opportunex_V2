@@ -5,10 +5,11 @@ use opportunex_core::{
     career,
     cv::{Coverage, Cv, Entry},
     data::Data,
+    dossier,
     fetch::{self, FetchError},
     profile::{self, UserProfile},
     query::{self, Filters},
-    scam, score,
+    scam, score, searches,
     tracking::Status,
     veille::{self, Item, Source, Tracked, VeilleError},
 };
@@ -45,6 +46,8 @@ pub struct Suggestion {
     category: String,
     zone: String,
     note: String,
+    /// Un flux se lit dans l’application ; une page s’ouvre dans le navigateur.
+    feed: bool,
 }
 
 /// Sites repérés par le projet. Aucun n'est actif tant que la personne ne l'a pas lu avec succès.
@@ -59,6 +62,7 @@ pub fn catalogue(app: Shared<'_>) -> Vec<Suggestion> {
             category: s.category.clone(),
             zone: s.zone.clone(),
             note: s.note.clone(),
+            feed: s.access == "flux",
         })
         .collect()
 }
@@ -125,9 +129,14 @@ pub(crate) fn same_session<T>(
 pub async fn source_add(app: Shared<'_>, name: String, address: String) -> Result<usize> {
     crate::blocking(app, move |a| {
         let id = session_id(a)?;
-        let (feed, items) = fetch::discover(&address)?;
+        let started = std::time::Instant::now();
+        let (feed, items, kept) = fetch::discover_cached(&address, &Default::default())?;
+        let ms = started.elapsed().as_millis();
         same_session(a, &id, |s| {
-            Ok(veille::record(&s.store, &name, &feed, &items, now())?)
+            let new = veille::record(&s.store, &name, &feed, &items, now())?;
+            veille::timing(&s.store, &feed, ms)?;
+            veille::save_cache(&s.store, &feed, &kept)?;
+            Ok(new)
         })
     })
     .await
@@ -137,20 +146,25 @@ pub async fn source_add(app: Shared<'_>, name: String, address: String) -> Resul
 pub async fn source_refresh(app: Shared<'_>, source: i64) -> Result<usize> {
     crate::blocking(app, move |a| {
         let id = session_id(a)?;
-        let known = with(a, |s| Ok(veille::source(&s.store, source)?))?;
-        match fetch::discover(&known.url) {
-            Ok((_, items)) => same_session(a, &id, |s| {
-                Ok(veille::record(
-                    &s.store,
-                    &known.name,
-                    &known.url,
-                    &items,
-                    now(),
-                )?)
+        let (known, prior) = with(a, |s| {
+            let known = veille::source(&s.store, source)?;
+            let prior = veille::cache(&s.store, &known.url)?;
+            Ok((known, prior))
+        })?;
+        let started = std::time::Instant::now();
+        let read = fetch::discover_cached(&known.url, &prior);
+        let ms = started.elapsed().as_millis();
+        match read {
+            Ok((_, items, kept)) => same_session(a, &id, |s| {
+                let new = veille::record(&s.store, &known.name, &known.url, &items, now())?;
+                veille::save_cache(&s.store, &known.url, &kept)?;
+                veille::timing(&s.store, &known.url, ms)?;
+                Ok(new)
             }),
             Err(e) => {
                 same_session(a, &id, |s| {
-                    Ok(veille::record_failure(&s.store, source, e.code())?)
+                    veille::record_failure(&s.store, source, e.code(), now())?;
+                    Ok(veille::timing(&s.store, &known.url, ms)?)
                 })?;
                 Err(e.into())
             }
@@ -160,8 +174,18 @@ pub async fn source_refresh(app: Shared<'_>, source: i64) -> Result<usize> {
 }
 
 #[tauri::command]
+pub fn source_readings(app: Shared<'_>, source: i64) -> Result<Vec<veille::Reading>> {
+    with(&app, |s| Ok(veille::readings(&s.store, source)?))
+}
+
+#[tauri::command]
 pub fn source_remove(app: Shared<'_>, source: i64) -> Result<()> {
-    with(&app, |s| Ok(veille::remove_source(&s.store, source)?))
+    with(&app, |s| {
+        // Un flux retiré n'est pas rajouté par la recherche automatique.
+        let url = veille::source(&s.store, source)?.url;
+        opportunex_core::autopilot::exclude(&s.store, &url)?;
+        Ok(veille::remove_source(&s.store, source)?)
+    })
 }
 
 #[tauri::command]
@@ -171,7 +195,11 @@ pub fn search_interpret(text: String) -> Filters {
 
 #[tauri::command]
 pub fn search_run(app: Shared<'_>, filters: Filters) -> Result<Vec<Item>> {
-    with(&app, |s| Ok(veille::search(&s.store, &filters, now())?))
+    with(&app, |s| {
+        let items = searches::find(&s.store, &filters, now())?;
+        searches::remember(&s.store, &filters, items.len(), now())?;
+        Ok(items)
+    })
 }
 
 #[derive(Serialize)]
@@ -185,7 +213,9 @@ pub struct Detail {
 pub fn opportunity_detail(app: Shared<'_>, opportunity: i64) -> Result<Detail> {
     with(&app, |s| {
         let item = veille::item(&s.store, opportunity, now())?;
-        let fit = veille::evaluate(&app.data, &profile::load(&s.store)?, &item, now());
+        let who = opportunex_core::maincv::search_profile(&s.store, profile::load(&s.store)?)
+            .map_err(opportunex_core::account::AccountError::from)?;
+        let fit = veille::evaluate(&app.data, &who, &item, now());
         let text = format!("{} {}", item.title, item.body);
         let risk = veille::check_message(&app.data, &text, Some(&item.url));
         Ok(Detail { item, fit, risk })
@@ -219,7 +249,12 @@ pub fn opportunity_open(app: Shared<'_>, opportunity: i64) -> Result<()> {
         &app,
         |s| Ok(veille::item(&s.store, opportunity, now())?.url),
     )?;
-    let url = opportunex_core::net::check_url(&url).map_err(|_| Failure::code("address"))?;
+    open_url(&url)
+}
+
+/// Ouvre une adresse publique dans le navigateur.
+pub(crate) fn open_url(url: &str) -> Result<()> {
+    let url = opportunex_core::net::check_url(url).map_err(|_| Failure::code("address"))?;
     #[cfg(windows)]
     let mut command = {
         let mut c = std::process::Command::new("rundll32");
@@ -242,6 +277,15 @@ pub fn opportunity_open(app: Shared<'_>, opportunity: i64) -> Result<()> {
         let _ = url;
         Err(Failure::code("platform"))
     }
+}
+
+/// N'ouvre que des adresses du catalogue livré.
+#[tauri::command]
+pub fn catalogue_open(app: Shared<'_>, address: String) -> Result<()> {
+    if !app.data.sources.iter().any(|s| s.url == address) {
+        return Err(Failure::code("address"));
+    }
+    open_url(&address)
 }
 
 #[tauri::command]
@@ -268,7 +312,10 @@ pub fn save_note(app: Shared<'_>, opportunity: i64, text: String) -> Result<()> 
 
 #[tauri::command]
 pub fn tracked(app: Shared<'_>) -> Result<Vec<Tracked>> {
-    with(&app, |s| Ok(veille::tracked(&s.store, now())?))
+    with(&app, |s| {
+        dossier::archive_closed(&s.store, now())?;
+        Ok(veille::tracked(&s.store, now())?)
+    })
 }
 
 #[tauri::command]
