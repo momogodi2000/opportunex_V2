@@ -328,7 +328,7 @@ P01,D1,23,,"Démarrage après ouverture du coffre : ordinateur 2 s, Android 4 s"
 P02,D1,23,,Recherche locale dans 100 000 annonces : 300 ms / 800 ms,windows;linux;android,,,,not_started,
 P03,D1,23,,Recherche complète sur 30 sources sans IA : 3 min / 4 min,windows;linux;android,,,,not_started,
 P04,D1,23,,Mémoire au repos : 250 Mo / 180 Mo,windows;linux;android,,,,not_started,
-P05,D1,23,,Installateur ou paquet : 40 Mo / 40 Mo,windows;linux;android,,,,not_started,
+P05,D1,23,,Installateur ou paquet : 40 Mo / 40 Mo,windows;linux;android,NSIS bundle 7.0 MB,vault.mjs on the release build,docs/verification/evidence/2026-12-30-windows-release-installateur/,partial,"Windows only (installation not tested, unsigned); Linux and Android packages not built"
 P06,D1,23,,"Requêtes simultanées : 8 / 4, dont 1 par site",windows;linux;android,,,,not_started,
 P07,D1,23,,Taille maximale d'une page ou d'un PDF : 10 Mo / 5 Mo,windows;linux;android,,,,not_started,
 S01,D1,23,,"Aucun port réseau local : l’interface appelle le moteur par le canal interne de Tauri, avec une liste fermée de commandes",windows;linux;android,,,,not_started,

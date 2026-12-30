@@ -78,3 +78,10 @@ Non vérifiés : écrans liens publics et protection de clé, installateurs, Lin
 clippy sans avertissement, 86 tests réussis, parcours `e2e/vault.mjs` réussi, dont un contrôle
 de chaque écran à 200 % (contrôles nommés, un titre, pas de défilement horizontal).
 Non vérifiés : lecteurs d'écran, audit WCAG complet.
+
+## Installateur Windows (30/12/2026)
+`Opportunex_4.0.0-dev_x64-setup.exe`, 7 327 109 octets, dans `release/windows/` (non versionné),
+SHA-256 2ef415c5faa312a0e054ca5b5b54a614a66e41e58bb40510a2587f9d93e0e6fc. Non signé, installation
+non essayée. L'exécutable de livraison a réussi `e2e/vault.mjs`.
+Disque : `target` 13,11 Gio après construction (alerte 8, action 15), E: 41,5 Gio libres ; rien nettoyé.
+Linux et Android : non construits (aucune distribution WSL, aucun SDK Android sur ce poste).

@@ -1,14 +1,15 @@
 # Installer Opportunex sous Windows / Install on Windows
 
-> **État / Status :** l'installateur n'est pas encore produit ni signé. Ce guide décrit la
-> procédure prévue ; elle n'a pas été essayée. / The installer has not been built or signed yet.
-> This is the planned procedure and has not been tested.
+> **État / Status :** l'installateur est produit mais **non signé**, et l'installation elle-même
+> n'a pas été essayée. L'application construite a réussi le parcours automatique. / The installer
+> is built but **unsigned**, and installing it has not been tested. The built app passed the
+> automated check.
 
 ## Français
 1. Windows 10 ou 11, 64 bits. L'application utilise WebView2, présent sur Windows 11.
-2. Ouvrez `Opportunex_<version>_x64-setup.exe`. Avant de continuer, vérifiez que l'éditeur
-   affiché est « ETS Monthe Network ». Si Windows ne montre aucun éditeur, comparez
-   l'empreinte SHA-256 du fichier avec celle publiée :
+2. Ouvrez `Opportunex_<version>_x64-setup.exe`. Tant qu'il n'est pas signé, Windows affiche
+   « éditeur inconnu ». Avant de continuer, comparez l'empreinte SHA-256 du fichier avec celle
+   de `SHA256SUMS.txt` obtenue auprès d'ETS Monthe Network :
    `Get-FileHash .\Opportunex_<version>_x64-setup.exe`
 3. L'installation se fait pour votre compte, sans droits d'administrateur. Choisissez la langue.
 4. Au premier lancement, créez un profil : un nom et un mot de passe de 12 caractères au moins.
@@ -24,8 +25,9 @@
 
 ## English
 1. Windows 10 or 11, 64-bit. The app uses WebView2, which Windows 11 includes.
-2. Open `Opportunex_<version>_x64-setup.exe`. Check that the publisher shown is
-   "ETS Monthe Network". If Windows shows none, compare the file's SHA-256 with the published one:
+2. Open `Opportunex_<version>_x64-setup.exe`. Until it is signed, Windows shows
+   "unknown publisher". Before continuing, compare the file's SHA-256 with the one in
+   `SHA256SUMS.txt` obtained from ETS Monthe Network:
    `Get-FileHash .\Opportunex_<version>_x64-setup.exe`
 3. It installs for your account only, without administrator rights. Choose your language.
 4. On first launch, create a profile: a name and a password of at least 12 characters.
