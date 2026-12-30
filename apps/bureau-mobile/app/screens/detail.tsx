@@ -11,7 +11,7 @@ type Fit = {
   score: number; eligibility: string; missing: string[];
   lines: { criterion: string; weight: number; percent: number | null }[];
 };
-type Data = { item: Item; fit: Fit; risk: Report };
+type Data = { item: Item; fit: Fit; risk: Report; summary: string[] };
 type Analysis = {
   analysis: { deadline: string | null; eligibility: string[]; benefits: string[]; procedure: string[]; contacts: string[]; missing: string[] };
   checklist: { category: string; source: string; held: boolean }[];
@@ -42,6 +42,21 @@ export function Risk({ report }: { report: Report }) {
         </>
       )}
       <p className="muted">{t("riskNote")}</p>
+    </div>
+  );
+}
+
+/** Texte court à transmettre à un proche : ni nom, ni profil. */
+function WarnCard({ title, host, report }: { title: string; host: string; report: Report }) {
+  const { t, say } = useApp();
+  const [open, setOpen] = useState(false);
+  const text = [t("warnIntro"), `« ${title} » (${host})`, ...report.signals.map((s) => `- ${t(`scam_${s.code}` as Key)}`), t("warnAdvice")].join("\n");
+  if (!open) return <button type="button" onClick={() => setOpen(true)}>{t("warnShare")}</button>;
+  return (
+    <div id="warnCard">
+      <label htmlFor="warnText">{t("warnShare")}</label>
+      <textarea id="warnText" readOnly rows={8} value={text} onFocus={(e) => e.currentTarget.select()} />
+      <button type="button" onClick={() => void navigator.clipboard.writeText(text).then(() => say("copied"), () => say("copyByHand"))}>{t("copyText")}</button>
     </div>
   );
 }
@@ -111,6 +126,13 @@ export default function Detail({ id, close }: { id: number; close: () => void })
           </div>
           {warned && <p className="notice" role="alert">{t("riskyLink")}</p>}
           <p className="address">{data.item.url}</p>
+          {data.summary.length > 0 && (
+            <section id="summary">
+              <h3>{t("summaryTitle")}</h3>
+              <p className="muted">{t("summaryNote")}</p>
+              <ul>{data.summary.map((line) => <li key={line}>{line}</li>)}</ul>
+            </section>
+          )}
           {data.item.body && <p className="body">{data.item.body}</p>}
 
           <Dossier id={id} tracked={data.item.tracked} />
@@ -189,6 +211,7 @@ export default function Detail({ id, close }: { id: number; close: () => void })
 
           <h3>{t("riskTitle")}</h3>
           <Risk report={data.risk} />
+          {data.risk.signals.length > 0 && <WarnCard title={data.item.title} host={new URL(data.item.url).hostname} report={data.risk} />}
         </>
       )}
     </Drawer>

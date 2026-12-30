@@ -8,6 +8,7 @@ import { Lang, useApp } from "../ui";
 import Backup from "./backup";
 import ExportData from "./exportdata";
 import Legal from "./legal";
+import About from "./about";
 import { Accessibility, DataSaver } from "./access";
 import AiSettings from "./ai";
 import Privacy from "./privacy";
@@ -102,6 +103,7 @@ export default function Settings({ status, leave, changeLang, simple }: {
       <Weights />
       <Privacy />
       <Legal />
+      <About />
 
       <form className="setting danger-zone" onSubmit={(e) => {
         e.preventDefault();

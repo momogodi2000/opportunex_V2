@@ -254,6 +254,7 @@ pub struct Detail {
     item: Item,
     fit: score::Match,
     risk: scam::Report,
+    summary: Vec<String>,
 }
 
 #[tauri::command]
@@ -265,7 +266,13 @@ pub fn opportunity_detail(app: Shared<'_>, opportunity: i64) -> Result<Detail> {
         let fit = veille::evaluate_for(&s.store, &app.data, &who, &item, now())?;
         let text = format!("{} {}", item.title, item.body);
         let risk = veille::check_message(&app.data, &text, Some(&item.url));
-        Ok(Detail { item, fit, risk })
+        let summary = opportunex_core::summary::summarize(&item.body);
+        Ok(Detail {
+            item,
+            fit,
+            risk,
+            summary,
+        })
     })
 }
 

@@ -644,6 +644,40 @@ try {
   assert.equal(await js(`document.querySelectorAll("#legal details").length`), 2);
   step("tri par pertinence, partage par fichier, impression, poids du score et textes hors ligne");
 
+  // Résumé, alerte à partager, choix du jour, rappel de don, rapport et composants.
+  await click("Rechercher");
+  await until(`!!document.querySelector("#shared")`, "écran de recherche");
+  await js(`(() => {
+    const long = "La fondation poursuit son action auprès des communautés depuis longtemps. ".repeat(10);
+    const body = "La Fondation lance des bourses de master au Cameroun. " + long + "La date limite est le 30 juin 2027. Envoyez 25000 FCFA de frais de dossier par Mobile Money pour réserver votre place, réponse urgente.";
+    const file = new File([JSON.stringify({ format: "opportunex-annonce-1", url: "https://example.org/longue", title: "Bourse longue à résumer", organisation: "Essai", body, deadline: null })], "annonce.json");
+    const data = new DataTransfer();
+    data.items.add(file);
+    const input = document.querySelector("#shared");
+    input.files = data.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  })()`);
+  await until(`document.querySelector("#summary li")?.textContent.startsWith("La Fondation lance")`, "résumé affiché");
+  await click("Préparer une alerte pour un proche");
+  await until(`document.querySelector("#warnText")?.value.includes("example.org")`, "alerte préparée");
+  await shot("41-resume-alerte");
+  await js(`document.querySelector('dialog[open]').close()`);
+  await click("Soutenir");
+  await until(`!!document.querySelector("#remind")`, "rappel proposé");
+  await js(`document.querySelector("#remind").click()`);
+  await click("Accueil");
+  await until(`!!document.querySelector("#giftReminder") && !!document.querySelector("#picks .rows li")`, "rappel et choix du jour");
+  await shot("42-accueil");
+  await click("Pas ce mois-ci");
+  await until(`!document.querySelector("#giftReminder")`, "rappel reporté");
+  await click("Réglages");
+  await until(`!!document.querySelector("#about")`, "support et composants");
+  await click("Composants logiciels");
+  await until(`/\\d{3} bibliothèques/.test(document.querySelector("#about").textContent) && document.querySelector("#about").textContent.includes("react")`, "composants listés");
+  await click("Créer un rapport technique");
+  await until(`document.body.innerText.includes("rapport-technique-")`, "rapport écrit");
+  step("résumé, alerte à partager, choix du jour, rappel de don, rapport technique et composants");
+
   // Sans service configuré, aucun paiement n'est proposé.
   await click("Soutenir");
   await until(`document.body.innerText.includes("pas encore ouverts")`, "dons fermés");

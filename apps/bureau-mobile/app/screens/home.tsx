@@ -17,7 +17,16 @@ export default function Home({ name, go }: { name: string; go: (page: Page, sear
   const [data, setData] = useState<Overview | null>(null);
   const [text, setText] = useState("");
   const [open, setOpen] = useState<number | null>(null);
-  const load = () => void run(async () => setData(await invoke<Overview>("overview")));
+  const [picks, setPicks] = useState<Item[]>([]);
+  const [past, setPast] = useState<{ filters: { keywords: string[] } }[]>([]);
+  const month = new Date().toISOString().slice(0, 7);
+  const [gift, setGift] = useState(() => window.localStorage.getItem("giftReminder"));
+  const load = () => void run(async () => {
+    setData(await invoke<Overview>("overview"));
+    setPicks(await invoke<Item[]>("picks"));
+    setPast(await invoke<{ filters: { keywords: string[] } }[]>("history_list"));
+  });
+  const recent = [...new Set(past.map((p) => p.filters.keywords.join(" ")).filter(Boolean))].slice(0, 5);
   useEffect(load, []);
 
   return (
@@ -50,6 +59,26 @@ export default function Home({ name, go }: { name: string; go: (page: Page, sear
             <li><button type="button" onClick={() => go("tracking")}>{t("countTracked", { n: data.tracked })}</button></li>
           </ul>
 
+          {gift !== null && gift !== month && (
+            <div className="notice" id="giftReminder">
+              <p>{t("giftReminder")}</p>
+              <div className="row">
+                <button type="button" onClick={() => go("support")}>{t("navSupport")}</button>
+                <button type="button" className="ghost" onClick={() => { window.localStorage.setItem("giftReminder", month); setGift(month); }}>{t("giftLater")}</button>
+              </div>
+            </div>
+          )}
+          {recent.length > 0 && (
+            <div className="chips" aria-label={t("recentSearches")}>
+              {recent.map((words) => <button type="button" className="chip" key={words} onClick={() => go("explore", words)}>{words}</button>)}
+            </div>
+          )}
+          {picks.length > 0 && (
+            <section id="picks">
+              <h2>{t("picksTitle")}</h2>
+              <Rows items={picks} open={(i) => setOpen(i.id)} />
+            </section>
+          )}
           <Guide go={go} done={[data.profile_percent > 0, data.sources > 0, data.opportunities > 0, data.tracked > 0]} />
 
           {data.opportunities === 0 ? (

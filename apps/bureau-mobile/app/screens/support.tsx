@@ -24,6 +24,13 @@ export default function Support() {
     <>
       <h1>{t("navSupport")}</h1>
       <p className="muted">{t("supportIntro")}</p>
+      <label className="check">
+        <input type="checkbox" id="remind" defaultChecked={window.localStorage.getItem("giftReminder") !== null} onChange={(e) => {
+          if (e.target.checked) window.localStorage.setItem("giftReminder", "");
+          else window.localStorage.removeItem("giftReminder");
+        }} />
+        {t("giftRemindMe")}
+      </label>
       {!view.open ? <p className="notice">{t("supportClosed")}</p> : (
         <form className="setting" onSubmit={(e) => {
           e.preventDefault();

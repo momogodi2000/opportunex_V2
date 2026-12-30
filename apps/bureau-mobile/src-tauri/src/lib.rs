@@ -1,5 +1,6 @@
 //! Enveloppe Tauri : liste fermée de commandes, aucune règle métier dans l'interface.
 #![forbid(unsafe_code)]
+mod about;
 mod analysis;
 mod assistant;
 mod cvimport;
@@ -437,6 +438,9 @@ pub fn run() {
             work::weights_view,
             work::weights_save,
             work::share_import,
+            about::picks,
+            about::components,
+            about::diagnostic_export,
             analysis::insight_analyze,
             analysis::insight_plan,
             analysis::insight_compare,

@@ -92,3 +92,9 @@ par fichier, liste des pièces à l'impression, confidentialité et conditions (
 guide des premiers pas. clippy sans avertissement, 89 tests, parcours `e2e/vault.mjs` réussi.
 Non vérifiés : page imprimée, guide des premiers pas. L'installateur du dossier `release/` date
 d'avant ces ajouts.
+
+## Résumé, support et rattrapage de la matrice (30/12/2026)
+Résumé par phrases reprises, alerte à partager, choix du jour, recherches récentes, rappel de don
+désactivé par défaut, rapport technique, liste des composants. clippy sans avertissement,
+91 tests, parcours `e2e/vault.mjs` réussi. La matrice marquait « non commencés » des modules déjà
+construits (suivi, recherches enregistrées) ; ils sont reclassés, avec ce qui reste à observer.
