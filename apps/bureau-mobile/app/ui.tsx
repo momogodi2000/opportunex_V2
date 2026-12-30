@@ -28,8 +28,20 @@ export const useApp = () => useContext(Context)!;
 export function transition(change: () => void) {
   const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } };
   if (!doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.hasAttribute("data-still")) change();
-  // Un fondu remplacé par le suivant refuse sa promesse : le changement, lui, est appliqué.
-  else doc.startViewTransition(() => flushSync(change)).ready.catch(() => {});
+  else {
+    // Une fenêtre qui n'est pas dessinée (réduite, couverte) peut ne jamais lancer le fondu :
+    // le changement ne doit pas en dépendre.
+    let done = false;
+    const once = () => {
+      if (!done) {
+        done = true;
+        change();
+      }
+    };
+    window.setTimeout(once, 300);
+    // Un fondu remplacé par le suivant refuse sa promesse : le changement, lui, est appliqué.
+    doc.startViewTransition(() => flushSync(once)).ready.catch(() => {});
+  }
 }
 
 const PATHS = {

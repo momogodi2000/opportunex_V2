@@ -278,6 +278,7 @@ pub fn matches(store: &Store, data: &Data, profile: &UserProfile, now: u64) -> R
         .iter()
         .map(|s| (s.name.as_str(), s.category.as_str()))
         .collect();
+    let weights = veille::weights(store)?;
     let mut found: Vec<Fit> = veille::open_items(store, now)?
         .into_iter()
         .filter_map(|item| {
@@ -285,7 +286,8 @@ pub fn matches(store: &Store, data: &Data, profile: &UserProfile, now: u64) -> R
             if !wanted.is_empty() && !wanted.contains(category.as_str()) {
                 return None;
             }
-            let fit = veille::evaluate_for(store, data, profile, &item, now).ok()?;
+            let mut fit = veille::evaluate(data, profile, &item, now);
+            crate::score::reweigh(&mut fit, &weights, item.expired);
             let known = fit.lines.iter().filter(|l| l.percent.is_some()).count();
             let score = (known >= 2).then_some(fit.score);
             score

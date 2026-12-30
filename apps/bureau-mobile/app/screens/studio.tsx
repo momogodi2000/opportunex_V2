@@ -16,7 +16,7 @@ export function Letters() {
   const { t, run, busy, say, lang } = useApp();
   const [items, setItems] = useState<Item[]>([]);
   const [letters, setLetters] = useState<Rec[]>([]);
-  const [current, setCurrent] = useState<{ id: number; type: string; title: string; body: string } | null>(null);
+  const [current, setCurrent] = useState<{ id: number; type: string; title: string; body: string; url?: string } | null>(null);
   const load = async () => setLetters(await invoke<Rec[]>("record_list", { kind: "letter", query: "" }));
   useEffect(() => void run(async () => {
     const all = { category: null, level: null, funding: null, audience: null, remote: false, countries: [], keywords: [] };
@@ -45,7 +45,7 @@ export function Letters() {
         void run(async () => {
           const body = await invoke<string>("letter_draft", { kind: type, lang, opportunity: notice?.id ?? null });
           const title = `${t(`lt_${type}` as Key)}${notice ? ` : ${notice.title}` : ""}`.slice(0, 200);
-          setCurrent({ id: 0, type, title, body });
+          setCurrent({ id: 0, type, title, body, url: notice?.url });
         });
       }}>
         <div>
@@ -72,6 +72,7 @@ export function Letters() {
           <textarea id="letterBody" rows={18} maxLength={20000} value={current.body} onChange={(e) => setCurrent({ ...current, body: e.target.value })} />
           <AiHelp task="letter" text={current.body} apply={(body) => setCurrent({ ...current, body })} />
           {/\[[^\]]+\]/.test(current.body) && <p className="notice">{t("blanksLeft", { n: current.body.match(/\[[^\]]+\]/g)!.length })}</p>}
+          <p className="muted" id="officialChannel">{t("officialChannel")}{current.url && <> <span className="address">{current.url}</span></>}</p>
           <div className="row">
             <button type="button" className="primary" disabled={busy || !current.title.trim()} onClick={() => void run(async () => {
               await save();
@@ -116,7 +117,16 @@ export function Interview() {
   const [seconds, setSeconds] = useState(0);
   const [running, setRunning] = useState(false);
   const [round, setRound] = useState(0);
-  const [draft, setDraft] = useState("");
+  const [parts, setParts] = useState<string[]>([]);
+  const [notes, setNotes] = useState<string[] | null>(null);
+  const [items, setItems] = useState<Item[]>([]);
+  const [prepared, setPrepared] = useState<{ question: string; hint: string }[]>([]);
+  const [hint, setHint] = useState("");
+  const draft = parts.some(Boolean) ? `${question}\n\n${parts.join("\n")}` : "";
+  useEffect(() => void run(async () => {
+    const all = { category: null, level: null, funding: null, audience: null, remote: false, countries: [], keywords: [] };
+    setItems(await invoke<Item[]>("search_run", { filters: all }));
+  }), []);
   const list = questions[theme][lang === "en" ? "en" : "fr"];
 
   useEffect(() => {
@@ -125,12 +135,17 @@ export function Interview() {
     return () => window.clearInterval(timer);
   }, [running]);
 
+  const start = (next: string, advice: string) => {
+    setQuestion(next);
+    setHint(advice);
+    setSeconds(0);
+    setParts([]);
+    setNotes(null);
+    setRunning(true);
+  };
   const draw = () => {
     const others = list.filter((q) => q !== question);
-    setQuestion(others[Math.floor(Math.random() * others.length)]);
-    setSeconds(0);
-    setDraft("");
-    setRunning(true);
+    start(others[Math.floor(Math.random() * others.length)], "");
   };
 
   return (
@@ -146,11 +161,36 @@ export function Interview() {
         </div>
         <button type="button" className="primary" onClick={draw}>{t("drawQuestion")}</button>
       </div>
+      <div className="bar">
+        <div>
+          <label htmlFor="prepareFor">{t("prepareFor")}</label>
+          <select id="prepareFor" defaultValue="" onChange={(e) => {
+            const opportunity = Number(e.target.value);
+            if (!opportunity) return setPrepared([]);
+            void run(async () => setPrepared(await invoke("interview_prepare", { lang, opportunity })));
+          }}>
+            <option value="">{t("noNotice")}</option>
+            {items.map((i) => <option key={i.id} value={i.id}>{i.title.slice(0, 80)}</option>)}
+          </select>
+        </div>
+      </div>
+      {prepared.length > 0 && (
+        <ul className="records" id="prepared">
+          {prepared.map((p) => (
+            <li key={p.question}>
+              <button type="button" onClick={() => start(p.question, p.hint)}>
+                <strong>{p.question}</strong>
+                <span className="muted">{p.hint}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       {question && (
         <form className="editor" onInput={(e) => {
           const values = new FormData(e.currentTarget);
-          const parts = ["situation", "task", "action", "result"].map((n) => String(values.get(`q_${n}`) ?? ""));
-          setDraft(parts.some(Boolean) ? `${question}\n\n${parts.join("\n")}` : "");
+          setParts(["situation", "task", "action", "result"].map((n) => String(values.get(`q_${n}`) ?? "")));
+          setNotes(null);
         }} onSubmit={(e) => {
           e.preventDefault();
           const form = e.currentTarget;
@@ -166,6 +206,7 @@ export function Interview() {
           });
         }}>
           <h2>{question}</h2>
+          {hint && <p className="muted">{hint}</p>}
           <p className="timer" aria-live="off">
             {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
             <button type="button" className="ghost" onClick={() => setRunning(!running)}>{t(running ? "pauseTimer" : "resumeTimer")}</button>
@@ -177,6 +218,14 @@ export function Interview() {
               <textarea id={`q_${n}`} name={`q_${n}`} rows={3} maxLength={20000} />
             </div>
           ))}
+          <button type="button" disabled={busy || !draft} onClick={() => void run(async () => setNotes(await invoke<string[]>("interview_clarity", { parts, lang })))}>
+            {t("checkClarity")}
+          </button>
+          {notes && (
+            <ul id="clarity" aria-live="polite">
+              {(notes.length ? notes : ["ok"]).map((n) => <li key={n}>{t(`clear_${n}` as Key)}</li>)}
+            </ul>
+          )}
           <AiHelp task="answer" text={draft} />
           <label htmlFor="q_rating">{t("selfRating")}</label>
           <select id="q_rating" name="q_rating" defaultValue="3">
@@ -186,6 +235,8 @@ export function Interview() {
         </form>
       )}
       <Records key={round} group="career" only="answer" />
+      <Records group="career" only="prep" />
+      <Records group="career" only="offer" />
     </>
   );
 }

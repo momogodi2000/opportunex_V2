@@ -1,16 +1,36 @@
 //! Aide à la rédaction par IA, facultative. Sans clé ni modèle local, rien n'est envoyé.
-//! Fournisseurs : API Claude (Anthropic) puis, si réglé, un modèle Ollama sur cet appareil.
+//! Fournisseurs, dans l'ordre : Claude (Anthropic), Gemini (Google), un service compatible
+//! OpenAI, puis un modèle Ollama sur cet appareil. Seuls ceux qui sont réglés sont appelés.
 //! La clé est lue dans le fichier `.env` de la personne et n'est ni journalisée ni affichée.
 use serde_json::{json, Value};
 use std::{collections::HashMap, io::Read, time::Duration};
 
 const CLAUDE_URL: &str = "https://api.anthropic.com/v1/messages";
 const CLAUDE_MODEL: &str = "claude-opus-5-5";
+const GEMINI_URL: &str = "https://generativelanguage.googleapis.com/v1beta";
+const GEMINI_MODEL: &str = "gemini-flash-latest";
+const OPENAI_URL: &str = "https://api.openai.com/v1";
+/// Attente avant le seul nouvel essai quand le service est saturé.
+const RETRY_AFTER: Duration = Duration::from_secs(2);
 pub const MAX_INPUT: usize = 20_000;
+/// Longueur maximale d'une réponse demandée aux services payés au volume.
+const MAX_OUTPUT: u32 = 2_048;
+pub const PER_MINUTE: u32 = 5;
+pub const PER_DAY: u32 = 40;
 
 #[derive(Clone, PartialEq)]
 pub enum Provider {
     Claude {
+        key: String,
+        model: String,
+        url: String,
+    },
+    Gemini {
+        key: String,
+        model: String,
+        url: String,
+    },
+    OpenAi {
         key: String,
         model: String,
         url: String,
@@ -26,6 +46,13 @@ impl Provider {
     pub fn name(&self) -> String {
         match self {
             Provider::Claude { model, .. } => format!("Anthropic ({model})"),
+            Provider::Gemini { model, .. } => format!("Google Gemini ({model})"),
+            Provider::OpenAi { model, url, .. } => {
+                let host = url::Url::parse(url)
+                    .ok()
+                    .and_then(|u| u.host_str().map(str::to_string));
+                format!("{} ({model})", host.unwrap_or_default())
+            }
             Provider::Ollama { model, .. } => format!("Ollama ({model})"),
         }
     }
@@ -48,6 +75,8 @@ pub enum AiError {
     Unavailable,
     #[error("texte vide ou trop long")]
     Input,
+    #[error("limite d’usage atteinte sur cet appareil")]
+    Limit,
 }
 impl AiError {
     pub fn code(&self) -> &'static str {
@@ -58,6 +87,7 @@ impl AiError {
             AiError::Refused => "airefused",
             AiError::Unavailable => "aidown",
             AiError::Input => "input",
+            AiError::Limit => "ailimit",
         }
     }
 }
@@ -118,6 +148,38 @@ pub fn providers(env: &HashMap<String, String>) -> Vec<Provider> {
             url: CLAUDE_URL.into(),
         });
     }
+    if let Some(key) = env.get("GEMINI_API_KEY") {
+        let model = env
+            .get("GEMINI_MODEL")
+            .cloned()
+            .unwrap_or_else(|| GEMINI_MODEL.into());
+        // Le nom du modèle entre dans l'adresse : il ne doit pas pouvoir la détourner.
+        if model
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '.' | '_'))
+        {
+            out.push(Provider::Gemini {
+                key: key.clone(),
+                url: format!("{GEMINI_URL}/models/{model}:generateContent"),
+                model,
+            });
+        }
+    }
+    // Aucun modèle n'est supposé : la personne le nomme.
+    if let (Some(key), Some(model)) = (env.get("OPENAI_API_KEY"), env.get("OPENAI_MODEL")) {
+        let url = env
+            .get("OPENAI_URL")
+            .cloned()
+            .unwrap_or_else(|| OPENAI_URL.into());
+        let secure = url::Url::parse(&url).is_ok_and(|u| u.scheme() == "https" && u.has_host());
+        if secure || loopback(&url) {
+            out.push(Provider::OpenAi {
+                key: key.clone(),
+                model: model.clone(),
+                url: format!("{}/chat/completions", url.trim_end_matches('/')),
+            });
+        }
+    }
     if let Some(model) = env.get("OLLAMA_MODEL") {
         let url = env
             .get("OLLAMA_URL")
@@ -177,7 +239,7 @@ fn request(
             ];
             let mut body = json!({
                 "model": model,
-                "max_tokens": 8000,
+                "max_tokens": MAX_OUTPUT,
                 "system": system,
                 "messages": [{"role": "user", "content": text}],
             });
@@ -192,6 +254,26 @@ fn request(
             }
             (url.clone(), headers, body)
         }
+        Provider::Gemini { key, url, .. } => (
+            url.clone(),
+            vec![("x-goog-api-key", key.clone())],
+            json!({
+                "systemInstruction": {"parts": [{"text": system}]},
+                "contents": [{"role": "user", "parts": [{"text": text}]}],
+                "generationConfig": {"maxOutputTokens": MAX_OUTPUT},
+            }),
+        ),
+        Provider::OpenAi { key, model, url } => (
+            url.clone(),
+            vec![("authorization", format!("Bearer {key}"))],
+            json!({
+                "model": model,
+                "messages": [
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": text},
+                ],
+            }),
+        ),
         Provider::Ollama { url, model } => (
             url.clone(),
             vec![],
@@ -211,31 +293,65 @@ fn answer(provider: &Provider, status: u16, body: &str) -> Result<String, AiErro
     match status {
         200 => {}
         401 | 403 => return Err(AiError::Key),
-        429 | 529 => return Err(AiError::Busy),
+        // Gemini répond 400 à une clé inconnue.
+        400 if body.contains("API_KEY_INVALID") => return Err(AiError::Key),
+        429 | 503 | 529 => return Err(AiError::Busy),
         _ => return Err(AiError::Unavailable),
     }
     let v: Value = serde_json::from_str(body).map_err(|_| AiError::Unavailable)?;
-    let text = if provider.local() {
-        v["message"]["content"]
-            .as_str()
-            .unwrap_or_default()
-            .to_string()
-    } else {
-        if v["stop_reason"] == "refusal" {
-            return Err(AiError::Refused);
-        }
-        let mut text: String = v["content"]
+    let joined = |blocks: &Value, only_text: bool| {
+        blocks
             .as_array()
             .into_iter()
             .flatten()
-            .filter(|b| b["type"] == "text")
+            .filter(|b| !only_text || b["type"] == "text")
+            .filter(|b| b["thought"] != true)
             .filter_map(|b| b["text"].as_str())
-            .collect();
-        if v["stop_reason"] == "max_tokens" && !text.is_empty() {
-            text.push_str("\n[…]");
-        }
-        text
+            .collect::<String>()
     };
+    let (mut text, refused, cut) = match provider {
+        Provider::Claude { .. } => (
+            joined(&v["content"], true),
+            v["stop_reason"] == "refusal",
+            v["stop_reason"] == "max_tokens",
+        ),
+        Provider::Gemini { .. } => {
+            let first = &v["candidates"][0];
+            let reason = first["finishReason"].as_str().unwrap_or_default();
+            (
+                joined(&first["content"]["parts"], false),
+                !v["promptFeedback"]["blockReason"].is_null()
+                    || matches!(reason, "SAFETY" | "PROHIBITED_CONTENT" | "BLOCKLIST"),
+                reason == "MAX_TOKENS",
+            )
+        }
+        Provider::OpenAi { .. } => {
+            let first = &v["choices"][0];
+            (
+                first["message"]["content"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_string(),
+                first["finish_reason"] == "content_filter"
+                    || first["message"]["refusal"].is_string(),
+                first["finish_reason"] == "length",
+            )
+        }
+        Provider::Ollama { .. } => (
+            v["message"]["content"]
+                .as_str()
+                .unwrap_or_default()
+                .to_string(),
+            false,
+            false,
+        ),
+    };
+    if refused {
+        return Err(AiError::Refused);
+    }
+    if cut && !text.is_empty() {
+        text.push_str("\n[…]");
+    }
     if text.trim().is_empty() {
         Err(AiError::Unavailable)
     } else {
@@ -311,6 +427,29 @@ pub fn restore(text: &str, hidden: &[(String, String)]) -> String {
         .fold(text.to_string(), |t, (mark, value)| t.replace(mark, value))
 }
 
+/// Compte d'usage « jour:nombre:minute:nombre » après une demande de plus, ou `Limit`.
+/// La limite journalière se lit dans `AI_DAILY_LIMIT`, sans dépasser 500.
+pub fn count(state: &str, now: u64, daily: Option<&str>) -> Result<String, AiError> {
+    let mut parts = state.split(':').map(|v| v.parse::<u64>().unwrap_or(0));
+    let mut next = || parts.next().unwrap_or(0);
+    let (day, in_day, minute, in_minute) = (next(), next(), next(), next());
+    let (today, this_minute) = (now / 86_400, now / 60);
+    let in_day = if day == today { in_day } else { 0 };
+    let in_minute = if minute == this_minute { in_minute } else { 0 };
+    let limit = daily
+        .and_then(|v| v.parse::<u32>().ok())
+        .unwrap_or(PER_DAY)
+        .min(500);
+    if in_day >= u64::from(limit) || in_minute >= u64::from(PER_MINUTE) {
+        return Err(AiError::Limit);
+    }
+    Ok(format!(
+        "{today}:{}:{this_minute}:{}",
+        in_day + 1,
+        in_minute + 1
+    ))
+}
+
 /// Essaie les fournisseurs dans l'ordre ; rend la réponse et le nom de celui qui l'a donnée.
 /// Un refus du modèle n'est pas contourné.
 pub fn assist(
@@ -325,11 +464,21 @@ pub fn assist(
     let system = instructions(task, lang);
     let mut failure = AiError::NotConfigured;
     for provider in providers {
-        match send(provider, &system, text) {
+        let mut tried = send(provider, &system, text);
+        if tried == Err(AiError::Busy) {
+            std::thread::sleep(RETRY_AFTER);
+            tried = send(provider, &system, text);
+        }
+        match tried {
             Ok(reply) => return Ok((reply, provider.name())),
             Err(AiError::Refused) => return Err(AiError::Refused),
             Err(e) => failure = e,
         }
     }
     Err(failure)
+}
+
+/// Vérifie la liaison avec un fournisseur : un mot fixe, aucune donnée de la personne.
+pub fn probe(provider: &Provider) -> Result<(), AiError> {
+    send(provider, "Reply with the single word OK.", "OK").map(|_| ())
 }

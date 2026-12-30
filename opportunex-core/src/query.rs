@@ -144,6 +144,10 @@ fn pick(text: &str, table: &[(&str, &[&str])]) -> Option<String> {
         .find(|(_, t)| t.iter().any(|w| has(text, w)))
         .map(|(c, _)| c.to_string())
 }
+/// La seule catégorie, sans le reste de l'interprétation.
+pub fn category(text: &str) -> Option<String> {
+    pick(&fold(text), CATEGORIES)
+}
 /// Interprétation sans IA : l'utilisateur voit et corrige toujours ces filtres.
 pub fn interpret(text: &str) -> Filters {
     let t = fold(text);
@@ -152,13 +156,18 @@ pub fn interpret(text: &str) -> Filters {
         .filter(|(_, n)| n.iter().any(|w| has(&t, w)))
         .map(|(c, _)| c.to_string())
         .collect();
-    let known: Vec<String> = CATEGORIES
-        .iter()
-        .chain(LEVELS)
-        .chain(COUNTRIES)
-        .flat_map(|(_, v)| v.iter())
-        .flat_map(|w| words(w))
-        .collect();
+    // Calculé une fois : l'interprétation sert à chaque annonce.
+    static KNOWN: std::sync::OnceLock<std::collections::HashSet<String>> =
+        std::sync::OnceLock::new();
+    let known = KNOWN.get_or_init(|| {
+        CATEGORIES
+            .iter()
+            .chain(LEVELS)
+            .chain(COUNTRIES)
+            .flat_map(|(_, v)| v.iter())
+            .flat_map(|w| words(w))
+            .collect()
+    });
     let mut keywords: Vec<String> = vec![];
     for w in words(&t) {
         if w.len() > 2

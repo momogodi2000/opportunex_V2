@@ -143,3 +143,39 @@ fn v05_vrai_flux() {
         items[0].title
     );
 }
+
+#[test]
+fn v99_des_milliers_d_annonces_restent_rapides() {
+    use opportunex_core::{account::Accounts, query::Filters, veille};
+    let dir = std::env::temp_dir().join(format!("opx-masse-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let (s, _) = Accounts::new(&dir)
+        .create("Essai", "", "une phrase assez longue")
+        .unwrap();
+    let body = "Offre d'emploi au Cameroun. Licence demandée, maîtrise d'Excel. ".repeat(10);
+    s.store.c.execute_batch("BEGIN").unwrap();
+    for n in 0..3000 {
+        veille::add_manual(
+            &s.store,
+            &format!("https://example.org/{n}"),
+            &format!("Recrutement d'un assistant {n}"),
+            "Essai",
+            &body,
+            1_798_502_400,
+        )
+        .unwrap();
+    }
+    s.store.c.execute_batch("COMMIT").unwrap();
+    let start = std::time::Instant::now();
+    let all = veille::search(&s.store, &Filters::default(), 1_798_502_400).unwrap();
+    assert_eq!(all.len(), 200);
+    for i in all.iter().take(20) {
+        veille::item(&s.store, i.id, 1_798_502_400).unwrap();
+    }
+    let spent = start.elapsed();
+    // Large marge pour une machine lente en version de développement.
+    assert!(spent.as_secs() < 20, "{spent:?}");
+    println!("recherche et 20 fiches sur 3000 annonces : {spent:?}");
+    drop(s);
+    std::fs::remove_dir_all(&dir).unwrap();
+}

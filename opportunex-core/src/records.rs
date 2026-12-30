@@ -36,7 +36,7 @@ const YES_NO: &[&str] = &["no", "yes"];
 
 const CURRENCIES: &[&str] = &["XAF", "EUR", "USD", "XOF", "GBP", "CAD"];
 
-pub const KINDS: [Kind; 20] = [
+pub const KINDS: [Kind; 22] = [
     Kind {
         id: "task",
         group: "desk",
@@ -143,6 +143,32 @@ pub const KINDS: [Kind; 20] = [
             ("result", Long),
             ("rating", Number),
             ("seconds", Number),
+        ],
+    },
+    Kind {
+        id: "prep",
+        group: "career",
+        fields: &[
+            ("date", Date),
+            ("time", Time),
+            ("place", Text),
+            ("documents", Long),
+            ("travel", Long),
+            ("outfit", Text),
+            ("questions", Long),
+        ],
+    },
+    Kind {
+        id: "offer",
+        group: "career",
+        fields: &[
+            ("organisation", Text),
+            ("salary", Number),
+            ("currency", Choice(CURRENCIES)),
+            ("commute", Number),
+            ("months", Number),
+            ("learning", Number),
+            ("details", Long),
         ],
     },
     Kind {

@@ -21,7 +21,7 @@ const ERRORS: Record<string, Key> = {
   invalid: "errorInvalid", address: "errorAddress", unreachable: "errorUnreachable",
   forbidden: "errorForbidden", nofeed: "errorNoFeed", step: "errorStep", platform: "errorPlatform",
   words: "errorWords", mismatch: "errorMismatch",
-  backup: "errorBackup", folder: "errorFolder", noexport: "errorNoExport", input: "errorEntry", compare: "errorCompare", importfile: "errorImport", giftclosed: "supportClosed", giftdown: "errorGiftDown", giftrefused: "errorGiftRefused", giftreceipt: "errorGiftReceipt", giftamount: "errorGiftAmount", ainone: "errorAiNone", aikey: "errorAiKey", aibusy: "errorAiBusy", airefused: "errorAiRefused", aidown: "errorAiDown",
+  backup: "errorBackup", folder: "errorFolder", noexport: "errorNoExport", input: "errorEntry", compare: "errorCompare", importfile: "errorImport", giftclosed: "supportClosed", giftdown: "errorGiftDown", giftrefused: "errorGiftRefused", giftreceipt: "errorGiftReceipt", giftamount: "errorGiftAmount", ainone: "errorAiNone", aikey: "errorAiKey", aibusy: "errorAiBusy", airefused: "errorAiRefused", aidown: "errorAiDown", ailimit: "errorAiLimit",
   nolinks: "errorNolinks", cvsize: "errorCvSize", cvformat: "errorCvFormat", cvempty: "errorCvEmpty",
 };
 

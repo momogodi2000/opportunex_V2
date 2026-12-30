@@ -106,3 +106,86 @@ fn i01_reglages_et_reponses() {
     first.join().unwrap();
     assert!(!second.join().unwrap().contains("cle-d-essai"));
 }
+
+#[test]
+fn i02_gemini_compatible_openai_et_nouvel_essai() {
+    let env = ai::parse_env(
+        "GEMINI_API_KEY=g\nOPENAI_API_KEY=o\nOPENAI_MODEL=m\nOPENAI_URL=http://exemple.org/v1\n",
+    );
+    // Une adresse en clair hors de l'appareil est écartée.
+    let found = ai::providers(&env);
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].name(), "Google Gemini (gemini-flash-latest)");
+    let bad = ai::parse_env("GEMINI_API_KEY=g\nGEMINI_MODEL=../x?y\n");
+    assert!(ai::providers(&bad).is_empty());
+
+    let (url, seen) = serve(
+        "200 OK",
+        r#"{"candidates":[{"content":{"parts":[{"thought":true,"text":"non"},{"text":"Lettre revue"}]},"finishReason":"STOP"}]}"#,
+    );
+    let gemini = |url: String| Provider::Gemini {
+        key: "cle-g".into(),
+        model: "m".into(),
+        url,
+    };
+    let (reply, _) = ai::assist(&[gemini(url)], Task::Letter, "fr", "Ma lettre").unwrap();
+    assert_eq!(reply, "Lettre revue");
+    let sent = seen.join().unwrap();
+    assert!(sent.contains("x-goog-api-key: cle-g") && sent.contains("systemInstruction"));
+
+    let (url, seen) = serve(
+        "400 Bad Request",
+        r#"{"error":{"status":"API_KEY_INVALID"}}"#,
+    );
+    assert_eq!(ai::probe(&gemini(url)).unwrap_err(), AiError::Key);
+    seen.join().unwrap();
+
+    let (url, seen) = serve(
+        "200 OK",
+        r#"{"choices":[{"message":{"content":"Avis"},"finish_reason":"stop"}]}"#,
+    );
+    let other = Provider::OpenAi {
+        key: "cle-o".into(),
+        model: "m".into(),
+        url,
+    };
+    assert_eq!(
+        ai::assist(&[other], Task::Notice, "fr", "t").unwrap().0,
+        "Avis"
+    );
+    assert!(seen.join().unwrap().contains("authorization: Bearer cle-o"));
+}
+
+#[test]
+fn i03_limites_d_usage() {
+    let mut state = String::new();
+    for _ in 0..ai::PER_MINUTE {
+        state = ai::count(&state, 60, None).unwrap();
+    }
+    assert_eq!(ai::count(&state, 61, None).unwrap_err(), AiError::Limit);
+    // La minute suivante repart, jusqu'à la limite du jour.
+    state = ai::count(&state, 120, Some("6")).unwrap();
+    assert_eq!(
+        ai::count(&state, 180, Some("6")).unwrap_err(),
+        AiError::Limit
+    );
+    assert!(ai::count(&state, 86_400, Some("6")).is_ok());
+    assert_eq!(ai::count("", 0, Some("0")).unwrap_err(), AiError::Limit);
+}
+
+/// Appel réel, à la demande : `cargo test -p opportunex-core --test ia -- --ignored`.
+#[test]
+#[ignore = "appelle Google avec la clé d'OPX_GEMINI_KEY"]
+fn i99_gemini_reel() {
+    let key = std::env::var("OPX_GEMINI_KEY").expect("OPX_GEMINI_KEY absent");
+    let env = [("GEMINI_API_KEY".to_string(), key)].into_iter().collect();
+    let found = ai::providers(&env);
+    let (reply, by) = ai::assist(
+        &found,
+        Task::Notice,
+        "fr",
+        "Bourse de master au Cameroun. Dépôt avant le 15 mars 2027. Licence exigée.",
+    )
+    .unwrap();
+    println!("{by} : {} caractères\n{reply}", reply.chars().count());
+}

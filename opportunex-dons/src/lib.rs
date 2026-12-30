@@ -10,7 +10,7 @@ use axum::{
 };
 use ed25519_dalek::{Signer, SigningKey};
 use hmac::{Hmac, Mac};
-use opportunex_core::donation::{currency, Receipt, MAX, MIN};
+use opportunex_core::donation::{accepted, currency, minor_units, Receipt};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -96,7 +96,7 @@ async fn create(State(app): Shared, Json(d): Json<NewDonation>) -> Reply {
     let Some(money) = currency(&d.pays) else {
         return fail(StatusCode::UNPROCESSABLE_ENTITY, "pays non pris en charge");
     };
-    if !(MIN..=MAX).contains(&d.montant) {
+    if !accepted(d.montant, &d.pays) {
         return fail(StatusCode::UNPROCESSABLE_ENTITY, "montant hors limites");
     }
     let id = d.id.to_string();
@@ -138,20 +138,41 @@ async fn create(State(app): Shared, Json(d): Json<NewDonation>) -> Reply {
         .post(format!("{}/payments/initiate", app.cfg.gateway))
         .bearer_auth(&app.cfg.secret_key)
         .json(&json!({
-            "reference": reference, "amount": amount, "currency": money, "country_code": country,
+            "reference": reference, "amount": minor_units(amount, money), "currency": money, "country_code": country,
             "idempotency_key": id, "metadata": { "don_id": id },
         }))
         .send()
         .await;
+    // Un refus est noté avec le message du prestataire, jamais avec une clé.
     let body: Option<Value> = match sent {
         Ok(r) if r.status().is_success() => r.json().await.ok(),
-        _ => None,
+        Ok(r) => {
+            let status = r.status();
+            let text = r.text().await.unwrap_or_default();
+            let text: String = text.chars().take(400).collect();
+            eprintln!("GeniusPay a refusé la création : {status} {text}");
+            None
+        }
+        Err(e) => {
+            eprintln!("GeniusPay injoignable : {}", e.without_url());
+            None
+        }
     };
     let link = body
         .as_ref()
         .filter(|b| b["reference"] == reference.as_str())
         .and_then(|b| b["checkout_url"].as_str())
         .filter(|l| app.trusted(l));
+    if body.is_some() && link.is_none() {
+        let host = body
+            .as_ref()
+            .and_then(|b| b["checkout_url"].as_str())
+            .and_then(|l| url::Url::parse(l).ok())
+            .and_then(|u| u.host_str().map(str::to_string));
+        eprintln!(
+            "réponse GeniusPay écartée : référence différente ou page de paiement non admise ({host:?})"
+        );
+    }
     let next = if link.is_some() {
         "en_cours"
     } else {
@@ -299,8 +320,9 @@ async fn refresh(app: &App, reference: &str) -> Result<String, &'static str> {
         return Err("service injoignable");
     }
     let v: Value = r.json().await.map_err(|_| "réponse illisible")?;
-    let same = v["amount"].as_u64() == Some(u64::from(amount))
-        && v["currency"].as_str() == currency(&country)
+    let money = currency(&country).unwrap_or_default();
+    let same = v["amount"].as_u64() == Some(minor_units(amount, money))
+        && v["currency"].as_str() == Some(money)
         && v["reference"] == reference
         && v["environment"]
             .as_str()
@@ -377,16 +399,28 @@ async fn status(State(app): Shared, Path(id): Path<uuid::Uuid>) -> Reply {
 }
 /// Totaux publics, sans aucune donnée de donateur.
 async fn transparency(State(app): Shared) -> Reply {
-    // Les francs CFA XAF et XOF ont la même parité : le total est exprimé en francs CFA.
+    // Les francs CFA XAF et XOF ont la même parité. Les euros sont comptés à part : aucun
+    // taux n'est appliqué.
+    let euro = "country IN ('FR','BE','DE','IT','ES','LU')";
     let r = app.db().query_row(
-        "SELECT count(*),coalesce(sum(amount),0) FROM don WHERE state='recu'",
+        &format!(
+            "SELECT count(*), coalesce(sum(CASE WHEN {euro} THEN 0 ELSE amount END),0),
+                    coalesce(sum(CASE WHEN {euro} THEN amount ELSE 0 END),0)
+             FROM don WHERE state='recu'"
+        ),
         [],
-        |r| Ok((r.get::<_, u32>(0)?, r.get::<_, i64>(1)?)),
+        |r| {
+            Ok((
+                r.get::<_, u32>(0)?,
+                r.get::<_, i64>(1)?,
+                r.get::<_, i64>(2)?,
+            ))
+        },
     );
     match r {
-        Ok((n, t)) => reply(
+        Ok((n, t, e)) => reply(
             StatusCode::OK,
-            json!({ "dons_recus": n, "total": t, "devise": "FCFA" }),
+            json!({ "dons_recus": n, "total": t, "devise": "FCFA", "total_eur": e }),
         ),
         Err(_) => internal(),
     }

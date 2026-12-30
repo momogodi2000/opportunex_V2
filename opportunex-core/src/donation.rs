@@ -34,8 +34,27 @@ pub enum DonationError {
 }
 pub const MIN: u32 = 200;
 pub const MAX: u32 = 500_000;
-/// Pays proposés et leur franc CFA. La carte bancaire se choisit sur la page GeniusPay.
-pub const COUNTRIES: [(&str, &str); 12] = [
+/// Bornes d'un don dans sa monnaie, en unités entières.
+pub fn limits(currency: &str) -> (u32, u32) {
+    if currency == "EUR" {
+        (1, 750)
+    } else {
+        (MIN, MAX)
+    }
+}
+/// Montant tel que GeniusPay le compte : le franc CFA n'a pas de centime, l'euro en a cent.
+pub fn minor_units(amount: u32, currency: &str) -> u64 {
+    u64::from(amount) * if currency == "EUR" { 100 } else { 1 }
+}
+/// Montant admis pour ce pays.
+pub fn accepted(amount: u32, country: &str) -> bool {
+    currency(country).is_some_and(|c| {
+        let (min, max) = limits(c);
+        (min..=max).contains(&amount)
+    })
+}
+/// Pays proposés et leur monnaie. La carte bancaire se choisit sur la page GeniusPay.
+pub const COUNTRIES: [(&str, &str); 18] = [
     ("CM", "XAF"),
     ("GA", "XAF"),
     ("CG", "XAF"),
@@ -48,6 +67,12 @@ pub const COUNTRIES: [(&str, &str); 12] = [
     ("ML", "XOF"),
     ("BJ", "XOF"),
     ("TG", "XOF"),
+    ("FR", "EUR"),
+    ("BE", "EUR"),
+    ("DE", "EUR"),
+    ("IT", "EUR"),
+    ("ES", "EUR"),
+    ("LU", "EUR"),
 ];
 pub fn currency(country: &str) -> Option<&'static str> {
     COUNTRIES
@@ -221,7 +246,7 @@ pub fn add(
     country: &str,
     now: u64,
 ) -> Result<(), DonationError> {
-    if !(MIN..=MAX).contains(&amount) || currency(country).is_none() {
+    if !accepted(amount, country) {
         return Err(DonationError::Amount);
     }
     store

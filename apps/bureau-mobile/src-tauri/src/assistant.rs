@@ -7,6 +7,7 @@ use opportunex_core::{
     store::Store,
 };
 use serde::Serialize;
+use std::collections::HashMap;
 use std::{path::PathBuf, sync::Arc};
 use tauri::{AppHandle, Manager, State};
 
@@ -21,43 +22,100 @@ pub(crate) fn file(handle: &AppHandle) -> Result<PathBuf> {
         .join(".env"))
 }
 
+/// Clé Gemini fixée à la compilation, hors de git, et brouillée pour ne pas figurer en
+/// clair dans le fichier distribué. Ce n'est pas un secret : qui analyse le programme la
+/// retrouve et peut consommer son quota. Aucune clé de paiement n'est jamais intégrée.
+const GEMINI: &str = match option_env!("OPX_GEMINI_KEY") {
+    Some(key) => key,
+    None => "",
+};
+const HIDDEN: [u8; GEMINI.len()] = scramble(GEMINI.as_bytes());
+
+const fn scramble<const N: usize>(plain: &[u8]) -> [u8; N] {
+    let mut out = [0; N];
+    let mut i = 0;
+    while i < N {
+        out[i] = plain[i] ^ (0x5a ^ (i as u8).wrapping_mul(31));
+        i += 1;
+    }
+    out
+}
+
+/// Ce que la personne écrit dans son fichier l'emporte sur les valeurs livrées.
+pub(crate) fn with_built_in(mut env: HashMap<String, String>) -> HashMap<String, String> {
+    let key = String::from_utf8(scramble::<{ HIDDEN.len() }>(&HIDDEN).to_vec());
+    // L'adresse et la clé publique du service de dons ne sont pas confidentielles.
+    for (name, value) in [
+        ("GEMINI_API_KEY", key.ok().as_deref()),
+        ("OPX_DONS_URL", option_env!("OPX_DONS_URL")),
+        (
+            "OPX_DONS_CLE_PUBLIQUE",
+            option_env!("OPX_DONS_CLE_PUBLIQUE"),
+        ),
+    ] {
+        if let Some(value) = value.filter(|v| !v.is_empty()) {
+            env.entry(name.into()).or_insert_with(|| value.into());
+        }
+    }
+    env
+}
+
 /// Relu à chaque demande : la personne peut modifier le fichier à tout moment.
 fn providers(app: &App, handle: &AppHandle) -> Result<Vec<Provider>> {
     let text = std::fs::read_to_string(file(handle)?).unwrap_or_default();
     let mut env = ai::parse_env(&text);
-    // La clé rangée dans le coffre sert quand le fichier n'en donne pas.
-    if !env.contains_key(KEY_NAME) {
-        if let Some(key) = with(app, |s| {
-            Ok(s.store.setting(SEALED).map_err(AccountError::from)?)
-        })?
-        .filter(|k| !k.is_empty())
-        {
-            env.insert(KEY_NAME.into(), key);
+    // Une clé rangée dans le coffre sert quand le fichier n'en donne pas.
+    for (name, sealed) in KEYS {
+        if !env.contains_key(name) {
+            if let Some(key) = stored(app, sealed)? {
+                env.insert(name.into(), key);
+            }
         }
     }
-    Ok(ai::providers(&env))
+    Ok(ai::providers(&with_built_in(env)))
 }
 
-const KEY_NAME: &str = "ANTHROPIC_API_KEY";
-const SEALED: &str = "secret_ai_key";
+/// Clés lues dans le fichier .env, et leur place dans le coffre chiffré.
+const KEYS: [(&str, &str); 3] = [
+    ("ANTHROPIC_API_KEY", "secret_ai_key"),
+    ("GEMINI_API_KEY", "secret_gemini_key"),
+    ("OPENAI_API_KEY", "secret_openai_key"),
+];
 
-/// Range la clé du fichier .env dans le coffre chiffré, puis l'efface du fichier.
+fn stored(app: &App, sealed: &str) -> Result<Option<String>> {
+    with(app, |s| {
+        Ok(s.store.setting(sealed).map_err(AccountError::from)?)
+    })
+    .map(|v| v.filter(|k| !k.is_empty()))
+}
+
+/// Range les clés du fichier .env dans le coffre chiffré, puis les efface du fichier.
 #[tauri::command]
 pub fn ai_key_protect(app: Shared<'_>, handle: AppHandle) -> Result<()> {
     let path = file(&handle)?;
-    let text = std::fs::read_to_string(&path).map_err(|_| Failure::code("disk"))?;
-    let key = ai::parse_env(&text)
-        .remove(KEY_NAME)
-        .ok_or(Failure::code("input"))?;
+    let mut text = std::fs::read_to_string(&path).map_err(|_| Failure::code("disk"))?;
+    let mut env = ai::parse_env(&text);
+    let found: Vec<(&str, &str, String)> = KEYS
+        .iter()
+        .filter_map(|&(name, sealed)| env.remove(name).map(|key| (name, sealed, key)))
+        .collect();
+    if found.is_empty() {
+        return Err(Failure::code("input"));
+    }
     with(&app, |s| {
-        s.store
-            .set_setting(SEALED, &key)
-            .map_err(AccountError::from)?;
+        for (_, sealed, key) in &found {
+            s.store
+                .set_setting(sealed, key)
+                .map_err(AccountError::from)?;
+        }
         privacy::record(&s.store, "ai_key", "protected", crate::now())?;
         Ok(())
     })?;
-    // La clé n'est retirée du fichier qu'une fois écrite dans le coffre.
-    std::fs::write(&path, ai::without(&text, KEY_NAME)).map_err(|_| Failure::code("disk"))
+    // Une clé n'est retirée du fichier qu'une fois écrite dans le coffre.
+    for (name, ..) in &found {
+        text = ai::without(&text, name);
+    }
+    std::fs::write(&path, text).map_err(|_| Failure::code("disk"))
 }
 
 #[tauri::command]
@@ -67,14 +125,38 @@ pub fn ai_key_forget(app: Shared<'_>) -> Result<()> {
             .c
             .execute_batch("PRAGMA secure_delete=ON")
             .map_err(AccountError::from)?;
-        s.store
-            .set_setting(SEALED, "")
-            .map_err(AccountError::from)?;
+        for (_, sealed) in KEYS {
+            s.store
+                .set_setting(sealed, "")
+                .map_err(AccountError::from)?;
+        }
         Ok(())
     })
 }
 
 const OFF: &str = "ai_off";
+const USAGE: &str = "ai_usage";
+
+/// Compte une demande avant qu'elle parte ; refuse au-delà des limites.
+fn spend(s: &crate::Session, daily: Option<&str>) -> Result<()> {
+    let state = s
+        .store
+        .setting(USAGE)
+        .map_err(AccountError::from)?
+        .unwrap_or_default();
+    let next = ai::count(&state, crate::now(), daily).map_err(|e| Failure::code(e.code()))?;
+    s.store
+        .set_setting(USAGE, &next)
+        .map_err(AccountError::from)?;
+    Ok(())
+}
+
+fn daily_limit(handle: &AppHandle) -> Result<Option<String>> {
+    Ok(
+        ai::parse_env(&std::fs::read_to_string(file(handle)?).unwrap_or_default())
+            .remove("AI_DAILY_LIMIT"),
+    )
+}
 
 fn switched_off(store: &Store) -> Result<bool> {
     Ok(store.setting(OFF).map_err(AccountError::from)?.as_deref() == Some("1"))
@@ -116,12 +198,12 @@ pub fn ai_status(app: Shared<'_>, handle: AppHandle) -> Result<Status> {
     } else {
         providers(&app, &handle)?
     };
-    let exposed = ai::parse_env(&std::fs::read_to_string(file(&handle)?).unwrap_or_default())
-        .contains_key(KEY_NAME);
-    let sealed = with(&app, |s| {
-        Ok(s.store.setting(SEALED).map_err(AccountError::from)?)
-    })?
-    .is_some_and(|k| !k.is_empty());
+    let written = ai::parse_env(&std::fs::read_to_string(file(&handle)?).unwrap_or_default());
+    let exposed = KEYS.iter().any(|(name, _)| written.contains_key(*name));
+    let mut sealed = false;
+    for (_, place) in KEYS {
+        sealed |= stored(&app, place)?.is_some();
+    }
     Ok(Status {
         off,
         providers: found.iter().map(Provider::name).collect(),
@@ -137,6 +219,38 @@ pub struct Reply {
     by: String,
 }
 
+#[derive(Serialize)]
+pub struct Probe {
+    name: String,
+    /// Vide si la liaison fonctionne, sinon le code de l'erreur.
+    error: &'static str,
+}
+
+/// Essaie chaque fournisseur réglé avec un mot fixe.
+#[tauri::command]
+pub async fn ai_test(app: Shared<'_>, handle: AppHandle) -> Result<Vec<Probe>> {
+    let providers = providers(&app, &handle)?;
+    let daily = daily_limit(&handle)?;
+    crate::blocking(app, move |a| {
+        with(a, |s| {
+            if switched_off(&s.store)? {
+                return Err(Failure::code("ainone"));
+            }
+            spend(s, daily.as_deref())?;
+            privacy::record(&s.store, "ai_test", "OK", crate::now())?;
+            Ok(())
+        })?;
+        Ok(providers
+            .iter()
+            .map(|p| Probe {
+                name: p.name(),
+                error: ai::probe(p).err().map_or("", |e| e.code()),
+            })
+            .collect())
+    })
+    .await
+}
+
 #[tauri::command]
 pub async fn ai_assist(
     app: Shared<'_>,
@@ -146,6 +260,7 @@ pub async fn ai_assist(
     text: String,
 ) -> Result<Reply> {
     let providers = providers(&app, &handle)?;
+    let daily = daily_limit(&handle)?;
     crate::blocking(app, move |a| {
         let task_name = task;
         let task = Task::from_id(&task_name).ok_or_else(|| Failure::code("input"))?;
@@ -163,6 +278,7 @@ pub async fn ai_assist(
                 .collect::<Vec<_>>()
                 .join(", ");
             let detail = format!("{to} ; {task_name} ; {} caractères", sent.chars().count());
+            spend(s, daily.as_deref())?;
             privacy::record(&s.store, "ai_send", &detail, crate::now())?;
             Ok((sent, hidden))
         })?;

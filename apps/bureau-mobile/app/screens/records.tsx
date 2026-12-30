@@ -96,6 +96,27 @@ export default function Records({ group, only }: { group: "desk" | "career" | "p
             </p>
           )}
           {items?.length === 0 && <Empty title={t("noEntryTitle")} text={t(`h_${kind}` as Key)} />}
+          {kind === "offer" && items && items.length > 1 && (
+            <div className="compare">
+              <table id="offers">
+                <caption>{t("offersCompared")}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">{t("f_title")}</th>
+                    {def.fields.filter(([name]) => name !== "details").map(([name]) => <th scope="col" key={name}>{t(`f_${name}` as Key)}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((r) => (
+                    <tr key={r.id}>
+                      <th scope="row">{r.title}</th>
+                      {def.fields.filter(([name]) => name !== "details").map(([name]) => <td key={name}>{r.values[name] ? shown(name, r.values[name]) : "—"}</td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
           <ul className="records">
             {items?.map((r) => (
               <li key={r.id} className={r.values.done === "yes" ? "done" : ""}>

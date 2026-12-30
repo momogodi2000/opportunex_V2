@@ -1,12 +1,14 @@
 // Parcours R01-R04 et modules (source réelle, recherche, suivi, vérification) sur la vraie application Windows, pilotée par le port de débogage de WebView2.
 // Usage : node e2e/vault.mjs <chemin de l'exécutable> [dossier des captures]
 // Le profil d'essai est supprimé à la fin ; le script s'arrête s'il trouve déjà des profils.
-import { spawn } from "node:child_process";
+import { execSync, spawn } from "node:child_process";
 import { writeFileSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import assert from "node:assert/strict";
 
-const [exe, shots] = process.argv.slice(2);
+const [exe, folder] = process.argv.slice(2);
+// Le navigateur n’accepte que des chemins complets pour les fichiers choisis.
+const shots = folder && resolve(folder);
 assert(exe, "chemin de l'exécutable manquant");
 const PORT = 9333;
 const PASSWORD = "une phrase longue 2026";
@@ -17,7 +19,7 @@ const problems = [];
 
 async function start() {
   app = spawn(exe, [], {
-    env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}` },
+    env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT} --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows` },
     stdio: "ignore",
   });
   let target;
@@ -39,9 +41,11 @@ async function start() {
     else if (m.method === "Runtime.exceptionThrown") problems.push(`${m.params.exceptionDetails.text} ${m.params.exceptionDetails.exception?.description ?? ""}`);
     else if (m.method === "Log.entryAdded" && m.params.entry.level === "error") problems.push(m.params.entry.text);
   };
+  // Une page figée ne répond jamais : on le dit au lieu d'attendre sans fin.
   send = (method, params = {}) =>
-    new Promise((resolve) => {
-      waiting.set(++id, resolve);
+    new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`pas de réponse à ${method} : ${String(params.expression ?? "").slice(0, 200)}`)), 60_000);
+      waiting.set(++id, (m) => { clearTimeout(timer); resolve(m); });
       socket.send(JSON.stringify({ id, method, params }));
     });
   await send("Runtime.enable");
@@ -56,6 +60,7 @@ async function stop() {
 }
 async function js(expression) {
   const r = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
+  assert(r.result, `la fenêtre n’a pas évalué : ${r.error?.message} (processus terminé : ${app.exitCode})`);
   assert(!r.result.exceptionDetails, r.result.exceptionDetails?.exception?.description);
   return r.result.result.value;
 }
@@ -64,7 +69,12 @@ async function until(expression, label) {
     if (await js(expression)) return;
     await sleep(200);
   }
-  throw new Error(`attente dépassée : ${label} — écran : ${await js("document.body.innerText")}`);
+  // Le moteur répond-il encore ? Chaque appel a cinq secondes.
+  const engine = await js(`Promise.all(["vault_list", "search_interpret", "search_run", "alerts_unseen"].map((c) => Promise.race([
+    window.__TAURI_INTERNALS__.invoke(c, c === "search_interpret" ? { text: "" } : c === "search_run" ? { filters: { category: null, level: null, funding: null, audience: null, remote: false, countries: [], keywords: [] } } : {})
+      .then((v) => c + " : " + JSON.stringify(v).slice(0, 80), (e) => c + " refusé : " + JSON.stringify(e)),
+    new Promise((r) => setTimeout(() => r(c + " : sans réponse"), 5000))])))`);
+  throw new Error(`attente dépassée : ${label} — fenêtre ${await js("document.visibilityState")} — moteur : ${engine.join(" | ")} — écran : ${await js("document.body.innerText")}`);
 }
 const title = (text) => until(`document.querySelector("h1")?.textContent === ${JSON.stringify(text)}`, text);
 const fill = async (selector, value) => {
@@ -425,6 +435,7 @@ try {
   await until(`document.querySelector("#letterBody")?.value.includes("Candidature")`, "brouillon");
   await click("Enregistrer");
   await until(`document.querySelectorAll(".records li").length === 1`, "lettre gardée");
+  assert(await js(`document.querySelector("#officialChannel").textContent.includes("canal officiel")`), "canal officiel rappelé");
   await shot("24-lettres");
   await click("Entretiens");
   await click("Tirer une question");
@@ -433,6 +444,29 @@ try {
   await until(`document.querySelectorAll(".records li").length === 1`, "réponse gardée");
   await shot("25-entretiens");
   step("lettre et entretien");
+
+  // Questions tirées de l'annonce, remarques de clarté, deux propositions comparées.
+  await until(`document.querySelector("#prepareFor").options.length > 1`, "annonces proposées");
+  await js(`(() => { const e = document.querySelector("#prepareFor"); e.value = e.options[1].value;
+    e.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+  await until(`document.querySelectorAll("#prepared li").length >= 2`, "questions préparées");
+  await js(`document.querySelector("#prepared button").click()`);
+  await fill("#q_situation", "Essai");
+  await fill("#q_action", "On a rangé.");
+  await click("Vérifier la clarté");
+  await until(`document.querySelector("#clarity")?.textContent.includes("précisez votre part")`, "remarques de clarté");
+  await shot("25b-entretien-prepare");
+  for (const [name, salary] of [["Poste A", "150000"], ["Poste B", "180000"]]) {
+    await js(`(() => { let n = [...document.querySelectorAll("h2")].find((h) => h.textContent === "Propositions reçues");
+      while (!n.classList.contains("bar")) n = n.nextElementSibling; n.querySelector("button.primary").click(); })()`);
+    await fill("#r_title", name);
+    await fill("#r_salary", salary);
+    await click("Enregistrer");
+    await until(`!document.querySelector("#r_title")`, "fiche fermée");
+  }
+  await until(`document.querySelectorAll("#offers tbody tr").length === 2`, "propositions comparées");
+  await shot("25c-propositions");
+  step("questions d'entretien, clarté et comparaison de propositions");
 
   // Dossier : avis, échéance personnelle, pièce jointe, recherche enregistrée.
   await click("Rechercher");
@@ -589,6 +623,14 @@ try {
   for (const page of await js(`[...document.querySelectorAll(".rail li button span")].map((e) => e.textContent)`)) {
     await click(page);
     await sleep(700);
+    // Après chaque écran, le moteur doit encore répondre.
+    const answers = await js(`Promise.race([window.__TAURI_INTERNALS__.invoke("search_interpret", { text: "" }).then(() => true), new Promise((r) => setTimeout(() => r(false), 15000))])`);
+    if (!answers) {
+      const cpu = () => execSync(`powershell -NoProfile -Command "(Get-Process -Id ${app.pid}).CPU"`).toString().trim();
+      const before = cpu();
+      await sleep(5000);
+      assert.fail(`moteur sans réponse après l’écran ${page} ; temps processeur ${before} puis ${cpu()} s`);
+    }
     faults.push(...(await js(`(() => {
       const out = [];
       const named = (e) => (e.getAttribute("aria-label") || e.textContent || e.title || "").trim() || [...(e.labels ?? [])].some((l) => l.textContent.trim());
@@ -662,6 +704,8 @@ try {
   await until(`document.querySelector("#warnText")?.value.includes("example.org")`, "alerte préparée");
   await shot("41-resume-alerte");
   await js(`document.querySelector('dialog[open]').close()`);
+  // Le réglage d'un essai précédent ne doit pas changer celui-ci.
+  await js(`localStorage.removeItem("giftReminder")`);
   await click("Soutenir");
   await until(`!!document.querySelector("#remind")`, "rappel proposé");
   await js(`document.querySelector("#remind").click()`);
@@ -684,10 +728,16 @@ try {
   assert.equal(await js(`!!document.querySelector("#amount")`), false);
   step("dons fermés tant que le service n'est pas configuré");
 
-  // Sans fichier .env, l'IA reste éteinte et le dit.
   await click("Réglages");
-  await until(`document.body.innerText.includes("Aucun fournisseur réglé")`, "IA éteinte");
-  step("IA facultative éteinte sans réglage");
+  // Une version livrée avec une clé Gemini doit la faire répondre ; sinon l'IA le dit éteinte.
+  if (process.env.OPX_ATTEND_IA) {
+    const probes = await js(`window.__TAURI_INTERNALS__.invoke("ai_test")`);
+    assert.deepEqual(probes.map((p) => p.error), [""], JSON.stringify(probes));
+    step(`IA intégrée : ${probes[0].name} répond dans l'application`);
+  } else {
+    await until(`document.body.innerText.includes("Aucun fournisseur réglé")`, "IA éteinte");
+    step("IA facultative éteinte sans réglage");
+  }
 
   // Sauvegarde, suppression, puis restauration du fichier produit.
   await click("Réglages");

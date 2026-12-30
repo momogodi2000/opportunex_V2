@@ -377,13 +377,23 @@ fn status_of(json: Option<String>) -> Option<Status> {
 }
 
 fn all(store: &Store, now: u64) -> Result<Vec<Item>> {
+    read(store, now, None)
+}
+
+/// Toutes les annonces, ou les seules demandées : en lire une ne doit pas les analyser toutes.
+fn read(store: &Store, now: u64, ids: Option<&[i64]>) -> Result<Vec<Item>> {
     store.expire(&date(now))?;
+    // Les identifiants sont des entiers : leur liste peut entrer dans la requête.
+    let only = ids.map_or(String::new(), |ids| {
+        let list = ids.iter().map(i64::to_string).collect::<Vec<_>>();
+        format!("WHERE o.id IN ({})", list.join(","))
+    });
     let today = day_number(&date(now)).unwrap_or(0);
-    let mut q = store.c.prepare(
+    let mut q = store.c.prepare(&format!(
         "SELECT o.id,o.url,o.title,o.organisation,o.body,o.deadline,o.status,o.checked_at,t.status
-         FROM opportunity o LEFT JOIN tracked t ON t.opportunity_id=o.id
-         ORDER BY o.status='expiree', o.deadline IS NULL, o.deadline, o.checked_at DESC, o.id DESC",
-    )?;
+         FROM opportunity o LEFT JOIN tracked t ON t.opportunity_id=o.id {only}
+         ORDER BY o.status='expiree', o.deadline IS NULL, o.deadline, o.checked_at DESC, o.id DESC"
+    ))?;
     let rows = q.query_map([], |r| {
         let title: String = r.get(2)?;
         let body: String = r.get(4)?;
@@ -391,7 +401,7 @@ fn all(store: &Store, now: u64) -> Result<Vec<Item>> {
         Ok(Item {
             id: r.get(0)?,
             url: r.get(1)?,
-            category: interpret(&title).category,
+            category: crate::query::category(&title),
             title,
             organisation: r.get(3)?,
             body,
@@ -411,6 +421,10 @@ pub fn search(store: &Store, filters: &Filters, now: u64) -> Result<Vec<Item>> {
     Ok(all(store, now)?
         .into_iter()
         .filter(|item| {
+            // Sans filtre, le texte n'a pas à être analysé.
+            if *filters == Filters::default() {
+                return true;
+            }
             let text = format!("{} {} {}", item.title, item.organisation, item.body);
             let seen = interpret(&text);
             let have = words(&text);
@@ -443,17 +457,18 @@ pub fn open_items(store: &Store, now: u64) -> Result<Vec<Item>> {
 
 /// Les annonces demandées, dans l'ordre demandé, avec une seule lecture de la base.
 pub fn items(store: &Store, ids: &[i64], now: u64) -> Result<Vec<Item>> {
-    let mut found: std::collections::HashMap<i64, Item> =
-        all(store, now)?.into_iter().map(|i| (i.id, i)).collect();
+    let mut found: std::collections::HashMap<i64, Item> = read(store, now, Some(ids))?
+        .into_iter()
+        .map(|i| (i.id, i))
+        .collect();
     ids.iter()
         .map(|id| found.remove(id).ok_or(VeilleError::Missing))
         .collect()
 }
 
 pub fn item(store: &Store, id: i64, now: u64) -> Result<Item> {
-    all(store, now)?
-        .into_iter()
-        .find(|i| i.id == id)
+    read(store, now, Some(&[id]))?
+        .pop()
         .ok_or(VeilleError::Missing)
 }
 

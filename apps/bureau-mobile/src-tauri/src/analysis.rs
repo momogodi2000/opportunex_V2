@@ -17,7 +17,7 @@ pub struct View {
     checklist: Vec<Checked>,
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn insight_analyze(app: Shared<'_>, opportunity: i64) -> Result<View> {
     with(&app, |s| {
         let now = crate::now();
@@ -31,7 +31,7 @@ pub fn insight_analyze(app: Shared<'_>, opportunity: i64) -> Result<View> {
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn insight_plan(app: Shared<'_>, opportunity: i64, titles: Vec<String>) -> Result<u32> {
     with(&app, |s| {
         Ok(insight::plan_documents(
@@ -43,7 +43,7 @@ pub fn insight_plan(app: Shared<'_>, opportunity: i64, titles: Vec<String>) -> R
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn insight_compare(app: Shared<'_>, ids: Vec<i64>) -> Result<Vec<Column>> {
     with(&app, |s| {
         let profile = profile::load(&s.store)?;
@@ -52,7 +52,7 @@ pub fn insight_compare(app: Shared<'_>, ids: Vec<i64>) -> Result<Vec<Column>> {
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn insight_stats(app: Shared<'_>) -> Result<Stats> {
     with(&app, |s| Ok(insight::stats(&s.store, crate::now())?))
 }

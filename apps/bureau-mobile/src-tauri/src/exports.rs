@@ -66,7 +66,7 @@ pub struct View {
     default_folder: String,
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn export_view(app: Shared<'_>, handle: AppHandle) -> Result<View> {
     let default_folder = default_folder(&handle)?.display().to_string();
     with(&app, |s| {
@@ -78,7 +78,7 @@ pub fn export_view(app: Shared<'_>, handle: AppHandle) -> Result<View> {
 }
 
 /// Écrit tout le profil ; le dossier choisi est retenu pour les exports suivants.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn export_all(app: Shared<'_>, handle: AppHandle, folder_path: String) -> Result<String> {
     let wanted = folder_path.trim().to_string();
     if !wanted.is_empty() && !PathBuf::from(&wanted).is_absolute() {
@@ -102,7 +102,7 @@ pub fn export_all(app: Shared<'_>, handle: AppHandle, folder_path: String) -> Re
 }
 
 /// Écrit une annonce dans un fichier à remettre à un autre appareil.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn share_export(app: Shared<'_>, handle: AppHandle, opportunity: i64) -> Result<String> {
     let default = default_folder(&handle)?;
     with(&app, |s| {
@@ -116,7 +116,7 @@ pub fn share_export(app: Shared<'_>, handle: AppHandle, opportunity: i64) -> Res
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn export_selection(
     app: Shared<'_>,
     handle: AppHandle,

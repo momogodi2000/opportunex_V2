@@ -3,7 +3,7 @@ use crate::{cvimport, exports, work::with, App, Failure};
 use opportunex_core::freelance::{self, Offer, Price};
 use opportunex_core::{
     cv::{self, Kind as Line},
-    letters, profile,
+    interview, letters, profile,
     records::{self, Entry, Kind, Record},
     vaultdocs::{self, Document},
     veille::{self, VeilleError},
@@ -194,8 +194,37 @@ pub fn doc_remove(app: Shared<'_>, document: i64) -> Result<()> {
     with(&app, |s| Ok(vaultdocs::remove(&s.store, document)?))
 }
 
-/// Brouillon à corriger : profil et annonce choisie, rien d'inventé.
+/// Questions probables pour l'annonce choisie, sur l'appareil.
+#[tauri::command(async)]
+pub fn interview_prepare(
+    app: Shared<'_>,
+    lang: String,
+    opportunity: i64,
+) -> Result<Vec<interview::Prepared>> {
+    with(&app, |s| {
+        let item = veille::item(&s.store, opportunity, crate::now())?;
+        Ok(interview::prepare(
+            &app.data,
+            &profile::load(&s.store)?,
+            &item.title,
+            &item.organisation,
+            &item.body,
+            &lang,
+        ))
+    })
+}
+
 #[tauri::command]
+pub fn interview_clarity(parts: [String; 4], lang: String) -> Result<Vec<&'static str>> {
+    if parts.iter().any(|p| p.len() > 80_000) {
+        return Err(Failure::code("input"));
+    }
+    let [a, b, c, d] = &parts;
+    Ok(interview::clarity([a, b, c, d], &lang))
+}
+
+/// Brouillon à corriger : profil et annonce choisie, rien d'inventé.
+#[tauri::command(async)]
 pub fn letter_draft(
     app: Shared<'_>,
     kind: String,

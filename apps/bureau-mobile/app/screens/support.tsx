@@ -6,7 +6,7 @@ import { field } from "../auth";
 import { Key, useApp } from "../ui";
 
 type Gift = { id: string; amount: number; country: string; state: string; created_at: number; receipt: { currency: string; beneficiary: string; paid_at: number } | null };
-type View = { open: boolean; min: number; max: number; countries: [string, string][]; gifts: Gift[] };
+type View = { open: boolean; countries: [string, string][]; gifts: Gift[] };
 const DONE = ["recu", "rembourse", "echoue", "annule", "expire"];
 
 /** Don volontaire par GeniusPay. Il ne débloque aucune fonction. */
@@ -48,7 +48,7 @@ export default function Support() {
             {view.countries.map(([code]) => <option key={code} value={code}>{names.of(code)}</option>)}
           </select>
           <label htmlFor="amount">{t("supportAmount", { currency: currency(country) })}</label>
-          <input id="amount" name="amount" type="number" min={view.min} max={view.max} step={1} required />
+          <input id="amount" name="amount" type="number" min={currency(country) === "EUR" ? 1 : 200} max={currency(country) === "EUR" ? 750 : 500000} step={1} required />
           <button type="submit" disabled={busy}>{t("supportPay")}</button>
           <p className="muted">{t("supportHow")}</p>
         </form>

@@ -57,6 +57,7 @@ export default function AiSettings() {
   const { t, run } = useApp();
   const [status, setStatus] = useState<AiStatus | null>(null);
   useEffect(() => void run(async () => setStatus(await invoke<AiStatus>("ai_status"))), []);
+  const [tests, setTests] = useState<{ name: string; error: string }[] | null>(null);
   return (
     <section className="panel">
       <h2>{t("aiTitle")}</h2>
@@ -75,6 +76,14 @@ export default function AiSettings() {
           </label>
           <p>{status.off ? t("aiCutDone") : status.providers.length ? t("aiReady", { list: status.providers.join(", ") }) : t("aiOff")}</p>
           <p className="address">{status.path}</p>
+          {!status.off && status.providers.length > 0 && (
+            <button type="button" onClick={() => void run(async () => setTests(await invoke("ai_test")))}>{t("aiTest")}</button>
+          )}
+          {tests && !status.off && (
+            <ul aria-live="polite">
+              {tests.map((p) => <li key={p.name}>{p.name} : {t(p.error ? `aiTest_${p.error}` as Key : "aiTestOk")}</li>)}
+            </ul>
+          )}
           {status.exposed && (
             <p className="notice">
               {t("keyExposed")}{" "}

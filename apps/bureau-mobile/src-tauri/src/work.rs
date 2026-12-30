@@ -193,7 +193,7 @@ pub fn search_interpret(text: String) -> Filters {
     query::interpret(&text)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn search_run(app: Shared<'_>, filters: Filters) -> Result<Vec<Item>> {
     with(&app, |s| {
         let items = searches::find(&s.store, &filters, now())?;
@@ -210,7 +210,7 @@ pub struct Mark {
 }
 
 /// Score et admissibilité de chaque résultat, pour le tri par pertinence.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn search_marks(app: Shared<'_>, ids: Vec<i64>) -> Result<Vec<Mark>> {
     if ids.len() > 200 {
         return Err(Failure::code("input"));
@@ -257,7 +257,7 @@ pub struct Detail {
     summary: Vec<String>,
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn opportunity_detail(app: Shared<'_>, opportunity: i64) -> Result<Detail> {
     with(&app, |s| {
         let item = veille::item(&s.store, opportunity, now())?;

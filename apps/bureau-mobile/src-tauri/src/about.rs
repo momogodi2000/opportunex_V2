@@ -9,7 +9,7 @@ type Result<T> = std::result::Result<T, Failure>;
 type Shared<'a> = State<'a, Arc<App>>;
 
 /// Les trois annonces ouvertes et non suivies les plus proches du profil.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn picks(app: Shared<'_>) -> Result<Vec<veille::Item>> {
     with(&app, |s| {
         let now = crate::now();
@@ -72,7 +72,7 @@ pub fn components() -> Vec<Component> {
     out
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn diagnostic_export(app: Shared<'_>, handle: AppHandle) -> Result<String> {
     let default = exports::default_folder(&handle)?;
     with(&app, |s| {

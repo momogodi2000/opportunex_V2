@@ -20,6 +20,7 @@ pub mod fetch;
 pub mod freelance;
 pub mod import;
 pub mod insight;
+pub mod interview;
 pub mod letters;
 pub mod links;
 pub mod maincv;

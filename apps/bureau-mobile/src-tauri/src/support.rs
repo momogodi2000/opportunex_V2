@@ -3,7 +3,7 @@
 use crate::{work::with, App, Failure};
 use opportunex_core::{
     ai::parse_env,
-    donation::{self, Gift, Service, ServiceError, COUNTRIES, MAX, MIN},
+    donation::{self, Gift, Service, ServiceError, COUNTRIES},
 };
 use serde::Serialize;
 use std::sync::Arc;
@@ -14,7 +14,9 @@ type Shared<'a> = State<'a, Arc<App>>;
 
 fn service(handle: &AppHandle) -> Result<Option<Service>> {
     let text = std::fs::read_to_string(crate::assistant::file(handle)?).unwrap_or_default();
-    Ok(Service::from_env(&parse_env(&text)))
+    Ok(Service::from_env(&crate::assistant::with_built_in(
+        parse_env(&text),
+    )))
 }
 
 fn failed(e: ServiceError) -> Failure {
@@ -28,9 +30,7 @@ fn failed(e: ServiceError) -> Failure {
 #[derive(Serialize)]
 pub struct View {
     open: bool,
-    min: u32,
-    max: u32,
-    countries: [(&'static str, &'static str); 12],
+    countries: [(&'static str, &'static str); 18],
     gifts: Vec<Gift>,
 }
 
@@ -40,8 +40,6 @@ pub fn gift_view(app: Shared<'_>, handle: AppHandle) -> Result<View> {
     with(&app, |s| {
         Ok(View {
             open,
-            min: MIN,
-            max: MAX,
             countries: COUNTRIES,
             gifts: donation::list(&s.store).map_err(|_| Failure::code("database"))?,
         })

@@ -35,3 +35,13 @@ fn s02_le_rapport_technique_ne_contient_pas_les_contenus() {
         assert!(!report.contains(secret), "{secret}");
     }
 }
+
+#[test]
+fn s03_dons_en_francs_et_en_euros() {
+    use opportunex_core::donation::{accepted, minor_units};
+    assert!(accepted(200, "CM") && !accepted(199, "CM"));
+    assert!(accepted(5, "FR") && !accepted(751, "FR") && !accepted(0, "FR"));
+    assert!(!accepted(500, "US"));
+    assert_eq!(minor_units(5, "EUR"), 500);
+    assert_eq!(minor_units(5000, "XAF"), 5000);
+}

@@ -226,7 +226,7 @@ pub struct AutoView {
     matches: Vec<Found>,
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn autopilot_view(app: Shared<'_>) -> Result<AutoView> {
     with(&app, |s| {
         let now = crate::now();
@@ -368,7 +368,7 @@ pub struct View {
     sources: Vec<Source>,
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn watch_view(app: Shared<'_>) -> Result<View> {
     with(&app, |s| {
         watch::reminders(&s.store, crate::now())?;
