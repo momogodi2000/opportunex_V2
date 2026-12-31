@@ -40,6 +40,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Les textes viennent de sites tiers : un mot ou une adresse sans fin ne doit pas élargir la page. */
 main { overflow-wrap: anywhere; }
 main select, main input { max-width: 100%; }
+/* Une pastille de score longue passe à la ligne au lieu de pousser la page. */
+main .pill { white-space: normal; max-width: 100%; }
 button {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem;
   padding: 0.5rem 1.05rem; border: 1px solid var(--line); border-radius: 0.7rem; background: var(--panel);
