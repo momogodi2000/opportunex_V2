@@ -639,7 +639,11 @@ try {
       for (const i of document.querySelectorAll("img:not([alt])")) out.push("image sans texte : " + i.src);
       if (document.querySelectorAll("main h1").length !== 1) out.push("titre principal : " + document.querySelectorAll("main h1").length);
       const page = document.querySelector("main");
-      if (page.scrollWidth > page.clientWidth + 2) out.push("défilement horizontal : " + (page.scrollWidth - page.clientWidth) + " px");
+      if (page.scrollWidth > page.clientWidth + 2) {
+        const edge = page.getBoundingClientRect().right + 2;
+        const wide = [...page.querySelectorAll("*")].filter((e) => e.getBoundingClientRect().right > edge).slice(-3);
+        out.push("défilement horizontal : " + (page.scrollWidth - page.clientWidth) + " px par " + wide.map((e) => e.outerHTML.slice(0, 120)).join(" | "));
+      }
       return out;
     })()`)).map((f) => `${page} : ${f}`));
   }
