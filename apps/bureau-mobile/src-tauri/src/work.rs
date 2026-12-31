@@ -556,7 +556,7 @@ pub fn cv_view(app: Shared<'_>) -> Result<CvView> {
 #[tauri::command]
 pub fn cv_save(app: Shared<'_>, extra: CvExtra) -> Result<CvView> {
     if extra.target.len() > 200 || extra.phone.len() > 40 {
-        return Err(Failure::code("address"));
+        return Err(Failure::code("input"));
     }
     with(&app, |s| {
         let json = serde_json::to_string(&extra).map_err(|_| Failure::code("internal"))?;

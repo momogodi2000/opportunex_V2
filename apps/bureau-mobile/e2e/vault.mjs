@@ -726,11 +726,11 @@ try {
   await until(`document.body.innerText.includes("rapport-technique-")`, "rapport écrit");
   step("résumé, alerte à partager, choix du jour, rappel de don, rapport technique et composants");
 
-  // Sans service configuré, aucun paiement n'est proposé.
+  // Formulaires de don et d'assistance affichés ; aucun envoi sans clic.
   await click("Soutenir");
-  await until(`document.body.innerText.includes("pas encore ouverts")`, "dons fermés");
-  assert.equal(await js(`!!document.querySelector("#amount")`), false);
-  step("dons fermés tant que le service n'est pas configuré");
+  await until(`!!document.querySelector("#amount") && !!document.querySelector("#ticketMessage")`, "don et assistance");
+  assert.equal(await js(`document.querySelector("#giftCountry").value`), "CM");
+  step("écran de don et d'assistance, rien envoyé");
 
   await click("Réglages");
   // Une version livrée avec une clé Gemini doit la faire répondre ; sinon l'IA le dit éteinte.

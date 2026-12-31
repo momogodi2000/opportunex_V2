@@ -37,11 +37,22 @@ fn s02_le_rapport_technique_ne_contient_pas_les_contenus() {
 }
 
 #[test]
-fn s03_dons_en_francs_et_en_euros() {
-    use opportunex_core::donation::{accepted, minor_units};
-    assert!(accepted(200, "CM") && !accepted(199, "CM"));
-    assert!(accepted(5, "FR") && !accepted(751, "FR") && !accepted(0, "FR"));
-    assert!(!accepted(500, "US"));
-    assert_eq!(minor_units(5, "EUR"), 500);
-    assert_eq!(minor_units(5000, "XAF"), 5000);
+fn s03_l_historique_des_dons_reste_lisible() {
+    use opportunex_core::donation::{list, State};
+    let (_, key, _) = vault::create("mot de passe long").unwrap();
+    let store = Store::open(":memory:", &key).unwrap();
+    // Ligne écrite par une version précédente.
+    store
+        .c
+        .execute(
+            "INSERT INTO gift(id,amount,country,state,created_at,receipt) VALUES('a',500,'CM','recu',1,?1)",
+            [r#"{"donation":"a","amount":500,"currency":"XAF","paid_at":2,"beneficiary":"ETS"}"#],
+        )
+        .unwrap();
+    let gifts = list(&store).unwrap();
+    assert_eq!(
+        (gifts.len(), gifts[0].currency, gifts[0].state),
+        (1, "XAF", State::Recu)
+    );
+    assert_eq!(gifts[0].receipt.as_ref().unwrap().beneficiary, "ETS");
 }

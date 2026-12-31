@@ -8,15 +8,13 @@
 - Preuves : `evidence/2026-12-31-windows-release/`.
 
 ## Dons et IA
-- Aucune clé GeniusPay dans l'application. Pages de paiement réelles créées (200 XAF, 5 EUR),
-  aucun paiement effectué. Service de dons **non hébergé** : sans lui l'écran Soutenir
-  indique que les dons ne sont pas ouverts.
+- Don et assistance depuis l'application via monthenetwork.com/api/v1 (essais sur serveur
+  local seulement, jamais sur le portail réel). Aucune clé de paiement ; l'ancien service
+  de dons est retiré du dépôt.
 - Clé Gemini intégrée à la compilation (`OPX_GEMINI_KEY`), brouillée mais extractible.
   La version Linux ne l'a que si le secret `OPX_GEMINI_KEY` est réglé sur GitHub.
 
 ## Suite
-1. Héberger le service de dons (`infra/`), puis reconstruire avec `OPX_DONS_URL` et
-   `OPX_DONS_CLE_PUBLIQUE`.
-2. Effectuer un don réel et vérifier la réception et le reçu.
-3. Remplacer la clé Gemini affichée dans le journal d'une session de travail.
-4. Android, signature des installateurs, mises à jour.
+1. Activer et vérifier les dons côté portail (voir le dépôt du portail).
+2. Remplacer la clé Gemini affichée dans le journal d'une session de travail.
+3. Android, signature des installateurs ; générer la clé des mises à jour.

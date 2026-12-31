@@ -1,8 +1,8 @@
 [workspace]
 resolver = "2"
-members = ["opportunex-core", "opportunex-dons", "apps/bureau-mobile/src-tauri"]
+members = ["opportunex-core", "apps/bureau-mobile/src-tauri"]
 [workspace.package]
-version = "4.0.0-dev"
+version = "4.0.0-dev.1"
 edition = "2021"
 license = "AGPL-3.0-only"
 authors = ["ING Momo Godi Yvan <ETS Monthe Network>"]
@@ -10,7 +10,6 @@ authors = ["ING Momo Godi Yvan <ETS Monthe Network>"]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
-hmac = "0.12"
 hex = "0.4"
 rusqlite = { version = "0.44", features = ["bundled-sqlcipher-vendored-openssl"] }
 ed25519-dalek = "3"

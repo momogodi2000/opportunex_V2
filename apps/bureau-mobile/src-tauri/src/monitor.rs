@@ -493,23 +493,69 @@ fn autostart(enable: bool) -> std::io::Result<()> {
 
 #[cfg(target_os = "linux")]
 fn autostart(enable: bool) -> std::io::Result<()> {
-    let home = std::env::var("HOME").map_err(std::io::Error::other)?;
-    let dir = PathBuf::from(home).join(".config/autostart");
+    let config = std::env::var_os("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute());
+    let dir = match config {
+        Some(config) => config,
+        None => PathBuf::from(
+            std::env::var_os("HOME").ok_or_else(|| std::io::Error::other("HOME absent"))?,
+        )
+        .join(".config"),
+    }
+    .join("autostart");
     let file = dir.join("opportunex.desktop");
     if enable {
         std::fs::create_dir_all(dir)?;
-        let exe = std::env::current_exe()?;
+        // Dans une AppImage, l'exécutable courant est dans un montage temporaire :
+        // il faut relancer le fichier .AppImage lui-même.
+        let exe = match std::env::var_os("APPIMAGE") {
+            Some(image) => PathBuf::from(image),
+            None => std::env::current_exe()?,
+        };
         std::fs::write(
             file,
             format!(
-                "[Desktop Entry]\nType=Application\nName=Opportunex\nExec=\"{}\" --reduit\n",
-                exe.display()
+                "[Desktop Entry]\nType=Application\nName=Opportunex\nExec={} --reduit\n",
+                exec_argument(&exe.display().to_string())
             ),
         )
     } else if file.exists() {
         std::fs::remove_file(file)
     } else {
         Ok(())
+    }
+}
+
+/// Argument d'une ligne Exec (spécification Desktop Entry) : guillemets, puis les
+/// caractères réservés échappés pour la ligne puis pour la valeur.
+#[cfg(any(target_os = "linux", test))]
+fn exec_argument(path: &str) -> String {
+    let mut out = String::from("\"");
+    for c in path.chars() {
+        match c {
+            '"' | '`' | '$' => {
+                out.push_str("\\\\");
+                out.push(c);
+            }
+            '\\' => out.push_str("\\\\\\\\"),
+            '%' => out.push_str("%%"),
+            _ => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn la_ligne_exec_echappe_les_caracteres_reserves() {
+        assert_eq!(
+            super::exec_argument("/opt/Mes Apps/o"),
+            "\"/opt/Mes Apps/o\""
+        );
+        assert_eq!(super::exec_argument("/a$b%c"), "\"/a\\\\$b%%c\"");
     }
 }
 

@@ -10,6 +10,7 @@ mod exports;
 mod monitor;
 mod privacy_commands;
 mod support;
+mod update;
 mod vaultfile;
 mod work;
 use opportunex_core::{
@@ -339,6 +340,7 @@ pub fn run() {
                 open: Mutex::new(None),
             });
             tauri.manage(app.clone());
+            tauri.manage(Arc::new(update::Updates::default()));
             // Le verrouillage ne dépend pas de l'interface.
             std::thread::spawn(move || loop {
                 std::thread::sleep(Duration::from_secs(5));
@@ -476,6 +478,13 @@ pub fn run() {
             support::gift_view,
             support::gift_pay,
             support::gift_check,
+            support::support_diagnostics,
+            support::support_send,
+            support::portal_open,
+            update::update_check,
+            update::update_progress,
+            update::update_download,
+            update::update_install,
             desk::record_kinds,
             desk::record_list,
             desk::record_save,
