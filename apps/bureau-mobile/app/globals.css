@@ -250,6 +250,8 @@ details[open] > :not(summary) { animation: enter 260ms var(--ease); }
 .sheet { margin: 0; padding: 1.75rem; min-height: 18rem; white-space: pre-wrap; overflow-wrap: anywhere; font: 0.88rem/1.6 Inter, sans-serif; background: #fff; color: #14233f; border-radius: 0.4rem; box-shadow: 0 24px 50px -30px #052651; }
 .setting { max-width: 30rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
 .setting > button { margin-top: 0.9rem; }
+.portal { max-width: 62rem; padding: 0.75rem clamp(1.25rem, 3.5vw, 2.75rem); }
+.portal summary { cursor: pointer; min-height: 2rem; }
 .danger-zone h2 { color: var(--red); }
 
 /* Profil */

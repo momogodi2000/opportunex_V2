@@ -81,6 +81,8 @@ pub fn router(app: Arc<App>) -> Router {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct NewDonation {
+    #[serde(default)]
+    pub app: Option<String>,
     pub id: uuid::Uuid,
     pub montant: u32,
     pub pays: String,
@@ -93,6 +95,12 @@ fn internal() -> Reply {
 /// Le même identifiant sert de clé d'idempotence : un double clic ou une coupure ne crée
 /// jamais un second paiement, et redonne un lien valable quinze minutes.
 async fn create(State(app): Shared, Json(d): Json<NewDonation>) -> Reply {
+    if d.app.as_deref().is_some_and(|name| name != "opportunex") {
+        return fail(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "application non prise en charge",
+        );
+    }
     let Some(money) = currency(&d.pays) else {
         return fail(StatusCode::UNPROCESSABLE_ENTITY, "pays non pris en charge");
     };

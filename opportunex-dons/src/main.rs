@@ -14,6 +14,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     let var = |k: &str| get(k).ok_or_else(|| format!("variable {k} absente"));
 
+    // Service retiré : les nouveaux dons passent par monthenetwork.com. Il ne démarre que
+    // sur demande explicite, pour rapprocher l'historique d'un ancien déploiement.
+    if get("OPX_SERVICE_HISTORIQUE").as_deref() != Some("oui") {
+        return Err("service de dons retiré (voir docs/OFFICIAL_PORTAL.md) ; \
+                    OPX_SERVICE_HISTORIQUE=oui pour consulter l'historique"
+            .into());
+    }
+
     let seed: [u8; 32] = hex::decode(var("OPX_CLE_RECU")?)?
         .try_into()
         .map_err(|_| "OPX_CLE_RECU doit contenir 32 octets")?;

@@ -1,16 +1,18 @@
-name: linux
+name: installateurs
 on:
   push: { branches: [v4-dev] }
   workflow_dispatch:
 permissions: { contents: read }
+# Construit et vérifie les paquets ; rien n'est publié. La clé publique des mises à jour
+# vient de la variable de dépôt MONTHE_UPDATE_PUBKEY (elle n'est pas secrète).
 jobs:
-  paquets:
+  linux:
     # 22.04 : les paquets restent installables sur des distributions plus anciennes.
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
       - run: rustup toolchain install stable --profile minimal
-      - run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential file libssl-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev patchelf rpm xvfb
+      - run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential file libssl-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev patchelf xvfb
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm, cache-dependency-path: apps/bureau-mobile/package-lock.json }
       - run: npm ci
@@ -18,11 +20,12 @@ jobs:
       - run: npm run build
         working-directory: apps/bureau-mobile
       - run: cargo test --workspace --locked
-      - run: npx tauri build --bundles deb,rpm,appimage
+      - run: npx tauri build --bundles deb,appimage
         working-directory: apps/bureau-mobile
         # Facultatif : sans ces réglages du dépôt, la version se construit sans eux.
         env:
           OPX_GEMINI_KEY: ${{ secrets.OPX_GEMINI_KEY }}
+          MONTHE_UPDATE_PUBKEY: ${{ vars.MONTHE_UPDATE_PUBKEY }}
           OPX_DONS_URL: ${{ vars.OPX_DONS_URL }}
           OPX_DONS_CLE_PUBLIQUE: ${{ vars.OPX_DONS_CLE_PUBLIQUE }}
       - name: Installer le paquet DEB et vérifier que l'application reste ouverte
@@ -36,7 +39,45 @@ jobs:
       - name: Rassembler les paquets et leurs empreintes
         run: |
           mkdir -p release/linux
-          cp target/release/bundle/deb/*.deb target/release/bundle/rpm/*.rpm target/release/bundle/appimage/*.AppImage release/linux/
-          cd release/linux && sha256sum * > SHA256SUMS.txt
+          cp target/release/bundle/deb/*.deb target/release/bundle/appimage/*.AppImage release/linux/
+          cd release/linux && sha256sum -- *.deb *.AppImage > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with: { name: opportunex-linux, path: release/linux/, if-no-files-found: error }
+  windows:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: apps/bureau-mobile/package-lock.json }
+      - run: npm ci
+        working-directory: apps/bureau-mobile
+      - run: npm run build
+        working-directory: apps/bureau-mobile
+      - run: cargo test --workspace --locked
+      - run: npx tauri build --bundles nsis
+        working-directory: apps/bureau-mobile
+        env:
+          OPX_GEMINI_KEY: ${{ secrets.OPX_GEMINI_KEY }}
+          MONTHE_UPDATE_PUBKEY: ${{ vars.MONTHE_UPDATE_PUBKEY }}
+          OPX_DONS_URL: ${{ vars.OPX_DONS_URL }}
+          OPX_DONS_CLE_PUBLIQUE: ${{ vars.OPX_DONS_CLE_PUBLIQUE }}
+      - name: Installer en silence, lancer, désinstaller
+        shell: pwsh
+        run: |
+          $setup = Get-Item target/release/bundle/nsis/*-setup.exe
+          Start-Process $setup -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Opportunex\*.exe" | Where-Object Name -ne 'uninstall.exe' | Select-Object -First 1
+          $app = Start-Process $exe -PassThru
+          Start-Sleep 15
+          if ($app.HasExited) { throw "arrêt inattendu : $($app.ExitCode)" }
+          Stop-Process -Id $app.Id -Force
+          Start-Process "$env:LOCALAPPDATA\Opportunex\uninstall.exe" -ArgumentList '/S' -Wait
+      - name: Rassembler l'installateur et son empreinte
+        shell: bash
+        run: |
+          mkdir -p release/windows
+          cp target/release/bundle/nsis/*-setup.exe release/windows/
+          cd release/windows && sha256sum -- *.exe > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with: { name: opportunex-windows, path: release/windows/, if-no-files-found: error }

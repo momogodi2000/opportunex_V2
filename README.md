@@ -5,10 +5,11 @@ Auteur : **ING Momo Godi Yvan**, ETS Monthe Network. Licence : AGPL-3.0-only.
 | Dossier | Contenu |
 |---|---|
 | `opportunex-core` | Moteur commun : recherche, score, orientation, CV, automatisation, bouclier, coffre, journal, base chiffrée |
-| `opportunex-dons` | Service de dons GeniusPay |
+| `apps/bureau-mobile` | Application Windows/Linux (Tauri, Next.js) |
+| `opportunex-dons` | Ancien service de dons, retiré (historique) |
 | `data` | 48 métiers, 96 projets, 195 synonymes, 110 sources et ESCO (données : CC BY-SA 4.0, conditions des sources à respecter) |
 | `exemples` | Profil fictif pour créer un CV |
-| `infra` | Conteneur, HTTPS, sauvegarde et restauration |
+| `infra` | Ancien déploiement du service de dons (historique) |
 
 ## Construire sous Windows
 
@@ -33,10 +34,23 @@ exigence par exigence est dans `docs/verification/requirements.csv`.
     cargo run --release -p opportunex-core -- orienter "Excel, statistiques" données
     cargo run --release -p opportunex-core -- cv exemples/profil_fictif.json cv.docx "Stage : Excel, SQL, Python"
 
-Portail officiel : monthenetwork.com
+Portail officiel : https://monthenetwork.com (téléchargements, mises à jour, dons). Voir
+`docs/OFFICIAL_PORTAL.md`. Installation : `docs/install/`.
+
+## Installateur
+
+    . .\scripts\build-env.ps1
+    cd apps\bureau-mobile
+    npm ci
+    $env:MONTHE_UPDATE_PUBKEY = "<clé publique du portail, base64>"   # facultatif
+    npx tauri build --bundles nsis
+
+Linux : flux GitHub `installateurs` (ou les mêmes commandes sous Linux avec
+`--bundles deb,appimage`).
 
 ## État
 
-Le moteur et le service de dons sont testés sous Linux. L'orientation, le CV Word et les règles d'automatisation sont testés ; aucun courriel n'est encore envoyé. Dans `sources.tsv`, une source « à vérifier » ne doit pas être activée. Les écrans Tauri et Next.js, la collecte réseau complète et les paquets Windows, Linux et Android restent à produire. GeniusPay a été simulé : aucun paiement réel n'a été effectué.
-
-Avant publication, ajouter le texte officiel complet de l'AGPL v3 dans un fichier `LICENSE`.
+4.0.0-dev.1, préversion. Le moteur est testé par `cargo test --workspace`. Restent à faire :
+signature des installateurs, essais manuels sous Linux, Android, envoi de courriels (les
+règles d'automatisation n'en envoient pas). Dans `sources.tsv`, une source « à vérifier » ne
+doit pas être activée. L'état exigence par exigence : `docs/verification/requirements.csv`.

@@ -3,7 +3,7 @@ use ed25519_dalek::{Signature, VerifyingKey};
 use rusqlite::params;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::{collections::HashMap, time::Duration};
+use std::{collections::HashMap, sync::OnceLock, time::Duration};
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum State {
@@ -143,9 +143,21 @@ pub enum ServiceError {
 impl Service {
     /// Rien n'est proposé tant que les deux réglages ne sont pas présents et valides.
     pub fn from_env(env: &HashMap<String, String>) -> Option<Self> {
-        let url = env.get("OPX_DONS_URL")?.trim_end_matches('/');
-        let local = url.starts_with("http://127.0.0.1:");
-        if !url.starts_with("https://") && !local {
+        let url = env
+            .get("OPX_DONS_URL")
+            .map(String::as_str)
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or("https://monthenetwork.com/api")
+            .trim_end_matches('/');
+        let parsed = url::Url::parse(url).ok()?;
+        let local = cfg!(debug_assertions)
+            && parsed.scheme() == "http"
+            && parsed.host_str() == Some("127.0.0.1")
+            && parsed.username().is_empty()
+            && parsed.password().is_none()
+            && parsed.query().is_none()
+            && parsed.fragment().is_none();
+        if url != "https://monthenetwork.com/api" && !local {
             return None;
         }
         let key: [u8; 32] = hex::decode(env.get("OPX_DONS_CLE_PUBLIQUE")?)
@@ -158,11 +170,17 @@ impl Service {
         })
     }
 
-    fn client() -> Result<reqwest::blocking::Client, ServiceError> {
-        reqwest::blocking::Client::builder()
-            .timeout(Duration::from_secs(25))
-            .redirect(reqwest::redirect::Policy::none())
-            .build()
+    fn client() -> Result<&'static reqwest::blocking::Client, ServiceError> {
+        static CLIENT: OnceLock<Result<reqwest::blocking::Client, ()>> = OnceLock::new();
+        CLIENT
+            .get_or_init(|| {
+                reqwest::blocking::Client::builder()
+                    .timeout(Duration::from_secs(25))
+                    .redirect(reqwest::redirect::Policy::none())
+                    .build()
+                    .map_err(|_| ())
+            })
+            .as_ref()
             .map_err(|_| ServiceError::Unreachable)
     }
 
@@ -184,7 +202,7 @@ impl Service {
         amount: u32,
         country: &str,
     ) -> Result<Option<String>, ServiceError> {
-        let body = serde_json::json!({ "id": id, "montant": amount, "pays": country });
+        let body = serde_json::json!({ "id": id, "app": "opportunex", "montant": amount, "pays": country });
         let v = Self::json(
             Self::client()?
                 .post(format!("{}/v1/dons", self.url))
@@ -221,7 +239,10 @@ impl Service {
         receipt
             .verify(&bytes, &self.key)
             .map_err(|_| ServiceError::Receipt)?;
-        if receipt.donation != gift.id || receipt.amount != gift.amount {
+        if receipt.donation != gift.id
+            || receipt.amount != gift.amount
+            || Some(receipt.currency.as_str()) != currency(&gift.country)
+        {
             return Err(ServiceError::Receipt);
         }
         let text = serde_json::to_string(&receipt).map_err(|_| ServiceError::Receipt)?;

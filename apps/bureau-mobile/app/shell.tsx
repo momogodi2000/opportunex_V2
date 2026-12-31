@@ -14,6 +14,7 @@ import Home from "./screens/home";
 import Settings from "./screens/settings";
 import Sources from "./screens/sources";
 import Support from "./screens/support";
+import { OfficialPortal } from "./official-portal";
 import Safety from "./screens/safety";
 import Palette from "./palette";
 import Freelance from "./screens/freelance";
@@ -149,6 +150,7 @@ export default function Shell({ status, leave, changeLang }: {
         </button>
       </nav>
       <main className="page" id="content" ref={main} tabIndex={-1}>
+        <OfficialPortal en={lang === "en"} />
         <div className="page-inner" key={page}>{content()}</div>
       </main>
     </div>

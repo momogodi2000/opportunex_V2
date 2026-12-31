@@ -2,7 +2,7 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Opportunex",
   "identifier": "com.monthenetwork.opportunex",
-  "version": "4.0.0-dev",
+  "version": "4.0.0-dev.1",
   "build": {
     "frontendDist": "../out",
     "devUrl": "http://localhost:3000",
@@ -10,7 +10,15 @@
     "beforeBuildCommand": "npm run build"
   },
   "app": {
-    "windows": [{ "title": "Opportunex", "width": 1100, "height": 760, "minWidth": 360, "minHeight": 560 }],
+    "windows": [
+      {
+        "title": "Opportunex",
+        "width": 1100,
+        "height": 760,
+        "minWidth": 360,
+        "minHeight": 560
+      }
+    ],
     "security": {
       "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost; img-src 'self' data:; font-src 'self'; object-src 'none'; frame-src 'none'"
     }
@@ -19,8 +27,33 @@
     "active": true,
     "targets": "all",
     "publisher": "ETS Monthe Network",
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico"],
-    "windows": { "nsis": { "installMode": "currentUser", "languages": ["French", "English"], "displayLanguageSelector": true } },
-    "android": { "minSdkVersion": 26 }
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "French",
+          "English"
+        ],
+        "displayLanguageSelector": true,
+        "installerIcon": "icons/icon.ico",
+        "installerHooks": "windows/hooks.nsh"
+      }
+    },
+    "android": {
+      "minSdkVersion": 26
+    },
+    "homepage": "https://monthenetwork.com",
+    "copyright": "© 2026 Momo Godi Yvan, ETS Monthe Network",
+    "license": "AGPL-3.0-only",
+    "licenseFile": "../../../LICENSE",
+    "category": "Productivity",
+    "shortDescription": "Recherche d'opportunités, CV et suivi, hors ligne",
+    "longDescription": "Opportunex, par ETS Monthe Network : recherche et suivi d'opportunités, vérification anti-arnaque, orientation et CV. Les données restent chiffrées sur votre appareil. Opportunities, scam checks, career guidance and CV, stored encrypted on your device."
   }
 }

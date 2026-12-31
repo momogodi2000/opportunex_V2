@@ -40,6 +40,7 @@ pub mod store;
 pub mod summary;
 pub mod text;
 pub mod tracking;
+pub mod update;
 pub mod usage;
 pub mod vault;
 pub mod vaultdocs;

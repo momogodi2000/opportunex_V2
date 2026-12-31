@@ -12,6 +12,20 @@ use tauri::{AppHandle, State};
 type Result<T> = std::result::Result<T, Failure>;
 type Shared<'a> = State<'a, Arc<App>>;
 
+/// Opens only the official download or donation page; GeniusPay secrets remain on the portal.
+#[tauri::command]
+pub fn portal_open(page: String) -> Result<()> {
+    crate::work::open_url(portal_page(&page).ok_or_else(|| Failure::code("address"))?)
+}
+
+fn portal_page(page: &str) -> Option<&'static str> {
+    Some(match page {
+        "downloads" => "https://monthenetwork.com/fr/opportunex/download",
+        "donate" => "https://monthenetwork.com/donate.html?app=opportunex",
+        _ => return None,
+    })
+}
+
 fn service(handle: &AppHandle) -> Result<Option<Service>> {
     let text = std::fs::read_to_string(crate::assistant::file(handle)?).unwrap_or_default();
     Ok(Service::from_env(&crate::assistant::with_built_in(
@@ -102,4 +116,16 @@ pub async fn gift_check(app: Shared<'_>, handle: AppHandle, gift: String) -> Res
         })
     })
     .await
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn seules_les_pages_officielles_s_ouvrent() {
+        for page in ["downloads", "donate"] {
+            let url = super::portal_page(page).unwrap();
+            assert!(url.starts_with("https://monthenetwork.com/"));
+        }
+        assert_eq!(super::portal_page("https://ailleurs.example"), None);
+    }
 }

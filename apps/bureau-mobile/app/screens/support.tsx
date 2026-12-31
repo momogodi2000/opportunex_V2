@@ -24,6 +24,7 @@ export default function Support() {
     <>
       <h1>{t("navSupport")}</h1>
       <p className="muted">{t("supportIntro")}</p>
+      <button disabled={busy} onClick={() => void run(() => invoke("portal_open", { page: "donate" }))}>{lang === "fr" ? "Faire un don sur le portail officiel (GeniusPay)" : "Donate on the official portal (GeniusPay)"}</button>
       <label className="check">
         <input type="checkbox" id="remind" defaultChecked={window.localStorage.getItem("giftReminder") !== null} onChange={(e) => {
           if (e.target.checked) window.localStorage.setItem("giftReminder", "");
@@ -31,7 +32,7 @@ export default function Support() {
         }} />
         {t("giftRemindMe")}
       </label>
-      {!view.open ? <p className="notice">{t("supportClosed")}</p> : (
+      {view.open && (
         <form className="setting" onSubmit={(e) => {
           e.preventDefault();
           const amount = Number(field(e.currentTarget, "amount"));

@@ -1,4 +1,9 @@
-# Service de dons Opportunex
+# Service de dons Opportunex (historique, retiré)
+
+> **Retiré.** Les paiements GeniusPay appartiennent au seul portail
+> https://monthenetwork.com. Ne déployez pas ce service pour de nouveaux dons. Il reste ici
+> pour rapprocher un ancien historique (`OPX_SERVICE_HISTORIQUE=oui`). Ne supprimez ni sa
+> base ni son `.env`. / Retired: kept only to reconcile past history.
 
 Seul GeniusPay est utilisé (API V2, page de paiement hébergée : Mobile Money et carte).
 La clé secrète reste sur ce serveur ; l'application n'en reçoit aucune.
