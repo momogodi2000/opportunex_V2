@@ -39,6 +39,15 @@ jobs:
           mkdir -p release/linux
           cp target/release/bundle/deb/*.deb target/release/bundle/appimage/*.AppImage release/linux/
           cd release/linux && sha256sum -- *.deb *.AppImage > SHA256SUMS
+      - name: Signer les empreintes (seulement si une clé GPG est configurée)
+        env:
+          GPG_KEY: ${{ secrets.LINUX_GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.LINUX_GPG_PASSPHRASE }}
+        run: |
+          if [ -z "$GPG_KEY" ]; then echo "Aucune clé GPG : empreintes non signées."; exit 0; fi
+          printf '%s' "$GPG_KEY" | gpg --batch --import
+          printf '%s' "$GPG_PASSPHRASE" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 \
+            --armor --detach-sign release/linux/SHA256SUMS
       - uses: actions/upload-artifact@v4
         with: { name: opportunex-linux, path: release/linux/, if-no-files-found: error }
   windows:
@@ -53,11 +62,17 @@ jobs:
       - run: npm run build
         working-directory: apps/bureau-mobile
       - run: cargo test --workspace --locked
-      - run: npx tauri build --bundles nsis
-        working-directory: apps/bureau-mobile
+      # Signé seulement si un certificat est configuré (docs/install/signing.md).
+      - run: ./scripts/build-windows.ps1
+        shell: pwsh
         env:
           OPX_GEMINI_KEY: ${{ secrets.OPX_GEMINI_KEY }}
           MONTHE_UPDATE_PUBKEY: ${{ vars.MONTHE_UPDATE_PUBKEY }}
+          OPX_SIGN_COMMAND: ${{ secrets.OPX_SIGN_COMMAND }}
+          OPX_SIGN_THUMBPRINT: ${{ secrets.OPX_SIGN_THUMBPRINT }}
+          OPX_SIGN_TIMESTAMP_URL: ${{ secrets.OPX_SIGN_TIMESTAMP_URL }}
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
       - name: Installer en silence, lancer, désinstaller
         shell: pwsh
         run: |

@@ -1,6 +1,7 @@
 //! Dons et demandes d'assistance envoyés au portail officiel, seulement quand la personne
 //! le demande. Aucun moyen de paiement ni secret ici : le portail fait tout.
 use crate::{donation, donation::State, update};
+use base64::{engine::general_purpose::STANDARD, Engine};
 use reqwest::{blocking::Client, redirect::Policy};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -8,6 +9,9 @@ use std::{io::Read, time::Duration};
 use url::Url;
 
 const MAX_ANSWER: u64 = 64 * 1024;
+pub const MAX_FILES: usize = 2;
+/// Total des pièces jointes, avant encodage.
+pub const MAX_FILES_BYTES: usize = 2 * 1024 * 1024;
 const CATEGORIES: [&str; 8] = [
     "general", "install", "update", "bug", "payment", "feature", "security", "info",
 ];
@@ -26,6 +30,10 @@ pub enum PortalError {
     Conflict,
     #[error("réponse du portail refusée")]
     Answer,
+    #[error("pièce jointe refusée")]
+    Attachment,
+    #[error("pièces jointes trop lourdes")]
+    TooLarge,
 }
 impl PortalError {
     pub fn code(&self) -> &'static str {
@@ -36,6 +44,8 @@ impl PortalError {
             PortalError::Closed => "portalclosed",
             PortalError::Conflict => "portalconflict",
             PortalError::Answer => "portalanswer",
+            PortalError::Attachment => "portalattachment",
+            PortalError::TooLarge => "portaltoolarge",
         }
     }
 }
@@ -61,12 +71,28 @@ pub fn trusted_checkout(address: &str) -> bool {
     })
 }
 
+/// Le code d'un refus 400 distingue les pièces jointes du reste de la saisie.
+fn refusal(response: reqwest::blocking::Response) -> PortalError {
+    let mut bytes = vec![];
+    let _ = response.take(MAX_ANSWER).read_to_end(&mut bytes);
+    match serde_json::from_slice::<Value>(&bytes)
+        .ok()
+        .and_then(|v| v["error"].as_str().map(str::to_owned))
+        .as_deref()
+    {
+        Some("invalid_attachment") => PortalError::Attachment,
+        Some("too_large") => PortalError::TooLarge,
+        _ => PortalError::Input,
+    }
+}
+
 fn call(base: &Url, path: &str, body: Option<&Value>) -> Result<Value, PortalError> {
     let https_only = base.scheme() == "https";
     let client = Client::builder()
         .user_agent(concat!("Opportunex/", env!("CARGO_PKG_VERSION")))
         .connect_timeout(Duration::from_secs(15))
-        .timeout(Duration::from_secs(30))
+        // Laisse le temps d'envoyer les pièces jointes sur un réseau lent.
+        .timeout(Duration::from_secs(120))
         .https_only(https_only)
         // Un envoi ne suit jamais une redirection.
         .redirect(Policy::none())
@@ -84,7 +110,9 @@ fn call(base: &Url, path: &str, body: Option<&Value>) -> Result<Value, PortalErr
     let status = response.status().as_u16();
     match status {
         200 | 201 => {}
-        400 | 413 | 415 | 422 => return Err(PortalError::Input),
+        413 => return Err(PortalError::TooLarge),
+        400 => return Err(refusal(response)),
+        415 | 422 => return Err(PortalError::Input),
         409 => return Err(PortalError::Conflict),
         429 => return Err(PortalError::Busy),
         503 => return Err(PortalError::Closed),
@@ -196,6 +224,39 @@ pub struct Ticket {
     pub subject: String,
     pub message: String,
     pub locale: String,
+    /// Seulement les fichiers choisis par la personne.
+    #[serde(default)]
+    pub attachments: Vec<Attachment>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct Attachment {
+    pub name: String,
+    pub data: Vec<u8>,
+}
+
+impl Attachment {
+    /// Type déduit du nom et confirmé par le contenu : PNG, JPEG, PDF ou texte UTF-8.
+    fn kind(&self) -> Option<&'static str> {
+        let name = &self.name;
+        let plain = !name.is_empty()
+            && name.chars().count() <= 100
+            && !name.starts_with('.')
+            && !name.chars().any(|c| c.is_control() || "/\\:".contains(c));
+        let extension = name.rsplit_once('.')?.1.to_ascii_lowercase();
+        let d = self.data.as_slice();
+        let (kind, ok) = match extension.as_str() {
+            "png" => ("image/png", d.starts_with(b"\x89PNG\r\n\x1a\n")),
+            "jpg" | "jpeg" => ("image/jpeg", d.starts_with(&[0xff, 0xd8, 0xff])),
+            "pdf" => ("application/pdf", d.starts_with(b"%PDF-")),
+            "txt" | "log" => (
+                "text/plain",
+                !d.contains(&0) && std::str::from_utf8(d).is_ok(),
+            ),
+            _ => return None,
+        };
+        (plain && ok && !d.is_empty()).then_some(kind)
+    }
 }
 
 #[derive(Debug, PartialEq, Deserialize, Serialize)]
@@ -237,6 +298,23 @@ pub fn ticket_body(t: &Ticket, os: &str, diagnostics: Option<&str>) -> Result<Va
     }
     if let Some(d) = diagnostics {
         body["diagnostics"] = d.into();
+    }
+    if !t.attachments.is_empty() {
+        if t.attachments.len() > MAX_FILES {
+            return Err(PortalError::Attachment);
+        }
+        if t.attachments.iter().map(|a| a.data.len()).sum::<usize>() > MAX_FILES_BYTES {
+            return Err(PortalError::TooLarge);
+        }
+        let files = t
+            .attachments
+            .iter()
+            .map(|a| {
+                let kind = a.kind().ok_or(PortalError::Attachment)?;
+                Ok(json!({"name": a.name, "type": kind, "data": STANDARD.encode(&a.data)}))
+            })
+            .collect::<Result<Vec<_>, PortalError>>()?;
+        body["attachments"] = files.into();
     }
     Ok(body)
 }

@@ -127,7 +127,8 @@ pub async fn support_send(app: Shared<'_>, ticket: Ticket, diagnostics: bool) ->
         let sent = portal::send_ticket(&origin()?, &body).map_err(failed)?;
         // La demande est partie : un journal impossible à écrire ne doit pas le masquer.
         let _ = with(&app, |s| {
-            privacy::record(&s.store, "portal_ticket", &ticket.category, crate::now())?;
+            let detail = format!("{} ({})", ticket.category, ticket.attachments.len());
+            privacy::record(&s.store, "portal_ticket", &detail, crate::now())?;
             Ok(())
         });
         Ok(sent)
