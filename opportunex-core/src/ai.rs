@@ -8,7 +8,7 @@ use std::{collections::HashMap, io::Read, time::Duration};
 const CLAUDE_URL: &str = "https://api.anthropic.com/v1/messages";
 const CLAUDE_MODEL: &str = "claude-opus-5-5";
 const GEMINI_URL: &str = "https://generativelanguage.googleapis.com/v1beta";
-const GEMINI_MODEL: &str = "gemini-flash-latest";
+const GEMINI_MODEL: &str = "gemini-flash-lite-latest";
 const OPENAI_URL: &str = "https://api.openai.com/v1";
 /// Attente avant le seul nouvel essai quand le service est saturé.
 const RETRY_AFTER: Duration = Duration::from_secs(2);

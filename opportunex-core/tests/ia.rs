@@ -115,7 +115,7 @@ fn i02_gemini_compatible_openai_et_nouvel_essai() {
     // Une adresse en clair hors de l'appareil est écartée.
     let found = ai::providers(&env);
     assert_eq!(found.len(), 1);
-    assert_eq!(found[0].name(), "Google Gemini (gemini-flash-latest)");
+    assert_eq!(found[0].name(), "Google Gemini (gemini-flash-lite-latest)");
     let bad = ai::parse_env("GEMINI_API_KEY=g\nGEMINI_MODEL=../x?y\n");
     assert!(ai::providers(&bad).is_empty());
 
