@@ -1,0 +1,42 @@
+name: linux
+on:
+  push: { branches: [v4-dev] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  paquets:
+    # 22.04 : les paquets restent installables sur des distributions plus anciennes.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal
+      - run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential file libssl-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev patchelf rpm xvfb
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: apps/bureau-mobile/package-lock.json }
+      - run: npm ci
+        working-directory: apps/bureau-mobile
+      - run: npm run build
+        working-directory: apps/bureau-mobile
+      - run: cargo test --workspace --locked
+      - run: npx tauri build --bundles deb,rpm,appimage
+        working-directory: apps/bureau-mobile
+        # Facultatif : sans ces réglages du dépôt, la version se construit sans eux.
+        env:
+          OPX_GEMINI_KEY: ${{ secrets.OPX_GEMINI_KEY }}
+          OPX_DONS_URL: ${{ vars.OPX_DONS_URL }}
+          OPX_DONS_CLE_PUBLIQUE: ${{ vars.OPX_DONS_CLE_PUBLIQUE }}
+      - name: Installer le paquet DEB et vérifier que l'application reste ouverte
+        run: |
+          sudo apt-get install -y ./target/release/bundle/deb/*.deb
+          binaire=$(dpkg -L "$(dpkg-deb -f target/release/bundle/deb/*.deb Package)" | grep '^/usr/bin/' | head -1)
+          set +e
+          timeout 20 xvfb-run -a "$binaire"
+          code=$?
+          test "$code" -eq 124 || { echo "arrêt inattendu : $code"; exit 1; }
+      - name: Rassembler les paquets et leurs empreintes
+        run: |
+          mkdir -p release/linux
+          cp target/release/bundle/deb/*.deb target/release/bundle/rpm/*.rpm target/release/bundle/appimage/*.AppImage release/linux/
+          cd release/linux && sha256sum * > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: opportunex-linux, path: release/linux/, if-no-files-found: error }

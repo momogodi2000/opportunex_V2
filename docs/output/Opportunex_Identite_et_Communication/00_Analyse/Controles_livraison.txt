@@ -1,0 +1,9 @@
+CONTRÔLES DE LIVRAISON
+Six PDF sources : copies binaires identiques aux originaux.
+Logo : même image extraite des six couvertures, 400 x 400 px, RGBA.
+PDF de synthèse : 42 pages, sections accessibles par signets.
+PDF éditoriaux : rendu Poppler et inspection des planches de contrôle.
+Prototype : 10 vues bureau, 10 vues téléphone, aucun débordement horizontal à 390 px, aucune erreur JavaScript détectée.
+Actions fictives vérifiées : suivre une fiche, bloquer une simulation d'envoi, arrêter la simulation.
+Liens HTML statiques : fichiers locaux présents.
+Périmètre : livrables de communication ; les tests Rust n'ont pas été rejoués.

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-saved-list"
+description = "Enables the saved_list command without any pre-configured scope."
+commands.allow = ["saved_list"]
+
+[[permission]]
+identifier = "deny-saved-list"
+description = "Denies the saved_list command without any pre-configured scope."
+commands.deny = ["saved_list"]

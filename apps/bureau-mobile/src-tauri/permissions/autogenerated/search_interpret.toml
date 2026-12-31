@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-search-interpret"
+description = "Enables the search_interpret command without any pre-configured scope."
+commands.allow = ["search_interpret"]
+
+[[permission]]
+identifier = "deny-search-interpret"
+description = "Denies the search_interpret command without any pre-configured scope."
+commands.deny = ["search_interpret"]

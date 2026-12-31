@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-backup-view"
+description = "Enables the backup_view command without any pre-configured scope."
+commands.allow = ["backup_view"]
+
+[[permission]]
+identifier = "deny-backup-view"
+description = "Denies the backup_view command without any pre-configured scope."
+commands.deny = ["backup_view"]

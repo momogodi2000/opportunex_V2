@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-scam-check"
+description = "Enables the scam_check command without any pre-configured scope."
+commands.allow = ["scam_check"]
+
+[[permission]]
+identifier = "deny-scam-check"
+description = "Denies the scam_check command without any pre-configured scope."
+commands.deny = ["scam_check"]

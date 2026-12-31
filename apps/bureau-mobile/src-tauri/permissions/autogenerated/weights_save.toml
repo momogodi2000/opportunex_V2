@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-weights-save"
+description = "Enables the weights_save command without any pre-configured scope."
+commands.allow = ["weights_save"]
+
+[[permission]]
+identifier = "deny-weights-save"
+description = "Denies the weights_save command without any pre-configured scope."
+commands.deny = ["weights_save"]

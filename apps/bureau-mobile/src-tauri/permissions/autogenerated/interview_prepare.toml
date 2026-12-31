@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-interview-prepare"
+description = "Enables the interview_prepare command without any pre-configured scope."
+commands.allow = ["interview_prepare"]
+
+[[permission]]
+identifier = "deny-interview-prepare"
+description = "Denies the interview_prepare command without any pre-configured scope."
+commands.deny = ["interview_prepare"]

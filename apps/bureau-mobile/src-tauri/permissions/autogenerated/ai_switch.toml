@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-ai-switch"
+description = "Enables the ai_switch command without any pre-configured scope."
+commands.allow = ["ai_switch"]
+
+[[permission]]
+identifier = "deny-ai-switch"
+description = "Denies the ai_switch command without any pre-configured scope."
+commands.deny = ["ai_switch"]

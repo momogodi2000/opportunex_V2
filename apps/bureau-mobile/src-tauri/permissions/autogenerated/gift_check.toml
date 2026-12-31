@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-gift-check"
+description = "Enables the gift_check command without any pre-configured scope."
+commands.allow = ["gift_check"]
+
+[[permission]]
+identifier = "deny-gift-check"
+description = "Denies the gift_check command without any pre-configured scope."
+commands.deny = ["gift_check"]

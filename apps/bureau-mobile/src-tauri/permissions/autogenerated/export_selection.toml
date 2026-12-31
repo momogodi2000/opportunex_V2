@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-export-selection"
+description = "Enables the export_selection command without any pre-configured scope."
+commands.allow = ["export_selection"]
+
+[[permission]]
+identifier = "deny-export-selection"
+description = "Denies the export_selection command without any pre-configured scope."
+commands.deny = ["export_selection"]

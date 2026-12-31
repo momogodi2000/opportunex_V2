@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-dossier-view"
+description = "Enables the dossier_view command without any pre-configured scope."
+commands.allow = ["dossier_view"]
+
+[[permission]]
+identifier = "deny-dossier-view"
+description = "Denies the dossier_view command without any pre-configured scope."
+commands.deny = ["dossier_view"]

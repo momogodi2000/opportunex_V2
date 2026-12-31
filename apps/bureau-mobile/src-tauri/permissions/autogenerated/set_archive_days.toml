@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-archive-days"
+description = "Enables the set_archive_days command without any pre-configured scope."
+commands.allow = ["set_archive_days"]
+
+[[permission]]
+identifier = "deny-set-archive-days"
+description = "Denies the set_archive_days command without any pre-configured scope."
+commands.deny = ["set_archive_days"]

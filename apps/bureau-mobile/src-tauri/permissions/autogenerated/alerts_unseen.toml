@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-alerts-unseen"
+description = "Enables the alerts_unseen command without any pre-configured scope."
+commands.allow = ["alerts_unseen"]
+
+[[permission]]
+identifier = "deny-alerts-unseen"
+description = "Denies the alerts_unseen command without any pre-configured scope."
+commands.deny = ["alerts_unseen"]

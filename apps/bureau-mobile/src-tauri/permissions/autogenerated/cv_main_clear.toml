@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-cv-main-clear"
+description = "Enables the cv_main_clear command without any pre-configured scope."
+commands.allow = ["cv_main_clear"]
+
+[[permission]]
+identifier = "deny-cv-main-clear"
+description = "Denies the cv_main_clear command without any pre-configured scope."
+commands.deny = ["cv_main_clear"]

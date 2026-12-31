@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-opportunity-add"
+description = "Enables the opportunity_add command without any pre-configured scope."
+commands.allow = ["opportunity_add"]
+
+[[permission]]
+identifier = "deny-opportunity-add"
+description = "Denies the opportunity_add command without any pre-configured scope."
+commands.deny = ["opportunity_add"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-privacy-erase"
+description = "Enables the privacy_erase command without any pre-configured scope."
+commands.allow = ["privacy_erase"]
+
+[[permission]]
+identifier = "deny-privacy-erase"
+description = "Denies the privacy_erase command without any pre-configured scope."
+commands.deny = ["privacy_erase"]

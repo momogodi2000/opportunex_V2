@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-interview-clarity"
+description = "Enables the interview_clarity command without any pre-configured scope."
+commands.allow = ["interview_clarity"]
+
+[[permission]]
+identifier = "deny-interview-clarity"
+description = "Denies the interview_clarity command without any pre-configured scope."
+commands.deny = ["interview_clarity"]

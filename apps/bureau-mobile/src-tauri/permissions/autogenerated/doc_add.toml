@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-doc-add"
+description = "Enables the doc_add command without any pre-configured scope."
+commands.allow = ["doc_add"]
+
+[[permission]]
+identifier = "deny-doc-add"
+description = "Denies the doc_add command without any pre-configured scope."
+commands.deny = ["doc_add"]

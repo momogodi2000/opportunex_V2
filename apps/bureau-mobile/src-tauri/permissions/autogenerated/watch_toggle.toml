@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-watch-toggle"
+description = "Enables the watch_toggle command without any pre-configured scope."
+commands.allow = ["watch_toggle"]
+
+[[permission]]
+identifier = "deny-watch-toggle"
+description = "Denies the watch_toggle command without any pre-configured scope."
+commands.deny = ["watch_toggle"]

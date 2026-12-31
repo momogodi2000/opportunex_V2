@@ -1,0 +1,7 @@
+{"name":"Nadège Exemple","target":"Stage en analyse de données","email":"nadege.exemple@example.org","phone":"+237 600 00 00 00","city":"Yaoundé","links":["https://example.org/nadege"],
+"summary":"Étudiante en statistiques. Deux projets menés à terme avec des données ouvertes. Recherche un premier stage de trois mois.",
+"skills":["Tableur","SQL","Statistiques","Visualisation de données","Rédaction de rapports"],
+"projects":[{"title":"Étude des prix du marché","place":"Projet personnel","from":"09/2026","to":"11/2026","facts":["Relevé de 30 prix par semaine pendant huit semaines dans un tableur.","Présentation des écarts avec quatre graphiques commentés."]},{"title":"Analyse de données publiques","place":"Projet universitaire","from":"03/2026","to":"05/2026","facts":["Création de six requêtes SQL et d'un rapport de dix pages."]}],
+"experience":[],
+"education":[{"title":"Licence en statistiques","place":"Université, Yaoundé","from":"10/2024","to":"en cours","facts":[]}],
+"languages":["Français : langue maternelle","Anglais : B1"]}

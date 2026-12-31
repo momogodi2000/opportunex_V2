@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-letter-export"
+description = "Enables the letter_export command without any pre-configured scope."
+commands.allow = ["letter_export"]
+
+[[permission]]
+identifier = "deny-letter-export"
+description = "Denies the letter_export command without any pre-configured scope."
+commands.deny = ["letter_export"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-cv-save"
+description = "Enables the cv_save command without any pre-configured scope."
+commands.allow = ["cv_save"]
+
+[[permission]]
+identifier = "deny-cv-save"
+description = "Denies the cv_save command without any pre-configured scope."
+commands.deny = ["cv_save"]
