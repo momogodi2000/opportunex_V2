@@ -176,16 +176,16 @@ EF-18.12,D1,16,S,Consulter et exporter les journaux techniques expurgés pour le
 EF-18.13,D1,16,S,Raccourcis clavier configurables et palette de commandes,windows;linux;android,app/palette.tsx Ctrl+K,vault.mjs,docs/verification/evidence/2026-12-29-windows-debug-protection/31-palette.png,partial,Shortcuts are not configurable
 EF-18.14,D1,16,S,Assistant de premier lancement et visite guidée,windows;linux;android,screens/guide.tsx,none,docs/verification/evidence/2026-12-30-windows-debug-pertinence-partage/e2e.log,implemented,No guided tour; first-steps card not checked separately
 EF-19.01,D1,16,M,Afficher un bouton « Soutenir Opportunex » sans jamais bloquer une fonction,windows;linux;android,Support page in navigation,vault.mjs,docs/verification/evidence/2026-12-30-windows-debug-support-resume/e2e.log,verified_windows_debug,
-EF-19.02,D1,16,M,"Proposer 500, 1 000, 2 500, 5 000 FCFA et un montant libre de 200 à 500 000 FCFA",windows;linux;android,donation.rs bounds,t17_don_hors_ligne,,engine_partial,
-EF-19.03,D1,16,M,"Vérifier la connexion ; sans réseau, garder l’intention et proposer de reprendre au retour, sans débit automatique",windows;linux;android,donation.rs Intent,t17_don_hors_ligne,,engine_partial,
-EF-19.04,D1,16,M,"Lancer la page de paiement GeniusPay dans le navigateur du système, sur ordinateur et sur Android",windows;linux;android,screens/support.tsx + support.rs gift_pay opens the GeniusPay hosted checkout,dons.rs (GeniusPay simulated),,partial,"Pages GeniusPay réelles créées le 2026-12-31 (200 XAF, 5 EUR), sans paiement ; service de dons non hébergé"
+EF-19.02,D1,16,M,"Proposer 500, 1 000, 2 500, 5 000 FCFA et un montant libre de 200 à 500 000 FCFA",windows;linux;android,apps/bureau-mobile/app/screens/support.tsx; opportunex-core/src/portal.rs; payment itself on the portal,portail.rs p02,,implemented,Tested against a local stand-in only; no real portal call or payment
+EF-19.03,D1,16,M,"Vérifier la connexion ; sans réseau, garder l’intention et proposer de reprendre au retour, sans débit automatique",windows;linux;android,apps/bureau-mobile/app/screens/support.tsx; opportunex-core/src/portal.rs; payment itself on the portal,portail.rs p03,,implemented,Tested against a local stand-in only; no real portal call or payment
+EF-19.04,D1,16,M,"Lancer la page de paiement GeniusPay dans le navigateur du système, sur ordinateur et sur Android",windows;linux;android,apps/bureau-mobile/app/screens/support.tsx; opportunex-core/src/portal.rs; payment itself on the portal,portail.rs p01,,implemented,Tested against a local stand-in only; no real portal call or payment
 EF-19.05,D1,17,M,Accepter Mobile Money et carte bancaire selon les moyens ouverts sur le compte marchand,windows;linux;android,GeniusPay merchant account,,,external,Mobile Money et carte proposés sur la page réelle ; aucun paiement effectué
-EF-19.06,D1,17,M,"Suivre l’état : à payer, en cours, reçu, échoué, annulé, expiré, remboursé",windows;linux;android,donation.rs State,t17_don_hors_ligne,,engine_partial,
-EF-19.07,D1,17,M,Confirmer un don seulement après relecture chez GeniusPay ; un message ou une page de retour ne suffit pas,windows;linux;android,opportunex-dons/src/lib.rs refresh (GeniusPay simulated),avis_signe_mais_paiement_non_confirme,,service,
-EF-19.08,D1,17,M,"Remettre un reçu signé, vérifiable hors ligne et exportable en PDF",windows;linux;android,opportunex-dons signed receipt (no PDF export),don_complet_avec_recu_signe,,service,
-EF-19.09,D1,17,M,Empêcher un second paiement après un double clic ou une coupure,windows;linux;android,opportunex-dons create,double_clic_un_seul_paiement,,service,
-EF-19.10,D1,17,M,"Permettre un don anonyme ; ne demander ni compte Opportunex, ni profil",windows;linux;android,opportunex-dons (id and amount only),don_complet_avec_recu_signe,,service,
-EF-19.11,D1,17,M,Publier le total reçu et son usage sans aucun nom de donateur,windows;linux;android,"opportunex-dons transparency (totals only, no usage)",don_complet_avec_recu_signe,,service,
+EF-19.06,D1,17,M,"Suivre l’état : à payer, en cours, reçu, échoué, annulé, expiré, remboursé",windows;linux;android,apps/bureau-mobile/app/screens/support.tsx; opportunex-core/src/portal.rs; payment itself on the portal,portail.rs p02,,implemented,Tested against a local stand-in only; no real portal call or payment
+EF-19.07,D1,17,M,Confirmer un don seulement après relecture chez GeniusPay ; un message ou une page de retour ne suffit pas,windows;linux;android,apps/bureau-mobile/app/screens/support.tsx; opportunex-core/src/portal.rs; payment itself on the portal,portail.rs p02,,implemented,Tested against a local stand-in only; no real portal call or payment
+EF-19.08,D1,17,M,"Remettre un reçu signé, vérifiable hors ligne et exportable en PDF",windows;linux;android,Portal (monthenetwork.com); removed from the desktop repository,,,moved_to_portal,To be verified on the portal
+EF-19.09,D1,17,M,Empêcher un second paiement après un double clic ou une coupure,windows;linux;android,apps/bureau-mobile/app/screens/support.tsx; opportunex-core/src/portal.rs; payment itself on the portal,portail.rs p03,,implemented,Tested against a local stand-in only; no real portal call or payment
+EF-19.10,D1,17,M,"Permettre un don anonyme ; ne demander ni compte Opportunex, ni profil",windows;linux;android,apps/bureau-mobile/app/screens/support.tsx; opportunex-core/src/portal.rs; payment itself on the portal,portail.rs p01,,implemented,Tested against a local stand-in only; no real portal call or payment
+EF-19.11,D1,17,M,Publier le total reçu et son usage sans aucun nom de donateur,windows;linux;android,Portal (monthenetwork.com); removed from the desktop repository,,,moved_to_portal,To be verified on the portal
 EF-19.12,D1,17,C,"Proposer un rappel de don mensuel, désactivé par défaut et sans prélèvement automatique",windows;linux;android,support.tsx reminder; home.tsx,vault.mjs,docs/verification/evidence/2026-12-30-windows-debug-support-resume/e2e.log,verified_windows_debug,
 EF-20.01,D1,17,M,"Analyser chaque annonce collectée ou collée par l’utilisateur, sans connexion",windows;linux;android,"opportunex-core/src (veille.rs, fetch.rs et moteurs) ; apps/bureau-mobile/app/screens",opportunex-core/tests; apps/bureau-mobile/e2e/vault.mjs,docs/verification/evidence/2026-12-29-windows-debug-modules/resultats.md,partial,"Message collé et fiche ouverte ; pas d’analyse à la collecte ; Linux, Android et version installée non essayés"
 EF-20.02,D1,17,M,"Expliquer chaque signal : paiement demandé, code secret, adresse gratuite, urgence, sélection sans entretien",windows;linux;android,"opportunex-core/src (veille.rs, fetch.rs et moteurs) ; apps/bureau-mobile/app/screens",opportunex-core/tests; apps/bureau-mobile/e2e/vault.mjs,docs/verification/evidence/2026-12-29-windows-debug-modules/resultats.md,verified_windows_debug,"Linux, Android et version installée non essayés"
@@ -306,7 +306,7 @@ EF-32.03,D1,23,M,Vérifier les mises à jour depuis un manifeste signé,windows;
 EF-32.04,D1,23,M,Importer les données de la version 2.1 depuis un export choisi par l’utilisateur,windows,,,,not_started,
 EF-32.05,D1,23,M,"Comparer le nombre de dossiers, documents et rappels avant et après l’import",windows,,,,not_started,
 EF-32.06,D1,23,M,Garder l’ancienne application jusqu’à la confirmation de l’utilisateur,windows,,,,not_started,
-EF-32.07,D1,23,S,Vérifier un reçu de don sur le portail sans publier le donateur,windows;linux;android,,,,not_started,
+EF-32.07,D1,23,S,Vérifier un reçu de don sur le portail sans publier le donateur,windows;linux;android,Portal (monthenetwork.com); removed from the desktop repository,,,moved_to_portal,To be verified on the portal
 EF-32.08,D1,23,S,Afficher l’état des sources et des services sans suivre les visiteurs,windows;linux;android,,,,not_started,
 O1,D1,5,,"Recherche sur 30 sources en moins de 3 minutes, hors IA",windows;linux;android,,,,not_started,
 O2,D1,5,,100 % des fiches avec adresse et date de vérification,windows;linux;android,,,,not_started,
@@ -344,7 +344,7 @@ S10,D1,24,,"Connecteurs déclaratifs, sans programme",windows;linux;android,,,,n
 S11,D1,24,,Synchronisation en TLS 1.3 et chiffrement de bout en bout XChaCha20-Poly1305,windows;linux;android,,,,not_started,
 S12,D1,24,,"Analyse du code, des dépendances, des licences et des secrets à chaque modification",windows;linux;android,,,,not_started,
 S13,D1,24,,Politique publique de signalement ; première réponse sous 72 heures,windows;linux;android,,,,not_started,
-S14,D1,24,,Aucune clé secrète GeniusPay dans l’application distribuée,windows;linux;android,App reads only OPX_DONS_URL and OPX_DONS_CLE_PUBLIQUE; secret key stays in opportunex-dons,recherche des clés dans les exécutables,docs/verification/evidence/2026-12-31-windows-release,verified_windows_release,Seul Windows contrôlé
+S14,D1,24,,Aucune clé secrète GeniusPay dans l’application distribuée,windows;linux;android,No payment code or key in the app; payments are handled by the portal only,source search,,implemented,Executables of this version not re-scanned
 S15,D1,24,,Objectifs OWASP ASVS niveau 2 et MASVS niveau 1 vérifiés par une personne extérieure,windows;linux;android,,,,not_started,
 F01,D1,24,,Une coupure ne corrompt pas la base ; les recherches reprennent,windows;linux;android,,,,not_started,
 F02,D1,24,,"Consultation, suivi, bouclier et export disponibles sans réseau",windows;linux;android,,,,not_started,
@@ -382,11 +382,11 @@ RG19,D2,7,,"Un consentement est donné par service, daté et révocable",windows
 RG20,D2,7,,Le mot de passe et la phrase de secours ne sont jamais enregistrés,windows;linux;android,,,,not_started,
 RG21,D2,7,,Cinq échecs imposent une attente croissante,windows;linux;android,vault.rs wait_seconds,,,engine,
 RG22,D2,7,,Le journal masque les données sensibles et révèle une modification,windows;linux;android,audit.rs,,,engine,
-RG23,D2,7,,Un don est compris entre 200 et 500 000 FCFA,windows;linux;android,"donation.rs limits (FCFA 200-500000, EUR 1-750)",support.rs s03,,engine,
+RG23,D2,7,,Un don est compris entre 200 et 500 000 FCFA,windows;linux;android,apps/bureau-mobile/app/screens/support.tsx; opportunex-core/src/portal.rs; payment itself on the portal,portail.rs p02; support.rs s03,,implemented,Tested against a local stand-in only; no real portal call or payment
 RG24,D2,7,,Un don hors ligne attend une nouvelle action de l’utilisateur,windows;linux;android,donation.rs,,,engine,
-RG25,D2,7,,Un même identifiant de don ne crée qu’un paiement,windows;linux;android,opportunex-dons,,,service,
-RG26,D2,7,,Un avis GeniusPay signé déclenche une relecture ; il ne confirme rien seul,windows;linux;android,opportunex-dons,,,service,
-RG27,D2,7,,Un don reçu ne peut ensuite devenir que remboursé,windows;linux;android,opportunex-dons,,,service,
+RG25,D2,7,,Un même identifiant de don ne crée qu’un paiement,windows;linux;android,apps/bureau-mobile/app/screens/support.tsx; opportunex-core/src/portal.rs; payment itself on the portal,portail.rs p03,,implemented,Tested against a local stand-in only; no real portal call or payment
+RG26,D2,7,,Un avis GeniusPay signé déclenche une relecture ; il ne confirme rien seul,windows;linux;android,Portal (monthenetwork.com); removed from the desktop repository,,,moved_to_portal,To be verified on the portal
+RG27,D2,7,,Un don reçu ne peut ensuite devenir que remboursé,windows;linux;android,Portal (monthenetwork.com); removed from the desktop repository,,,moved_to_portal,To be verified on the portal
 RG28,D2,7,,Une fonction n’est jamais refusée à une personne qui ne donne pas,windows;linux;android,,,,not_started,
 RG29,D2,7,,Le serveur de synchronisation ne possède aucune clé de lecture,windows;linux;android,,,,not_started,
 RG30,D2,7,,L’effacement d’un compte supprime les données locales et demande la suppression distante,windows;linux;android,,,,not_started,
@@ -413,7 +413,7 @@ ADR04,D3,22,,Décision d'architecture : SQLCipher,windows;linux;android,,,,not_s
 ADR05,D3,22,,Décision d'architecture : Deux enveloppes de clé,windows;linux;android,,,,not_started,
 ADR06,D3,22,,Décision d'architecture : Connecteurs sans programme,windows;linux;android,,,,not_started,
 ADR07,D3,22,,Décision d'architecture : Règles anti-arnaque explicables,windows;linux;android,,,,not_started,
-ADR08,D3,22,,Décision d'architecture : Service de dons séparé,windows;linux;android,,,,not_started,
+ADR08,D3,22,,Décision d'architecture : Service de dons séparé,windows;linux;android,Portal (monthenetwork.com); removed from the desktop repository,,,moved_to_portal,To be verified on the portal
 ADR09,D3,22,,Décision d'architecture : Navigateur système pour payer,windows;linux;android,,,,not_started,
 ADR10,D3,22,,Décision d'architecture : macOS retiré,windows;linux;android,,,,not_started,
 ADR11,D3,22,,Décision d'architecture : AGPL v3,windows;linux;android,,,,not_started,
@@ -522,7 +522,7 @@ LIV01,D1,33,,Livrable : Application Windows signée,windows;linux;android,,,,not
 LIV02,D1,33,,"Livrable : Paquets Linux AppImage, DEB et RPM",windows;linux;android,,,,not_started,
 LIV03,D1,33,,Livrable : Android APK et AAB,windows;linux;android,,,,not_started,
 LIV04,D1,33,,"Livrable : Moteur Rust, commandes et tests",windows;linux;android,,,,not_started,
-LIV05,D1,33,,Livrable : Service de dons,windows;linux;android,"opportunex-dons (GeniusPay v2, signed webhook, signed receipt)",dons.rs (GeniusPay simulated),,service,Not deployed; no real GeniusPay call
+LIV05,D1,33,,Livrable : Service de dons,windows;linux;android,Portal (monthenetwork.com); removed from the desktop repository,,,moved_to_portal,To be verified on the portal
 LIV06,D1,33,,Livrable : Service de synchronisation,windows;linux;android,,,,not_started,
 LIV07,D1,33,,Livrable : Catalogue de 110 sources dont 60 contrôlées et autorisées pour 3.0,windows;linux;android,data/sources.tsv: 726 entries,flux.rs,,partial,No source is yet reviewed and authorised
 LIV08,D1,33,,"Livrable : Jeux de données métiers, compétences et projets",windows;linux;android,,,,not_started,
@@ -556,7 +556,7 @@ INT-E,demande-2026-12-29,,,Organisations suivies et surveillées,windows;linux;a
 INT-G,demande-2026-12-29,,,"Extraction depuis PDF, Word, texte vers une annonce structurée",windows;linux;android,opportunex-core; apps/bureau-mobile,"carnet.rs, analyse.rs, ia.rs, e2e/vault.mjs",docs/verification/evidence/2026-12-29-windows-debug-v4-modules/resultats.md,partial,Import de fichier vers annonce absent (copier-coller du texte)
 INT-COM,demande-2026-12-29,,,"Communauté, mentorat, forums",windows;linux;android,,,,not_started,Demande un serveur et une modération
 INT-ADM,demande-2026-12-29,,,"Console super administrateur, utilisateurs, abonnements et facturation",windows;linux;android,,,,not_started,Demande un serveur ; prestataire de paiement à confirmer (CamPay/DigitalisPay ou GeniusPay)
-INT-GP,demande-2026-12-29,,M,GeniusPay seul moyen de paiement des dons (Mobile Money et carte),windows;linux;android,opportunex-dons; screens/support.tsx,dons.rs (GeniusPay simulated),,service,"Merchant keys, HTTPS deployment, webhook, live test"
+INT-GP,demande-2026-12-29,,M,GeniusPay seul moyen de paiement des dons (Mobile Money et carte),windows;linux;android,Portal (monthenetwork.com); removed from the desktop repository,,,moved_to_portal,To be verified on the portal
 INT-SRC,demande-2026-12-29,,M,Ajouter plus de 500 sites publics d’opportunités à la recherche,windows;linux;android,data/sources.tsv; screens/sources.tsx; catalogue_open,vault.mjs; flux.rs,docs/verification/evidence/2026-12-29-windows-debug-catalogue/29-catalogue.png,partial,"169 feeds are searchable in the app; other sites only open in the browser; 775 entries; added feeds were read once, terms not reviewed"
 INT-AUTO,demande du propriétaire,,,"Recherche automatique dans le catalogue selon le profil, avec alertes",windows,autopilot.rs; screens/autosearch.tsx,automatique.rs; vault.mjs,docs/verification/evidence/2026-12-29-windows-debug-autosearch/37-recherche-auto.png,verified_windows_debug,Manual run verified; the scheduled run and system notification were not observed; some news articles can still match
 INT-CV,demande du propriétaire,,,Écrire ou importer un CV et le retenir pour la recherche,windows,maincv.rs; cvimport.rs; screens/cvimport.tsx,cvliens.rs; vault.mjs,docs/verification/evidence/2026-12-30-windows-debug-cv-lecture/38-cv-principal.png,verified_windows_debug,Written CV run in the app; automatic save from an uploaded file not separately checked

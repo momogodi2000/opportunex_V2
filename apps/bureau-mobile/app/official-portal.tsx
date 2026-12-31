@@ -144,7 +144,7 @@ export function OfficialPortal({ en }: { en: boolean }) {
         <div>
           <button type="button" disabled={status === "checking" || received !== null} onClick={() => void check()}>{t("Vérifier les mises à jour", "Check for updates")}</button>{" "}
           <button type="button" onClick={() => void open("downloads")}>{t("Téléchargements officiels", "Official downloads")}</button>{" "}
-          <button type="button" onClick={() => void open("donate")}>{t("Faire un don avec GeniusPay", "Donate with GeniusPay")}</button>
+          <button type="button" onClick={() => void open("donate")}>{t("Faire un don", "Donate")}</button>
         </div>
         <p role="status">
           {status === "checking" ? t("Vérification…", "Checking…")

@@ -44,18 +44,8 @@ const fn scramble<const N: usize>(plain: &[u8]) -> [u8; N] {
 /// Ce que la personne écrit dans son fichier l'emporte sur les valeurs livrées.
 pub(crate) fn with_built_in(mut env: HashMap<String, String>) -> HashMap<String, String> {
     let key = String::from_utf8(scramble::<{ HIDDEN.len() }>(&HIDDEN).to_vec());
-    // L'adresse et la clé publique du service de dons ne sont pas confidentielles.
-    for (name, value) in [
-        ("GEMINI_API_KEY", key.ok().as_deref()),
-        ("OPX_DONS_URL", option_env!("OPX_DONS_URL")),
-        (
-            "OPX_DONS_CLE_PUBLIQUE",
-            option_env!("OPX_DONS_CLE_PUBLIQUE"),
-        ),
-    ] {
-        if let Some(value) = value.filter(|v| !v.is_empty()) {
-            env.entry(name.into()).or_insert_with(|| value.into());
-        }
+    if let Some(key) = key.ok().filter(|k| !k.is_empty()) {
+        env.entry("GEMINI_API_KEY".into()).or_insert(key);
     }
     env
 }

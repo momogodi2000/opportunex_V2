@@ -26,6 +26,7 @@ pub mod links;
 pub mod maincv;
 pub mod net;
 pub mod portability;
+pub mod portal;
 pub mod privacy;
 pub mod profile;
 pub mod query;

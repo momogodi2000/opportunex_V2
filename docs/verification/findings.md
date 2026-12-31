@@ -1,5 +1,8 @@
 # Audit findings (29 December 2026)
 
+> Note (2026-12-31) : constat historique. Depuis, `opportunex-dons`, `pio-dons` et `infra/`
+> ont été retirés ; les paiements relèvent du seul portail officiel.
+
 Companion to `requirements.csv`. In the matrix, `engine` means the rule exists in
 Rust but has no screen or persistence path yet; it does not mean the requirement
 is met.

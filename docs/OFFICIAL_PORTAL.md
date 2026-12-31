@@ -1,6 +1,6 @@
 # Official portal integration
 
-Downloads, release notices and GeniusPay donations belong to https://monthenetwork.com.
+Downloads, release notices and donations belong to https://monthenetwork.com.
 The implementation and deployment runbook live in the EtsmontheNetwork repository at
 `docs/OFFICIAL_PORTAL.md`; `server/` is the official shared backend for both apps.
 
@@ -27,16 +27,20 @@ are opt-in; a manual check is always available; a failure never blocks offline u
 
 ## Donations
 
-New donations are made on the hosted portal page; the desktop holds no merchant key and no
-webhook secret, and never marks a payment as received by itself. Existing receipt history is
-kept. The older receipt screen appears only when a pinned receipt public key
-(`OPX_DONS_CLE_PUBLIQUE`) is built in; it talks to `https://monthenetwork.com/api` only
-(loopback in debug builds) and accepts "received" only with a matching signed receipt.
+The Support screen starts a donation with `POST /api/v1/dons` (random id, app, whole
+amount, country, language, optional e-mail; the id is stored first and reused on retry), opens the returned HTTPS
+checkout page after checking its host, and reads the real state with
+`GET /api/v1/dons/:id`. A browser return is never proof. The portal's donation page remains
+available. All payment processing and every secret stay on the portal. Donations are kept
+in the local database and included in the data export. The old standalone donation service
+was removed from this repository (it remains in the Git history). Keep any database or
+`.env` it used on disk: past payments may need reconciliation.
 
-`opportunex-dons`, `pio-dons`, `pio-core` and `infra/` are historical standalone
-implementations. Do not deploy them; `opportunex-dons` now refuses to start without
-`OPX_SERVICE_HISTORIQUE=oui`. Do not delete their databases or secrets: existing payment
-history may need reconciliation.
+## Support requests
+
+`POST /api/v1/support/tickets` sends only what the person typed, the app version, the
+system and the language. Diagnostics (version, system, architecture, language) are opt-in
+and shown before sending. No attachments.
 
 ## Packages
 
@@ -48,6 +52,6 @@ before building packages meant for distribution, then register them with the por
 script. Debian sorts `4.0.0-dev.1` after `4.0.0`: remove a development package before
 installing the future stable `4.0.0` DEB.
 
-FR : dons sur le portail seulement, aucun secret de paiement sur le poste. Le téléchargement
-dans l'application exige un manifeste signé ; rien ne s'installe sans confirmation. Les
-fonctions locales restent utilisables hors ligne.
+FR : don et demande d'assistance depuis l'écran Soutenir ; aucun traitement ni secret de paiement dans
+l'application. Le téléchargement dans l'application exige un manifeste signé ; rien ne
+s'installe sans confirmation. Les fonctions locales restent utilisables hors ligne.

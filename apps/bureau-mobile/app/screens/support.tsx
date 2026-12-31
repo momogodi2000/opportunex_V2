@@ -2,82 +2,167 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
-import { field } from "../auth";
 import { Key, useApp } from "../ui";
 
-type Gift = { id: string; amount: number; country: string; state: string; created_at: number; receipt: { currency: string; beneficiary: string; paid_at: number } | null };
-type View = { open: boolean; countries: [string, string][]; gifts: Gift[] };
-const DONE = ["recu", "rembourse", "echoue", "annule", "expire"];
+type Gift = { id: string; amount: number; currency: string; state: string; created_at: number; receipt: { beneficiary: string; paid_at: number } | null };
 
-/** Don volontaire par GeniusPay. Il ne débloque aucune fonction. */
+const COUNTRIES = ["CM", "GA", "CG", "TD", "CF", "GQ", "CI", "SN", "BF", "ML", "BJ", "TG", "FR", "BE", "DE", "IT", "ES", "LU"];
+const EUROS = ["FR", "BE", "DE", "IT", "ES", "LU"];
+const CATEGORIES = ["general", "install", "update", "bug", "payment", "feature", "security", "info"];
+const OPEN = ["en_attente_reseau", "a_payer", "en_cours", "a_verifier"];
+
+/** Don volontaire et demande d’assistance. Rien ne part sans un clic. */
 export default function Support() {
-  const { t, run, busy, lang } = useApp();
-  const [view, setView] = useState<View | null>(null);
+  const { t, lang, run } = useApp();
+  const region = new Intl.DisplayNames([lang], { type: "region" });
+  const [gifts, setGifts] = useState<Gift[]>([]);
   const [country, setCountry] = useState("CM");
-  const names = new Intl.DisplayNames([lang], { type: "region" });
-  const load = async () => setView(await invoke<View>("gift_view"));
-  useEffect(() => void run(load), []);
-  if (!view) return <><h1>{t("navSupport")}</h1><p>{t("loading")}</p></>;
-  const currency = (code: string) => view.countries.find(([c]) => c === code)?.[1] ?? "";
+  const [amount, setAmount] = useState("1000");
+  const [giftEmail, setGiftEmail] = useState("");
+  const [paying, setPaying] = useState(false);
+  const [giftNote, setGiftNote] = useState("");
+
+  const [ticket, setTicket] = useState({ category: "general", email: "", name: "", subject: "", message: "" });
+  const [attach, setAttach] = useState(false);
+  const [preview, setPreview] = useState("");
+  // Le même identifiant sert tant que la demande n’est ni reçue ni modifiée.
+  const [ticketId, setTicketId] = useState("");
+  const [sending, setSending] = useState(false);
+  const [ticketNote, setTicketNote] = useState("");
+
+  const euro = EUROS.includes(country);
+  const presets = euro ? [2, 5, 10, 20] : [500, 1000, 2500, 5000];
+  const currency = euro ? "EUR" : ["CM", "GA", "CG", "TD", "CF", "GQ"].includes(country) ? "XAF" : "XOF";
+
+  const refresh = async () => setGifts(await invoke<Gift[]>("gift_view"));
+  useEffect(() => void run(refresh), []);
+  useEffect(() => setTicketId(""), [lang]);
+
+  function problem(error: unknown) {
+    const code = (error as { code?: string }).code ?? "";
+    return code.startsWith("portal") ? t(`pe_${code}` as Key) : t("pe_portaldown");
+  }
+
+  async function portal(command: "gift_pay" | "gift_check", args: Record<string, unknown>) {
+    setPaying(true);
+    setGiftNote("");
+    try {
+      const state = await invoke<string>(command, args);
+      setGiftNote(t(command === "gift_pay" && OPEN.includes(state) ? "giftOpened" : (`gs_${state}` as Key)));
+    } catch (error) {
+      setGiftNote(problem(error));
+    }
+    setPaying(false);
+    await run(refresh);
+  }
+
+  function edit(field: keyof typeof ticket, value: string) {
+    setTicket({ ...ticket, [field]: value });
+    setTicketId("");
+    setTicketNote("");
+  }
+
+  async function toggle(on: boolean) {
+    setAttach(on);
+    setTicketId("");
+    setPreview(on ? await invoke<string>("support_diagnostics", { locale: lang }) : "");
+  }
+
+  async function send() {
+    const id = ticketId || crypto.randomUUID();
+    setTicketId(id);
+    setSending(true);
+    setTicketNote("");
+    try {
+      const sent = await invoke<{ reference: string }>("support_send", { ticket: { ...ticket, id, locale: lang }, diagnostics: attach });
+      setTicketNote(t("ticketSent", { reference: sent.reference }));
+      setTicket({ ...ticket, subject: "", message: "" });
+      setTicketId("");
+    } catch (error) {
+      setTicketNote(problem(error));
+      // Refus définitif (dont un identifiant déjà pris) : le prochain envoi en prend un neuf.
+      if ((error as { code?: string }).code === "portalinput") setTicketId("");
+    }
+    setSending(false);
+  }
 
   return (
     <>
       <h1>{t("navSupport")}</h1>
       <p className="muted">{t("supportIntro")}</p>
-      <button disabled={busy} onClick={() => void run(() => invoke("portal_open", { page: "donate" }))}>{lang === "fr" ? "Faire un don sur le portail officiel (GeniusPay)" : "Donate on the official portal (GeniusPay)"}</button>
-      <label className="check">
-        <input type="checkbox" id="remind" defaultChecked={window.localStorage.getItem("giftReminder") !== null} onChange={(e) => {
-          if (e.target.checked) window.localStorage.setItem("giftReminder", "");
-          else window.localStorage.removeItem("giftReminder");
-        }} />
-        {t("giftRemindMe")}
-      </label>
-      {view.open && (
-        <form className="setting" onSubmit={(e) => {
-          e.preventDefault();
-          const amount = Number(field(e.currentTarget, "amount"));
-          void run(async () => {
-            try {
-              await invoke("gift_pay", { gift: "", amount, country });
-            } finally {
-              await load();
-            }
-          });
+
+      <form className="setting" onSubmit={(e) => { e.preventDefault(); void portal("gift_pay", { amount: Number(amount), country, email: giftEmail, locale: lang }); }}>
+        <h2>{t("giftTitle")}</h2>
+        <label htmlFor="giftCountry">{t("supportCountry")}</label>
+        <select id="giftCountry" value={country} onChange={(e) => {
+          const next = e.target.value;
+          if (EUROS.includes(next) !== euro) setAmount(EUROS.includes(next) ? "5" : "1000");
+          setCountry(next);
         }}>
-          <label htmlFor="country">{t("supportCountry")}</label>
-          <select id="country" value={country} onChange={(e) => setCountry(e.target.value)}>
-            {view.countries.map(([code]) => <option key={code} value={code}>{names.of(code)}</option>)}
-          </select>
-          <label htmlFor="amount">{t("supportAmount", { currency: currency(country) })}</label>
-          <input id="amount" name="amount" type="number" min={currency(country) === "EUR" ? 1 : 200} max={currency(country) === "EUR" ? 750 : 500000} step={1} required />
-          <button type="submit" disabled={busy}>{t("supportPay")}</button>
-          <p className="muted">{t("supportHow")}</p>
-        </form>
-      )}
-      {view.gifts.length > 0 && (
-        <ul className="plain">
-          {view.gifts.map((g) => (
-            <li key={g.id}>
-              <span>
-                <strong>{g.amount.toLocaleString(lang)} {currency(g.country)}</strong> {t(`gs_${g.state}` as Key)}
-                {g.receipt && `. ${t("receiptFor", { name: g.receipt.beneficiary, date: new Date(g.receipt.paid_at * 1000).toLocaleDateString(lang) })}`}
-              </span>
-              <span className="row">
-                <button type="button" className="ghost" disabled={busy || !view.open} onClick={() => void run(async () => {
-                  await invoke("gift_check", { gift: g.id });
-                  await load();
-                })}>{t("supportCheck")}</button>
-                {!DONE.includes(g.state) && (
-                  <button type="button" className="ghost" disabled={busy || !view.open} onClick={() => void run(async () => {
-                    await invoke("gift_pay", { gift: g.id, amount: g.amount, country: g.country });
-                    await load();
-                  })}>{t("supportResume")}</button>
-                )}
-              </span>
-            </li>
+          {COUNTRIES.map((c) => <option key={c} value={c}>{region.of(c)}</option>)}
+        </select>
+        <label htmlFor="amount">{t("supportAmount", { currency })}</label>
+        <div className="row">
+          {presets.map((p) => (
+            <button key={p} type="button" className={amount === String(p) ? undefined : "ghost"} aria-pressed={amount === String(p)} onClick={() => setAmount(String(p))}>{p.toLocaleString(lang)}</button>
           ))}
-        </ul>
+        </div>
+        <input id="amount" type="number" inputMode="numeric" required min={euro ? 1 : 200} max={euro ? 750 : 500000} step={1} value={amount} onChange={(e) => setAmount(e.target.value)} />
+        <label htmlFor="giftEmail">{t("giftEmail")}</label>
+        <input id="giftEmail" type="email" maxLength={254} value={giftEmail} onChange={(e) => setGiftEmail(e.target.value)} />
+        <p className="muted">{t("supportHow")}</p>
+        <button type="submit" disabled={paying}>{t("supportPay")}</button>{" "}
+        <button type="button" className="ghost" onClick={() => void run(() => invoke("portal_open", { page: "donate" }))}>{t("supportDonate")}</button>
+        <p role="status">{giftNote}</p>
+        <label className="check">
+          <input type="checkbox" id="remind" defaultChecked={window.localStorage.getItem("giftReminder") !== null} onChange={(e) => {
+            if (e.target.checked) window.localStorage.setItem("giftReminder", "");
+            else window.localStorage.removeItem("giftReminder");
+          }} />
+          {t("giftRemindMe")}
+        </label>
+      </form>
+
+      {gifts.length > 0 && (
+        <>
+          <h2>{t("supportHistory")}</h2>
+          <ul className="plain">
+            {gifts.map((g) => (
+              <li key={g.id}>
+                <span>
+                  <strong>{g.amount.toLocaleString(lang)} {g.currency}</strong> {t(`gs_${g.state}` as Key)}
+                  {g.receipt && `. ${t("receiptFor", { name: g.receipt.beneficiary, date: new Date(g.receipt.paid_at * 1000).toLocaleDateString(lang) })}`}
+                </span>{" "}
+                <button type="button" className="ghost" disabled={paying} onClick={() => void portal("gift_check", { id: g.id })}>{t("supportCheck")}</button>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
+
+      <form className="setting" onSubmit={(e) => { e.preventDefault(); void send(); }}>
+        <h2>{t("ticketTitle")}</h2>
+        <p className="muted">{t("ticketIntro")}</p>
+        <label htmlFor="ticketCategory">{t("ticketCategory")}</label>
+        <select id="ticketCategory" value={ticket.category} onChange={(e) => edit("category", e.target.value)}>
+          {CATEGORIES.map((c) => <option key={c} value={c}>{t(`tc_${c}` as Key)}</option>)}
+        </select>
+        <label htmlFor="ticketEmail">{t("ticketEmail")}</label>
+        <input id="ticketEmail" type="email" required maxLength={254} value={ticket.email} onChange={(e) => edit("email", e.target.value)} />
+        <label htmlFor="ticketName">{t("ticketName")}</label>
+        <input id="ticketName" maxLength={80} value={ticket.name} onChange={(e) => edit("name", e.target.value)} />
+        <label htmlFor="ticketSubject">{t("ticketSubject")}</label>
+        <input id="ticketSubject" required minLength={3} maxLength={150} value={ticket.subject} onChange={(e) => edit("subject", e.target.value)} />
+        <label htmlFor="ticketMessage">{t("ticketMessage")}</label>
+        <textarea id="ticketMessage" required minLength={10} maxLength={5000} rows={6} value={ticket.message} onChange={(e) => edit("message", e.target.value)} />
+        <label className="check">
+          <input type="checkbox" checked={attach} onChange={(e) => void run(() => toggle(e.target.checked))} />
+          {t("ticketDiagnostics")}
+        </label>
+        {attach && preview && <pre aria-label={t("ticketDiagnostics")}>{preview}</pre>}
+        <button type="submit" disabled={sending}>{t("ticketSend")}</button>
+        <p role="status">{ticketNote}</p>
+      </form>
     </>
   );
 }

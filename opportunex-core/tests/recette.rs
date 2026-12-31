@@ -3,7 +3,6 @@ use opportunex_core::{
     audit::*,
     connector,
     dedup::*,
-    donation::*,
     extract::*,
     net::*,
     query, scam,
@@ -372,15 +371,6 @@ fn t16_connecteur_signe() {
         connector::load(e, &k.sign(e).to_bytes(), &keys, None),
         Err(connector::ConnectorError::Format)
     );
-}
-#[test]
-fn t17_don_hors_ligne() {
-    assert!(Intent::new("a", 199, true).is_err() && Intent::new("a", 500_001, true).is_err());
-    let mut d = Intent::new("a", 1000, false).unwrap();
-    assert_eq!(d.state, State::EnAttenteReseau);
-    assert!(d.network_back());
-    assert_eq!(d.state, State::APayer);
-    assert!(!d.network_back());
 }
 const DOM: &[&str] = &["campusfrance.org", "minfopra.gov.cm"];
 fn risk(t: &str, u: Option<&str>) -> scam::Report {

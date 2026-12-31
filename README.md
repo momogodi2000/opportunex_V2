@@ -6,10 +6,8 @@ Auteur : **ING Momo Godi Yvan**, ETS Monthe Network. Licence : AGPL-3.0-only.
 |---|---|
 | `opportunex-core` | Moteur commun : recherche, score, orientation, CV, automatisation, bouclier, coffre, journal, base chiffrée |
 | `apps/bureau-mobile` | Application Windows/Linux (Tauri, Next.js) |
-| `opportunex-dons` | Ancien service de dons, retiré (historique) |
 | `data` | 48 métiers, 96 projets, 195 synonymes, 110 sources et ESCO (données : CC BY-SA 4.0, conditions des sources à respecter) |
 | `exemples` | Profil fictif pour créer un CV |
-| `infra` | Ancien déploiement du service de dons (historique) |
 
 ## Construire sous Windows
 

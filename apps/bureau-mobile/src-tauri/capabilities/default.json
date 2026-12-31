@@ -50,6 +50,8 @@
     "allow-gift-view",
     "allow-gift-pay",
     "allow-gift-check",
+    "allow-support-diagnostics",
+    "allow-support-send",
     "allow-privacy-view",
     "allow-privacy-erase",
     "allow-data-import",

@@ -26,8 +26,6 @@ jobs:
         env:
           OPX_GEMINI_KEY: ${{ secrets.OPX_GEMINI_KEY }}
           MONTHE_UPDATE_PUBKEY: ${{ vars.MONTHE_UPDATE_PUBKEY }}
-          OPX_DONS_URL: ${{ vars.OPX_DONS_URL }}
-          OPX_DONS_CLE_PUBLIQUE: ${{ vars.OPX_DONS_CLE_PUBLIQUE }}
       - name: Installer le paquet DEB et vérifier que l'application reste ouverte
         run: |
           sudo apt-get install -y ./target/release/bundle/deb/*.deb
@@ -60,8 +58,6 @@ jobs:
         env:
           OPX_GEMINI_KEY: ${{ secrets.OPX_GEMINI_KEY }}
           MONTHE_UPDATE_PUBKEY: ${{ vars.MONTHE_UPDATE_PUBKEY }}
-          OPX_DONS_URL: ${{ vars.OPX_DONS_URL }}
-          OPX_DONS_CLE_PUBLIQUE: ${{ vars.OPX_DONS_CLE_PUBLIQUE }}
       - name: Installer en silence, lancer, désinstaller
         shell: pwsh
         run: |

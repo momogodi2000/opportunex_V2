@@ -1,18 +1,33 @@
-//! Dons : l'application demande au service de dons une page GeniusPay et vérifie le reçu
-//! signé. Aucune clé de paiement n'est présente sur l'appareil.
+//! Soutien et assistance. Rien ne part sans un geste de la personne ; le paiement se fait
+//! dans le navigateur et son état n'est lu que chez le portail officiel.
 use crate::{work::with, App, Failure};
 use opportunex_core::{
-    ai::parse_env,
-    donation::{self, Gift, Service, ServiceError, COUNTRIES},
+    donation::{self, Gift, HistoryError, State as GiftState},
+    portal::{self, Donation, PortalError, Reference, Ticket},
+    privacy, update,
 };
-use serde::Serialize;
 use std::sync::Arc;
-use tauri::{AppHandle, State};
+use tauri::State;
 
 type Result<T> = std::result::Result<T, Failure>;
 type Shared<'a> = State<'a, Arc<App>>;
 
-/// Opens only the official download or donation page; GeniusPay secrets remain on the portal.
+fn failed(e: PortalError) -> Failure {
+    Failure::code(e.code())
+}
+fn history(e: HistoryError) -> Failure {
+    Failure::code(match e {
+        HistoryError::Storage => "database",
+        HistoryError::Invalid => "portalinput",
+    })
+}
+fn origin() -> Result<url::Url> {
+    update::ORIGIN
+        .parse()
+        .map_err(|_| Failure::code("internal"))
+}
+
+/// Ouvre seulement la page officielle de téléchargement ou de don.
 #[tauri::command]
 pub fn portal_open(page: String) -> Result<()> {
     crate::work::open_url(portal_page(&page).ok_or_else(|| Failure::code("address"))?)
@@ -26,96 +41,99 @@ fn portal_page(page: &str) -> Option<&'static str> {
     })
 }
 
-fn service(handle: &AppHandle) -> Result<Option<Service>> {
-    let text = std::fs::read_to_string(crate::assistant::file(handle)?).unwrap_or_default();
-    Ok(Service::from_env(&crate::assistant::with_built_in(
-        parse_env(&text),
-    )))
-}
-
-fn failed(e: ServiceError) -> Failure {
-    Failure::code(match e {
-        ServiceError::Unreachable => "giftdown",
-        ServiceError::Refused => "giftrefused",
-        ServiceError::Receipt => "giftreceipt",
-    })
-}
-
-#[derive(Serialize)]
-pub struct View {
-    open: bool,
-    countries: [(&'static str, &'static str); 18],
-    gifts: Vec<Gift>,
-}
-
 #[tauri::command]
-pub fn gift_view(app: Shared<'_>, handle: AppHandle) -> Result<View> {
-    let open = service(&handle)?.is_some();
-    with(&app, |s| {
-        Ok(View {
-            open,
-            countries: COUNTRIES,
-            gifts: donation::list(&s.store).map_err(|_| Failure::code("database"))?,
-        })
-    })
+pub fn gift_view(app: Shared<'_>) -> Result<Vec<Gift>> {
+    with(&app, |s| donation::list(&s.store).map_err(history))
 }
 
-/// `gift` vide crée un don ; sinon on rouvre la page de paiement du même don.
+/// Crée ou reprend le paiement, puis ouvre la page de paiement vérifiée.
 #[tauri::command]
 pub async fn gift_pay(
     app: Shared<'_>,
-    handle: AppHandle,
-    gift: String,
     amount: u32,
     country: String,
-) -> Result<()> {
-    let service = service(&handle)?.ok_or_else(|| Failure::code("giftclosed"))?;
-    crate::blocking(app, move |a| {
-        let (id, amount, country) = with(a, |s| {
-            if gift.is_empty() {
-                let id = uuid::Uuid::new_v4().to_string();
-                donation::add(&s.store, &id, amount, &country, crate::now())
-                    .map_err(|_| Failure::code("giftamount"))?;
-                Ok((id, amount, country))
-            } else {
-                donation::list(&s.store)
-                    .map_err(|_| Failure::code("database"))?
-                    .into_iter()
-                    .find(|g| g.id == gift)
-                    .map(|g| (g.id, g.amount, g.country))
-                    .ok_or_else(|| Failure::code("input"))
-            }
+    email: String,
+    locale: String,
+) -> Result<GiftState> {
+    let app = app.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let new_id = uuid::Uuid::new_v4().to_string();
+        let id = with(&app, |s| {
+            let now = crate::now();
+            let id = donation::prepare(&s.store, amount, &country, &new_id, now as i64)
+                .map_err(history)?;
+            let detail = format!("{amount} {}", donation::currency(&country));
+            privacy::record(&s.store, "portal_donation", &detail, now)?;
+            Ok(id)
         })?;
-        let Some(link) = service.start(&id, amount, &country).map_err(failed)? else {
-            return Ok(());
+        let gift = Donation {
+            id: &id,
+            amount,
+            country: &country,
+            email: &email,
+            locale: &locale,
         };
-        with(a, |s| {
-            donation::record(&s.store, &id, donation::State::EnCours, None)
-                .map_err(|_| Failure::code("database"))
+        let status = portal::donate(&origin()?, gift).map_err(failed)?;
+        with(&app, |s| {
+            donation::update(&s.store, &id, status.state, status.receipt.as_ref()).map_err(history)
         })?;
-        crate::work::open_url(&link)
+        if let Some(address) = &status.checkout {
+            crate::work::open_url(address)?;
+        }
+        Ok(status.state)
     })
     .await
+    .map_err(|_| crate::INTERNAL)?
 }
 
 #[tauri::command]
-pub async fn gift_check(app: Shared<'_>, handle: AppHandle, gift: String) -> Result<()> {
-    let service = service(&handle)?.ok_or_else(|| Failure::code("giftclosed"))?;
-    crate::blocking(app, move |a| {
-        let known = with(a, |s| {
-            donation::list(&s.store)
-                .map_err(|_| Failure::code("database"))?
-                .into_iter()
-                .find(|g| g.id == gift)
-                .ok_or_else(|| Failure::code("input"))
+pub async fn gift_check(app: Shared<'_>, id: String) -> Result<GiftState> {
+    let app = app.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let gift = with(&app, |s| donation::find(&s.store, &id).map_err(history))?
+            .ok_or_else(|| Failure::code("input"))?;
+        let asked = Donation {
+            id: &gift.id,
+            amount: gift.amount,
+            country: &gift.country,
+            email: "",
+            locale: "fr",
+        };
+        let status = portal::donation_status(&origin()?, asked).map_err(failed)?;
+        with(&app, |s| {
+            donation::update(&s.store, &gift.id, status.state, status.receipt.as_ref())
+                .map_err(history)
         })?;
-        let (state, receipt) = service.check(&known).map_err(failed)?;
-        with(a, |s| {
-            donation::record(&s.store, &known.id, state, receipt)
-                .map_err(|_| Failure::code("database"))
-        })
+        Ok(status.state)
     })
     .await
+    .map_err(|_| crate::INTERNAL)?
+}
+
+/// Le texte exact qui serait joint, pour que la personne le lise avant.
+#[tauri::command]
+pub fn support_diagnostics(locale: String) -> String {
+    portal::diagnostics(&locale)
+}
+
+#[tauri::command]
+pub async fn support_send(app: Shared<'_>, ticket: Ticket, diagnostics: bool) -> Result<Reference> {
+    let app = app.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        uuid::Uuid::parse_str(&ticket.id).map_err(|_| Failure::code("portalinput"))?;
+        let text = diagnostics.then(|| portal::diagnostics(&ticket.locale));
+        let body =
+            portal::ticket_body(&ticket, std::env::consts::OS, text.as_deref()).map_err(failed)?;
+        let sent = portal::send_ticket(&origin()?, &body).map_err(failed)?;
+        // La demande est partie : un journal impossible à écrire ne doit pas le masquer.
+        let _ = with(&app, |s| {
+            privacy::record(&s.store, "portal_ticket", &ticket.category, crate::now())?;
+            Ok(())
+        });
+        Ok(sent)
+    })
+    .await
+    .map_err(|_| crate::INTERNAL)?
 }
 
 #[cfg(test)]
