@@ -85,10 +85,10 @@ EF-10.02,D1,12,S,Afficher l’extrait original à côté de chaque donnée struc
 EF-10.03,D1,12,M,Ouvrir le lien officiel dans le navigateur par défaut,windows;linux;android,"opportunex-core/src (veille.rs, fetch.rs et moteurs) ; apps/bureau-mobile/app/screens",opportunex-core/tests; apps/bureau-mobile/e2e/vault.mjs,,implemented,"Ouverture du navigateur non essayée ; Android absent ; Linux, Android et version installée non essayés"
 EF-10.04,D1,12,S,"Revérifier une opportunité à la demande (nouvelle collecte, détection de modification ou de retrait)",windows;linux;android,,,,not_started,
 EF-10.05,D1,12,M,Générer une liste de pièces cochable à partir des exigences publiées,windows;linux;android,insight checklist in detail.tsx,analyse.rs; vault.mjs,docs/verification/evidence/2026-12-30-windows-debug-support-resume/e2e.log,implemented,"Items are tasks, not ticked in the sheet"
-EF-10.06,D1,12,S,"Rédiger, à partir du seul profil validé, une lettre de motivation, une lettre de bourse, un résumé de projet, un courriel de candidature",windows;linux;android,,,,not_started,
+EF-10.06,D1,12,S,"Rédiger, à partir du seul profil validé, une lettre de motivation, une lettre de bourse, un résumé de projet, un courriel de candidature",windows;linux;android,app/screens/studio.tsx; desk.rs letter_draft,,,implemented,Linux et Android non essayés à la main
 EF-10.07,D1,12,S,Structurer une proposition de subvention selon le canevas du bailleur lorsqu’il est publié,windows;linux;android,,,,not_started,
 EF-10.08,D1,12,S,Suggérer des améliorations de CV ciblées sur l’opportunité,windows;linux;android,,,,not_started,
-EF-10.09,D1,12,C,Préparer des questions d’entretien probables et des pistes de réponse,windows;linux;android,,,,not_started,
+EF-10.09,D1,12,C,Préparer des questions d’entretien probables et des pistes de réponse,windows;linux;android,opportunex-core/src/interview.rs; studio.tsx,opportunex-core/tests/entretien.rs; vault.mjs,docs/verification/evidence/2026-12-31-windows-release,verified_windows_release,Linux et Android non essayés à la main
 EF-10.10,D1,12,M,"Interdire l’ajout de diplômes, expériences ou distinctions absents du profil ; signaler toute tentative",windows;linux;android,cv.rs coverage,c09_cv_sans_invention,,engine_partial,
 EF-10.11,D1,12,S,"Éditer, versionner et exporter les documents générés (DOCX, PDF)",windows;linux;android,,,,not_started,
 EF-10.12,D1,12,M,Rappeler le canal officiel ; ne jamais déclarer une candidature envoyée sans action ou mandat de l’utilisateur,windows;linux;android,,,,not_started,
@@ -142,13 +142,13 @@ EF-15.06,D1,15,S,"Modèles d’espaces : emploi, bourse de master, financement a
 EF-15.07,D1,15,C,Comparer deux à quatre opportunités côte à côte,windows;linux;android,insight compare (2 to 5),analyse.rs; vault.mjs,docs/verification/evidence/2026-12-30-windows-debug-support-resume/e2e.log,verified_windows_debug,
 EF-15.08,D1,15,C,Partager un espace avec les membres d’une organisation,windows;linux;android,,,,not_started,
 EF-16.01,D1,15,M,Exporter en CSV (UTF-8 avec BOM pour Excel),windows;linux;android,opportunex-core/src/export.rs ; src-tauri/src/exports.rs ; app/screens/exportdata.tsx,opportunex-core/tests/export.rs; apps/bureau-mobile/e2e/vault.mjs,docs/verification/evidence/2026-12-29-windows-debug-export/resultats.md,verified_windows_debug,"Excel non essayé ; Linux, Android et version installée non essayés"
-EF-16.02,D1,15,S,Exporter en XLSX avec mise en forme et filtres,windows;linux;android,,,,not_started,
+EF-16.02,D1,15,S,Exporter en XLSX avec mise en forme et filtres,windows;linux;android,opportunex-core/src/portability.rs; export.rs,,,implemented,Classeur non ouvert dans un tableur
 EF-16.03,D1,15,S,"Générer un rapport PDF : couverture, synthèse, tableau, fiches",windows;linux;android,,,,not_started,
 EF-16.04,D1,15,M,Exporter en JSON selon un schéma documenté et versionné,windows;linux;android,opportunex-core/src/export.rs ; src-tauri/src/exports.rs ; app/screens/exportdata.tsx,opportunex-core/tests/export.rs; apps/bureau-mobile/e2e/vault.mjs,docs/verification/evidence/2026-12-29-windows-debug-export/resultats.md,verified_windows_debug,"Linux, Android et version installée non essayés"
 EF-16.05,D1,15,M,Exporter la sélection courante ou tous les résultats filtrés,windows;linux;android,opportunex-core/src/export.rs ; src-tauri/src/exports.rs ; app/screens/exportdata.tsx,opportunex-core/tests/export.rs; apps/bureau-mobile/e2e/vault.mjs,docs/verification/evidence/2026-12-29-windows-debug-export/resultats.md,verified_windows_debug,"Linux, Android et version installée non essayés"
 EF-16.06,D1,15,M,Exclure par défaut toute donnée personnelle non nécessaire,windows;linux;android,,,,not_started,
 EF-16.07,D1,15,M,Exporter l’intégralité de ses données personnelles (portabilité),windows;linux;android,opportunex-core/src/export.rs ; src-tauri/src/exports.rs ; app/screens/exportdata.tsx,opportunex-core/tests/export.rs; apps/bureau-mobile/e2e/vault.mjs,docs/verification/evidence/2026-12-29-windows-debug-export/resultats.md,verified_windows_debug,"Linux, Android et version installée non essayés"
-EF-16.08,D1,15,S,Importer un export JSON pour restaurer ou migrer des dossiers,windows;linux;android,,,,not_started,
+EF-16.08,D1,15,S,Importer un export JSON pour restaurer ou migrer des dossiers,windows;linux;android,opportunex-core/src/portability.rs,,,implemented,Linux et Android non essayés à la main
 EF-17.01,D1,15,S,Créer une organisation et inviter des membres par lien ou courriel,windows;linux;android,,,,not_started,
 EF-17.02,D1,15,S,"Rôles d’organisation : propriétaire, administrateur, éditeur, lecteur",windows;linux;android,,,,not_started,
 EF-17.03,D1,15,S,"Partager espaces, opportunités sauvegardées et dossiers de candidature d’organisation",windows;linux;android,,,,not_started,
@@ -178,8 +178,8 @@ EF-18.14,D1,16,S,Assistant de premier lancement et visite guidée,windows;linux;
 EF-19.01,D1,16,M,Afficher un bouton « Soutenir Opportunex » sans jamais bloquer une fonction,windows;linux;android,Support page in navigation,vault.mjs,docs/verification/evidence/2026-12-30-windows-debug-support-resume/e2e.log,verified_windows_debug,
 EF-19.02,D1,16,M,"Proposer 500, 1 000, 2 500, 5 000 FCFA et un montant libre de 200 à 500 000 FCFA",windows;linux;android,donation.rs bounds,t17_don_hors_ligne,,engine_partial,
 EF-19.03,D1,16,M,"Vérifier la connexion ; sans réseau, garder l’intention et proposer de reprendre au retour, sans débit automatique",windows;linux;android,donation.rs Intent,t17_don_hors_ligne,,engine_partial,
-EF-19.04,D1,16,M,"Lancer la page de paiement GeniusPay dans le navigateur du système, sur ordinateur et sur Android",windows;linux;android,screens/support.tsx + support.rs gift_pay opens the GeniusPay hosted checkout,dons.rs (GeniusPay simulated),,service,Deployed service and merchant keys; Android not built
-EF-19.05,D1,17,M,Accepter Mobile Money et carte bancaire selon les moyens ouverts sur le compte marchand,windows;linux;android,GeniusPay merchant account,,,external,
+EF-19.04,D1,16,M,"Lancer la page de paiement GeniusPay dans le navigateur du système, sur ordinateur et sur Android",windows;linux;android,screens/support.tsx + support.rs gift_pay opens the GeniusPay hosted checkout,dons.rs (GeniusPay simulated),,partial,"Pages GeniusPay réelles créées le 2026-12-31 (200 XAF, 5 EUR), sans paiement ; service de dons non hébergé"
+EF-19.05,D1,17,M,Accepter Mobile Money et carte bancaire selon les moyens ouverts sur le compte marchand,windows;linux;android,GeniusPay merchant account,,,external,Mobile Money et carte proposés sur la page réelle ; aucun paiement effectué
 EF-19.06,D1,17,M,"Suivre l’état : à payer, en cours, reçu, échoué, annulé, expiré, remboursé",windows;linux;android,donation.rs State,t17_don_hors_ligne,,engine_partial,
 EF-19.07,D1,17,M,Confirmer un don seulement après relecture chez GeniusPay ; un message ou une page de retour ne suffit pas,windows;linux;android,opportunex-dons/src/lib.rs refresh (GeniusPay simulated),avis_signe_mais_paiement_non_confirme,,service,
 EF-19.08,D1,17,M,"Remettre un reçu signé, vérifiable hors ligne et exportable en PDF",windows;linux;android,opportunex-dons signed receipt (no PDF export),don_complet_avec_recu_signe,,service,
@@ -281,7 +281,7 @@ EF-29.02,D1,21,S,"Aider à répondre avec situation, tâche, action et résultat
 EF-29.03,D1,21,S,"S’entraîner par texte ou par voix, hors ligne si possible",windows;linux;android,,,,not_started,
 EF-29.04,D1,21,M,"Donner une remarque sur la clarté, jamais sur l’accent ou l’apparence",windows;linux;android,,,,not_started,
 EF-29.05,D1,21,S,Préparer les questions à poser à l’employeur,windows;linux;android,,,,not_started,
-EF-29.06,D1,21,S,"Créer une liste avant entretien : lieu, documents, trajet et tenue",windows;linux;android,,,,not_started,
+EF-29.06,D1,21,S,"Créer une liste avant entretien : lieu, documents, trajet et tenue",windows;linux;android,records.rs (prep); records.tsx,vault.mjs,,implemented,Linux et Android non essayés à la main
 EF-29.07,D1,21,S,"Comparer deux propositions : salaire, trajet, durée et apprentissage",windows;linux;android,,,,not_started,
 EF-29.08,D1,21,M,Garder les enregistrements vocaux sur l’appareil et les effacer après l’exercice par défaut,windows;linux;android,,,,not_started,
 EF-30.01,D1,22,S,Présenter une offre de service simple avec preuves,windows;linux;android,record kind service,f01,,implemented,
@@ -344,7 +344,7 @@ S10,D1,24,,"Connecteurs déclaratifs, sans programme",windows;linux;android,,,,n
 S11,D1,24,,Synchronisation en TLS 1.3 et chiffrement de bout en bout XChaCha20-Poly1305,windows;linux;android,,,,not_started,
 S12,D1,24,,"Analyse du code, des dépendances, des licences et des secrets à chaque modification",windows;linux;android,,,,not_started,
 S13,D1,24,,Politique publique de signalement ; première réponse sous 72 heures,windows;linux;android,,,,not_started,
-S14,D1,24,,Aucune clé secrète GeniusPay dans l’application distribuée,windows;linux;android,App reads only OPX_DONS_URL and OPX_DONS_CLE_PUBLIQUE; secret key stays in opportunex-dons,dons.rs,,implemented,No release artifact to scan yet
+S14,D1,24,,Aucune clé secrète GeniusPay dans l’application distribuée,windows;linux;android,App reads only OPX_DONS_URL and OPX_DONS_CLE_PUBLIQUE; secret key stays in opportunex-dons,recherche des clés dans les exécutables,docs/verification/evidence/2026-12-31-windows-release,verified_windows_release,Seul Windows contrôlé
 S15,D1,24,,Objectifs OWASP ASVS niveau 2 et MASVS niveau 1 vérifiés par une personne extérieure,windows;linux;android,,,,not_started,
 F01,D1,24,,Une coupure ne corrompt pas la base ; les recherches reprennent,windows;linux;android,,,,not_started,
 F02,D1,24,,"Consultation, suivi, bouclier et export disponibles sans réseau",windows;linux;android,,,,not_started,
@@ -382,7 +382,7 @@ RG19,D2,7,,"Un consentement est donné par service, daté et révocable",windows
 RG20,D2,7,,Le mot de passe et la phrase de secours ne sont jamais enregistrés,windows;linux;android,,,,not_started,
 RG21,D2,7,,Cinq échecs imposent une attente croissante,windows;linux;android,vault.rs wait_seconds,,,engine,
 RG22,D2,7,,Le journal masque les données sensibles et révèle une modification,windows;linux;android,audit.rs,,,engine,
-RG23,D2,7,,Un don est compris entre 200 et 500 000 FCFA,windows;linux;android,donation.rs,,,engine,
+RG23,D2,7,,Un don est compris entre 200 et 500 000 FCFA,windows;linux;android,"donation.rs limits (FCFA 200-500000, EUR 1-750)",support.rs s03,,engine,
 RG24,D2,7,,Un don hors ligne attend une nouvelle action de l’utilisateur,windows;linux;android,donation.rs,,,engine,
 RG25,D2,7,,Un même identifiant de don ne crée qu’un paiement,windows;linux;android,opportunex-dons,,,service,
 RG26,D2,7,,Un avis GeniusPay signé déclenche une relecture ; il ne confirme rien seul,windows;linux;android,opportunex-dons,,,service,
@@ -466,7 +466,7 @@ R31,D6,6,,Comparer trois métiers et changer de choix,windows;linux;android,,,,n
 R32,D6,6,,Choisir un projet et publier une preuve,windows;linux;android,,,,not_started,
 R33,D6,6,,"Créer un CV Word, puis le relire",windows;linux;android,,,,not_started,
 R34,D6,6,,Comparer le CV à une annonce sans ajout inventé,windows;linux;android,,,,not_started,
-R35,D6,6,,S’entraîner à un entretien,windows;linux;android,,,,not_started,
+R35,D6,6,,S’entraîner à un entretien,windows;linux;android,opportunex-core/src/interview.rs; studio.tsx,entretien.rs; vault.mjs,docs/verification/evidence/2026-12-31-windows-release,verified_windows_release,Linux et Android non essayés à la main
 R36,D6,6,,Essayer le mode autonome sans envoi,windows;linux;android,,,,not_started,
 R37,D6,6,,Bloquer un envoi risqué et arrêter le mode,windows;linux;android,,,,not_started,
 R38,D6,6,,"Partager un CV avec un mentor, puis retirer l’accès",windows;linux;android,,,,not_started,

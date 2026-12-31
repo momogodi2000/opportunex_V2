@@ -39,3 +39,15 @@
 - **Update:** back up, then run the new installer.
 - **Uninstall:** Settings > Apps. Data stays in `%LOCALAPPDATA%\com.monthenetwork.opportunex`;
   delete that folder to erase it.
+
+## Dons / Donations
+
+L'application ne contient aucune clé de paiement. Les dons passent par le service de dons,
+qui seul détient les clés GeniusPay.
+The application holds no payment key. Donations go through the donation service, the only
+holder of the GeniusPay keys.
+
+- **Sur ce PC / on this PC :** `.\scripts\dons-local.ps1`, puis Soutenir / Support.
+- **Pour tous / for everyone :** déployer `infra/compose.yaml` sur un serveur avec un nom de
+  domaine (`infra/.env` : clés GeniusPay et `OPX_DOMAINE`), puis reconstruire l'application
+  avec `OPX_DONS_URL` et `OPX_DONS_CLE_PUBLIQUE`.
