@@ -204,6 +204,7 @@ fn p04_une_demande_d_assistance_ne_contient_que_la_saisie() {
         subject: "Sujet".into(),
         message: "Un message assez long".into(),
         locale: "fr".into(),
+        attachments: vec![],
     };
     let body = ticket_body(&ticket, "windows", None).unwrap();
     let mut keys: Vec<_> = body.as_object().unwrap().keys().cloned().collect();
@@ -249,4 +250,67 @@ fn p04_une_demande_d_assistance_ne_contient_que_la_saisie() {
         .starts_with("POST /api/v1/support/tickets "));
     let refused = serve(429, json!({"error":"RATE_LIMIT"})).0;
     assert_eq!(send_ticket(&refused, &body), Err(PortalError::Busy));
+}
+
+#[test]
+fn p05_les_pieces_jointes_sont_limitees_et_verifiees() {
+    let file = |name: &str, data: &[u8]| Attachment {
+        name: name.into(),
+        data: data.to_vec(),
+    };
+    let with = |attachments: Vec<Attachment>| {
+        ticket_body(
+            &Ticket {
+                id: ID.into(),
+                category: "bug".into(),
+                email: "a@example.org".into(),
+                name: String::new(),
+                subject: "Sujet".into(),
+                message: "Un message assez long".into(),
+                locale: "fr".into(),
+                attachments,
+            },
+            "linux",
+            None,
+        )
+    };
+    let body = with(vec![
+        file("a.png", b"\x89PNG\r\n\x1a\nx"),
+        file("journal.log", b"abc"),
+    ])
+    .unwrap();
+    assert_eq!(
+        body["attachments"][1],
+        json!({"name":"journal.log","type":"text/plain","data":"YWJj"})
+    );
+    assert_eq!(body["attachments"][0]["type"], "image/png");
+    assert!(with(vec![]).unwrap().get("attachments").is_none());
+    for bad in [
+        vec![file("a.exe", b"MZ")],
+        vec![file("a.png", b"pas une image")],
+        vec![file("../a.txt", b"abc")],
+        vec![file("a.txt", b"a\0b")],
+        vec![file("a.pdf", b"")],
+        vec![
+            file("a.txt", b"a"),
+            file("b.txt", b"b"),
+            file("c.txt", b"c"),
+        ],
+    ] {
+        assert_eq!(with(bad), Err(PortalError::Attachment));
+    }
+    let half = vec![b'a'; MAX_FILES_BYTES / 2 + 1];
+    assert_eq!(
+        with(vec![file("a.txt", &half), file("b.txt", &half)]),
+        Err(PortalError::TooLarge)
+    );
+    for (code, answer, error) in [
+        (400, "invalid_attachment", PortalError::Attachment),
+        (400, "too_large", PortalError::TooLarge),
+        (400, "invalid_fields", PortalError::Input),
+        (413, "", PortalError::TooLarge),
+    ] {
+        let base = serve(code, json!({ "error": answer })).0;
+        assert_eq!(send_ticket(&base, &json!({})), Err(error));
+    }
 }

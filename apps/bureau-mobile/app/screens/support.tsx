@@ -28,6 +28,7 @@ export default function Support() {
   // Le même identifiant sert tant que la demande n’est ni reçue ni modifiée.
   const [ticketId, setTicketId] = useState("");
   const [sending, setSending] = useState(false);
+  const [files, setFiles] = useState<File[]>([]);
   const [ticketNote, setTicketNote] = useState("");
 
   const euro = EUROS.includes(country);
@@ -68,20 +69,34 @@ export default function Support() {
     setPreview(on ? await invoke<string>("support_diagnostics", { locale: lang }) : "");
   }
 
+  function pick(input: HTMLInputElement) {
+    const next = [...files, ...Array.from(input.files ?? [])];
+    input.value = "";
+    setTicketId("");
+    if (next.length > 2 || next.reduce((total, f) => total + f.size, 0) > 2 * 1024 * 1024) {
+      setTicketNote(t(next.length > 2 ? "ticketTooMany" : "pe_portaltoolarge"));
+      return;
+    }
+    setTicketNote("");
+    setFiles(next);
+  }
+
   async function send() {
     const id = ticketId || crypto.randomUUID();
     setTicketId(id);
     setSending(true);
     setTicketNote("");
     try {
-      const sent = await invoke<{ reference: string }>("support_send", { ticket: { ...ticket, id, locale: lang }, diagnostics: attach });
+      const attachments = await Promise.all(files.map(async (f) => ({ name: f.name, data: Array.from(new Uint8Array(await f.arrayBuffer())) })));
+      const sent = await invoke<{ reference: string }>("support_send", { ticket: { ...ticket, id, locale: lang, attachments }, diagnostics: attach });
+      setFiles([]);
       setTicketNote(t("ticketSent", { reference: sent.reference }));
       setTicket({ ...ticket, subject: "", message: "" });
       setTicketId("");
     } catch (error) {
       setTicketNote(problem(error));
       // Refus définitif (dont un identifiant déjà pris) : le prochain envoi en prend un neuf.
-      if ((error as { code?: string }).code === "portalinput") setTicketId("");
+      if (["portalinput", "portalattachment", "portaltoolarge"].includes((error as { code?: string }).code ?? "")) setTicketId("");
     }
     setSending(false);
   }
@@ -160,6 +175,19 @@ export default function Support() {
           {t("ticketDiagnostics")}
         </label>
         {attach && preview && <pre aria-label={t("ticketDiagnostics")}>{preview}</pre>}
+        <label htmlFor="ticketFiles">{t("ticketFiles")}</label>
+        <p className="muted">{t("ticketFilesWarning")}</p>
+        <input id="ticketFiles" type="file" multiple accept=".png,.jpg,.jpeg,.pdf,.txt,.log" disabled={sending || files.length >= 2} onChange={(e) => pick(e.target)} />
+        {files.length > 0 && (
+          <ul className="plain">
+            {files.map((f, i) => (
+              <li key={`${f.name}-${i}`}>
+                <span>{f.name} ({Math.ceil(f.size / 1024).toLocaleString(lang)} {t("kilobytes")})</span>{" "}
+                <button type="button" className="ghost" disabled={sending} onClick={() => { setFiles(files.filter((_, n) => n !== i)); setTicketId(""); }}>{t("ticketRemove")}</button>
+              </li>
+            ))}
+          </ul>
+        )}
         <button type="submit" disabled={sending}>{t("ticketSend")}</button>
         <p role="status">{ticketNote}</p>
       </form>

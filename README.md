@@ -37,6 +37,10 @@ Portail officiel : https://monthenetwork.com (téléchargements, mises à jour, 
 
 ## Installateur
 
+Signature (seulement avec un certificat configuré) : `docs/install/signing.md`. Licences des
+composants tiers : `THIRD_PARTY_NOTICES.txt`, à régénérer avec
+`node scripts/third-party-notices.mjs` après tout changement de dépendances (vérifié en CI).
+
     . .\scripts\build-env.ps1
     cd apps\bureau-mobile
     npm ci

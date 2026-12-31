@@ -40,7 +40,10 @@ was removed from this repository (it remains in the Git history). Keep any datab
 
 `POST /api/v1/support/tickets` sends only what the person typed, the app version, the
 system and the language. Diagnostics (version, system, architecture, language) are opt-in
-and shown before sending. No attachments.
+and shown before sending. Optional attachments:
+only files the person picks, listed before sending, at most 2 and 2 MB in total before
+encoding, PNG, JPEG, PDF or UTF-8 text (checked against the content). The screen warns
+against attaching CVs or personal documents.
 
 ## Packages
 
